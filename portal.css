@@ -93,3 +93,8 @@
 @media (max-width: 780px) {
   .sketch-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Maintain the full width of each wiring diagram so its pins stay legible. */
+.arduino-mounts .sketch-grid { grid-template-columns: minmax(0, 1fr); }
+.arduino-mounts .sketch-media figure { max-width: 960px; margin: 0 auto; }
+.arduino-mounts .sketch-media details img { max-width: 960px; }

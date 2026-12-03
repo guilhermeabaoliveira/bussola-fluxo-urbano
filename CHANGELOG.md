@@ -4,6 +4,8 @@
 
 - Acesso direto às montagens Arduino no portal, na apresentação e no README.
 - Capturas do Tinkercad, mapas de ligações, sketches copiáveis e downloads para as duas práticas.
+- PNGs exportados do Tinkercad e esquemas vetoriais ampliáveis com as ligações organizadas por rota.
+- Acesso direto aos sketches C++ e identificação do pacote offline do Atlas como arquivo gerado.
 
 ## Revisão de 24/11/2026
 

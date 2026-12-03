@@ -14,3 +14,6 @@
 *.blend binary
 *.pptx binary
 *.zip binary
+
+# Distribuição offline produzida pelo script de build do Atlas.
+atlas-3d/atlas-autonomo.html linguist-generated=true
