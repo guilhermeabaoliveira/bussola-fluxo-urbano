@@ -15,7 +15,7 @@ Uma bússola física torna visível qual das três rotas apresenta mais passagen
 | Material | O que apresenta |
 |---|---|
 | Maquete 3D | Rotação, zoom, camadas, transparência, peças isoladas e ligações identificadas |
-| [Colagens personalizadas](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/colagens-personalizadas/) | Vista 3D opcional do acabamento em vinil inspirado no Recife Antigo, com a montagem original para comparação |
+| [Colagens personalizadas](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/colagens-personalizadas/?v=fachadas-ilustradas) | Vista 3D opcional do acabamento em vinil inspirado no Recife Antigo, com a montagem original para comparação |
 | Blueprint | Caminho das leituras até a decisão do ponteiro, com exemplos interativos |
 | Explainer | Documento estruturado sobre propósito, componentes, funcionamento e limitações |
 | Arduino: um sensor | Diagnóstico de distância com HC-SR04, TRIG D2 e ECHO D3 |
