@@ -13,6 +13,9 @@ const modelUrl='modelos/bancada-completa.glb';
 let catalog={items:[]},manifest={},renderer,scene,camera,controls,model,selected=null,isolated=null,opened=false;
 let atlasReturnState=null;
 const groups=new Map(), originalMaterials=new Map(), hiddenGroups=new Set();
+const cameraButtons=[...document.querySelectorAll('[data-view]')];
+const cameraViews={iso:[.86,.53,-.91],front:[.3,.23,-1.05],back:[.3,.23,.65],left:[-.65,.23,-.2],right:[1.25,.23,-.2],top:[.3,1.1,-.1999],bottom:[.3,-.9,-.2001]};
+let cameraPreset=null,cameraMotion=null;
 const stage=$('#stage'), pointer=new THREE.Vector2(),raycaster=new THREE.Raycaster();
 const stageWrap=$('.stage-wrap');
 const fullToolbar=document.createElement('div');
@@ -113,7 +116,7 @@ function dimensionValue(value,key=''){
   return String(value);
 }
 function dimensionalRows(value){if(value==null)return '<p class="hint">Dimensões pendentes: medir o componente recebido.</p>';if(typeof value!=='object'||Array.isArray(value))return `<p>${escape(dimensionValue(value))}</p>`;return `<dl class="atlas-dimensions">${Object.entries(value).map(([key,v])=>`<div><dt>${escape(dimensionLabels[key]??key)}</dt><dd>${escape(dimensionValue(v,key))}</dd></div>`).join('')}</dl>`;}
-function rememberAssembly(){if(atlasReturnState)return;atlasReturnState={opened,isolated,hidden:[...hiddenGroups],camera:camera?.position.clone(),target:controls?.target.clone(),wiringFilter,wiringNet,ghost,clip:$('#clip-on').checked};}
+function rememberAssembly(){if(atlasReturnState)return;atlasReturnState={opened,isolated,hidden:[...hiddenGroups],camera:camera?.position.clone(),target:controls?.target.clone(),cameraView:cameraPreset?.name,wiringFilter,wiringNet,ghost,clip:$('#clip-on').checked};}
 function select(id){
   if(!getItem(id))return;
   rememberAssembly();wiringFilter='all';wiringNet='';renderWiring();ghost=false;$('#ghost').checked=false;selected=id;isolated=id;opened=false;hiddenGroups.delete(id);
@@ -122,10 +125,11 @@ function select(id){
   $('.stage-wrap').scrollIntoView({block:'start',behavior:still.matches?'auto':'smooth'});
 }
 function returnAssembly(){
+  stopCameraMotion();
   const previous=atlasReturnState;atlasReturnState=null;isolated=previous?.isolated??null;opened=previous?.opened??false;
   if(previous){wiringFilter=previous.wiringFilter??'all';wiringNet=previous.wiringNet??'';renderWiring();ghost=previous.ghost;$('#ghost').checked=ghost;hiddenGroups.clear();for(const id of previous.hidden)hiddenGroups.add(id);$('#clip-on').checked=previous.clip;updateClip();}
   $('#part-inspector').hidden=true;$('.stage-wrap').classList.remove('atlas-inspecting');
-  applyVisibility();renderTree();if(previous?.camera&&controls){camera.position.copy(previous.camera);controls.target.copy(previous.target);controls.update();cameraReadout();}else view('iso');
+  applyVisibility();renderTree();if(previous?.camera&&controls){camera.position.copy(previous.camera);controls.target.copy(previous.target);controls.update();setCameraPreset(previous.cameraView);cameraReadout();}else view('iso');
 }
 function renderDetails(){
   const item=getItem(selected);if(!item)return;
@@ -154,16 +158,61 @@ function highlight(){
   model.traverse(o=>{if(!o.isMesh||!o.material)return;});
   const group=groups.get(selected);if(group)group.traverse(o=>{if(!o.isMesh)return;const orig=o.material;const mats=(Array.isArray(orig)?orig:[orig]).map(mat=>{const m=mat.clone();if(m.emissive){m.emissive.set('#b18d40');m.emissiveIntensity=.23;}return m;});disposeTransientMaterials(o);o.material=Array.isArray(orig)?mats:mats[0];});
 }
-function focus(object,layoutReady=false){if(!object||!camera||!controls)return;if(!layoutReady){requestAnimationFrame(()=>focus(object,true));return;}camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();object.updateWorldMatrix(true,true);const box=new THREE.Box3().setFromObject(object);if(box.isEmpty())return;const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3()),direction=camera.position.clone().sub(controls.target).normalize();if(!direction.length())direction.set(1,1,1).normalize();const halfFov=THREE.MathUtils.degToRad(camera.fov/2);const distance=Math.max(size.y,size.x/Math.max(camera.aspect,.2),size.z)*.7/Math.tan(halfFov)+size.length()*.35;controls.target.copy(center);camera.position.copy(center).addScaledVector(direction,Math.max(distance,.08));controls.update();cameraReadout();requestAnimationFrame(()=>{if(!camera||!controls)return;const aspect=stage.clientWidth/stage.clientHeight;if(Math.abs(aspect-camera.aspect)>.001){camera.aspect=aspect;camera.updateProjectionMatrix();}});}
-function view(name){if(!camera)return;const target=new THREE.Vector3(.3,.07,-.2);controls.target.copy(target);const positions={iso:[.86,.53,-.91],front:[.3,.23,-1.05],back:[.3,.23,.65],left:[-.65,.23,-.2],right:[1.25,.23,-.2],top:[.3,1.1,-.1999],bottom:[.3,-.9,-.2001]};camera.position.set(...(positions[name]??positions.iso));camera.up.set(0,1,0);controls.update();if(isolated&&groups.has(isolated))focus(groups.get(isolated),true);cameraReadout();}
-function zoom(mult){if(!camera)return;camera.position.sub(controls.target).multiplyScalar(mult).add(controls.target);controls.update();cameraReadout();}
-function cameraReadout(){if(!controls)return;const az=THREE.MathUtils.radToDeg(controls.getAzimuthalAngle()),el=90-THREE.MathUtils.radToDeg(controls.getPolarAngle()),distance=camera.position.distanceTo(controls.target);$('#camera-readout').textContent=`Azimute ${az.toFixed(1)}° · elevação ${el.toFixed(1)}° · distância ${(distance*1000).toFixed(0)} mm`;$('#azimuth').value=az;$('#elevation').value=el;}
-function sphericalFromInputs(){if(!camera)return;const r=camera.position.distanceTo(controls.target),theta=THREE.MathUtils.degToRad(Number($('#azimuth').value)),phi=THREE.MathUtils.degToRad(90-Number($('#elevation').value));camera.position.copy(controls.target).add(new THREE.Vector3().setFromSphericalCoords(r,phi,theta));controls.update();cameraReadout();}
+function fittedPose(object,direction,aspect){
+  object.updateWorldMatrix(true,true);
+  const box=new THREE.Box3().setFromObject(object);
+  if(box.isEmpty())return null;
+  const target=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+  if(!direction.length())direction.set(1,1,1).normalize();
+  const halfFov=THREE.MathUtils.degToRad(camera.fov/2);
+  const distance=Math.max(size.y,size.x/Math.max(aspect,.2),size.z)*.7/Math.tan(halfFov)+size.length()*.35;
+  return {target,position:target.clone().addScaledVector(direction,Math.max(distance,.08))};
+}
+function focus(object,layoutReady=false){if(!object||!camera||!controls)return;stopCameraMotion();if(!layoutReady){requestAnimationFrame(()=>focus(object,true));return;}camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();const pose=fittedPose(object,camera.position.clone().sub(controls.target).normalize(),camera.aspect);if(!pose)return;controls.target.copy(pose.target);camera.position.copy(pose.position);controls.update();cameraReadout();requestAnimationFrame(()=>{if(!camera||!controls)return;const aspect=stage.clientWidth/stage.clientHeight;if(Math.abs(aspect-camera.aspect)>.001){camera.aspect=aspect;camera.updateProjectionMatrix();}});}
+function setCameraPreset(name){
+  cameraPreset=name?{name,orientation:camera.quaternion.clone(),target:controls.target.clone()}:null;
+  for(const button of cameraButtons)button.setAttribute('aria-pressed',String(button.dataset.view===name));
+}
+function stopCameraMotion(){cameraMotion=null;}
+function view(name){if(!camera)return;stopCameraMotion();controls.target.set(.3,.07,-.2);camera.position.set(...(cameraViews[name]??cameraViews.iso));camera.up.set(0,1,0);controls.update();if(isolated&&groups.has(isolated))focus(groups.get(isolated),true);setCameraPreset(cameraViews[name]?name:'iso');cameraReadout();}
+function moveToView(name){
+  if(!camera||still.matches){view(name);return;}
+  const target=new THREE.Vector3(.3,.07,-.2),position=new THREE.Vector3(...cameraViews[name]);
+  const group=groups.get(isolated);
+  const pose=group?fittedPose(group,position.clone().sub(target).normalize(),stage.clientWidth/stage.clientHeight):null;
+  const fromTarget=controls.target.clone();
+  const toTarget=pose?.target??target;
+  const from=new THREE.Spherical().setFromVector3(camera.position.clone().sub(fromTarget));
+  const to=new THREE.Spherical().setFromVector3((pose?.position??position).clone().sub(toTarget));
+  const angle=THREE.MathUtils.euclideanModulo(to.theta-from.theta+Math.PI,2*Math.PI)-Math.PI;
+  setCameraPreset(null);
+  cameraMotion={name,fromTarget,toTarget,from,to,angle,started:performance.now()};
+}
+function animateCameraAt(time){
+  if(!cameraMotion)return;
+  const t=THREE.MathUtils.clamp((time-cameraMotion.started)/220,0,1);
+  const {name,fromTarget,toTarget,from,to,angle}=cameraMotion;
+  if(t>=1){view(name);return;}
+  const progress=t*t*(3-2*t);
+  controls.target.lerpVectors(fromTarget,toTarget,progress);
+  const offset=new THREE.Spherical(THREE.MathUtils.lerp(from.radius,to.radius,progress),THREE.MathUtils.lerp(from.phi,to.phi,progress),from.theta+angle*progress);
+  camera.position.setFromSpherical(offset).add(controls.target);
+}
+function zoom(mult){if(!camera)return;stopCameraMotion();camera.position.sub(controls.target).multiplyScalar(mult).add(controls.target);controls.update();cameraReadout();}
+function cameraReadout(){if(!controls)return;if(cameraPreset&&(camera.quaternion.angleTo(cameraPreset.orientation)>.0001||controls.target.distanceToSquared(cameraPreset.target)>1e-10))setCameraPreset(null);const az=THREE.MathUtils.radToDeg(controls.getAzimuthalAngle()),el=90-THREE.MathUtils.radToDeg(controls.getPolarAngle()),distance=camera.position.distanceTo(controls.target);$('#camera-readout').textContent=`Azimute ${az.toFixed(1)}° · elevação ${el.toFixed(1)}° · distância ${(distance*1000).toFixed(0)} mm`;$('#azimuth').value=az;$('#elevation').value=el;}
+function sphericalFromInputs(){if(!camera)return;stopCameraMotion();setCameraPreset(null);const r=camera.position.distanceTo(controls.target),theta=THREE.MathUtils.degToRad(Number($('#azimuth').value)),phi=THREE.MathUtils.degToRad(90-Number($('#elevation').value));camera.position.copy(controls.target).add(new THREE.Vector3().setFromSphericalCoords(r,phi,theta));controls.update();cameraReadout();}
 function updateClip(){if(!renderer)return;const enabled=$('#clip-on').checked,height=Number($('#clip').value)/100*.24-.03;renderer.clippingPlanes=enabled?[new THREE.Plane(new THREE.Vector3(0,-1,0),height)]:[];}
 function pointerClick(event){if(!renderer||!model)return;const rect=renderer.domElement.getBoundingClientRect();pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObject(model,true).find(x=>{let o=x.object;while(o){if(!o.visible)return false;o=o.parent;}return true;});if(!hit)return;let node=hit.object;while(node&&!getItem(node.name))node=node.parent;if(node)select(node.name);}
-function begin(route){if(actors[route].active)return;if(complete){complete=false;stopAt=null;playing=true;}const t=actors[route];Object.assign(t,{elapsed:0,active:true,present:false,y:70,lift:0});$('#play').textContent=playing?'Pausar':'Retomar';}
+function syncSimulationControls(){
+  const playButton=$('#play'),autoButton=$('#auto');
+  playButton.textContent=playing?'Pausar':'Retomar';
+  playButton.setAttribute('aria-pressed',String(!playing));
+  autoButton.textContent=auto?'Parar auto':'Iniciar auto';
+  autoButton.setAttribute('aria-pressed',String(auto));
+}
+function begin(route){if(actors[route].active)return;if(complete){complete=false;stopAt=null;playing=true;syncSimulationControls();}const t=actors[route];Object.assign(t,{elapsed:0,active:true,present:false,y:70,lift:0});}
 function reset(){state=createModel(10);for(let i=0;i<3;i++)setStableBlocked(state,i,false);for(const t of actors)Object.assign(t,{elapsed:0,active:false,present:false,y:70,lift:0});clock=0;servoAngle=15;queue=[];stopAt=null;complete=false;updateSimulation(0);}
-function demo(){auto=false;$('#auto').textContent='Iniciar auto';reset();playing=true;stopAt=12;queue=[{at:0,r:0},{at:0,r:1},{at:0,r:2},{at:3.65,r:1},{at:3.65,r:2},{at:7.3,r:1}];$('#play').textContent='Pausar';}
+function demo(){auto=false;reset();playing=true;stopAt=12;queue=[{at:0,r:0},{at:0,r:1},{at:0,r:2},{at:3.65,r:1},{at:3.65,r:2},{at:7.3,r:1}];syncSimulationControls();}
 const guideSteps=[
   {title:'A montagem que o grupo vai construir',copy:'A maquete física reúne uma base de 60 × 40 cm, três células de leitura, alvos manuais, Arduino e um totem com ponteiro. O modelo 3D permite examinar como essas peças se montam. A Bússola compara as passagens registradas em três rotas durante uma janela de 10 segundos. Indica a rota com mais eventos quando há um vencedor. Sem eventos, ou com empate sem indicação anterior elegível, fica neutra. Esse indicador não garante segurança nem identifica pessoas.'},
   {title:'Uma bancada de 600 × 400 mm',copy:'A cena apresenta a proposta da bancada em suas proporções, com medidas em milímetros e modelo 1:1 da montagem. Não é uma reprodução em escala de uma cidade: sensores, alvos e totem permitem demonstrar o mecanismo em mesa.'},
@@ -171,14 +220,31 @@ const guideSteps=[
   {title:'Da leitura ao movimento do ponteiro',copy:'A construção está aberta para observar os cabos, a UNO e o servo atrás do mostrador. Os sensores enviam leituras à UNO; ao fechar a janela, o servo move o ponteiro. Gire a montagem ou use a vista de baixo para acompanhar o cabeamento. Ecos, interferência e comportamento elétrico ainda exigem ensaios físicos.'},
   {title:'Examine o sensor da rota A',copy:'O sensor A está isolado e enquadrado. Gire e aproxime a peça; a descrição junto ao modelo apresenta sua função, material e medidas de referência. Use “Voltar à montagem” para reintegrá-lo. Você também pode selecionar outras peças na cena ou na árvore.'}
 ];
-let guideIndex=-1;
+let guideIndex=-1,guideTransitions=[];
+function cancelGuideTransition(){
+  for(const animation of guideTransitions)animation.cancel();
+  guideTransitions=[];
+}
+function animateGuideContents(){
+  cancelGuideTransition();
+  if(still.matches||!$('#guide-title').animate)return;
+  const frames=[{opacity:.6,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}];
+  guideTransitions=[$('#guide-title'),$('#guide-copy')].map(element=>element.animate(frames,{duration:160,easing:'ease-out'}));
+}
+still.addEventListener('change',()=>{
+  if(!still.matches)return;
+  cancelGuideTransition();
+  if(cameraMotion)view(cameraMotion.name);
+});
 function showGuideStep(index){
   if(!model)return;
+  const previous=guideIndex;
   guideIndex=Math.max(0,Math.min(guideSteps.length-1,index));
   const entry=guideSteps[guideIndex];
   $('#guide-content').hidden=false;$('#guide-start').textContent='Recomeçar exploração';
   $('#guide-step-status').textContent=`ETAPA ${guideIndex+1} DE ${guideSteps.length}`;
   $('#guide-title').textContent=entry.title;$('#guide-copy').textContent=entry.copy;
+  if(guideIndex!==previous)animateGuideContents();
   $('#guide-prev').disabled=guideIndex===0;$('#guide-next').disabled=guideIndex===guideSteps.length-1;
   document.querySelectorAll('[data-guide-step]').forEach(button=>{if(Number(button.dataset.guideStep)===guideIndex)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');});
   restoreAll();ghost=false;$('#ghost').checked=false;$('#clip-on').checked=false;updateClip();applyVisibility();
@@ -187,7 +253,7 @@ function showGuideStep(index){
   if(guideIndex===4)select('sensor_A');
   $('#guide-title').focus({preventScroll:true});
 }
-function endGuide(){guideIndex=-1;$('#guide-content').hidden=true;$('#guide-start').textContent='Explorar a montagem';restoreAll();$('#guide-start').focus({preventScroll:true});}
+function endGuide(){cancelGuideTransition();guideIndex=-1;$('#guide-content').hidden=true;$('#guide-start').textContent='Explorar a montagem';restoreAll();$('#guide-start').focus({preventScroll:true});}
 $('#guide-start').onclick=()=>showGuideStep(0);
 document.querySelectorAll('[data-circuit]').forEach(button=>button.onclick=()=>inspectWiring(button.dataset.circuit));
 $('#wire-select').onchange=()=>inspectWiring(wiringFilter,$('#wire-select').value);
@@ -202,7 +268,7 @@ function updateSimulation(dt){
     for(const t of actors){if(!t.active)continue;if($('#hold').checked&&t.present)continue;t.elapsed=Math.min(3.6,t.elapsed+dt);const p=targetPose(t.elapsed);t.y=p.y;t.lift=p.lift;if(p.present!==t.present){setStableBlocked(state,t.route,p.present);t.present=p.present;}if(t.elapsed>=3.6)t.active=false;}
     while(queue.length&&clock>=queue[0].at)begin(queue.shift().r);
     if(auto&&clock>=autoAt){const r=[0,1,2,1,2,1][autoIndex++%6];begin(r);autoAt=clock+3.65;}
-    if(stopAt!==null&&clock>=stopAt){complete=true;stopAt=null;playing=false;$('#play').textContent='Retomar';}
+    if(stopAt!==null&&clock>=stopAt){complete=true;stopAt=null;playing=false;syncSimulationControls();}
   }
   for(const t of actors){const g=groups.get('alvo_'+'ABC'[t.route]);if(g){g.position.y=t.lift/1000;g.position.z=-t.y/1000;}$('#state-'+'ABC'[t.route]).textContent=`${'ABC'[t.route]}: ${t.present?'presente · 8':'livre · 14'} cm ideais · ${state.counts[t.route]} eventos · ${t.lift>0?'retorno elevado':t.active?'deslizando':'estacionado'}`;document.querySelector(`[data-move="${t.route}"]`).disabled=t.active;}
   const angle=state.winner===null?15:[40,90,140][state.winner];servoAngle=still.matches?angle:servoAngle+(angle-servoAngle)*(1-Math.exp(-dt/.25));const needle=groups.get('ponteiro');if(needle)needle.rotation.z=THREE.MathUtils.degToRad(servoAngle-90);
@@ -212,7 +278,7 @@ function updateSimulation(dt){
 async function initScene(){
   scene=new THREE.Scene();scene.background=new THREE.Color('#101b29');
   camera=new THREE.PerspectiveCamera(42,1,.005,15);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;renderer.localClippingEnabled=true;stage.append(renderer.domElement);
-  controls=new OrbitControls(camera,renderer.domElement);controls.mouseButtons.MIDDLE=THREE.MOUSE.ROTATE;controls.mouseButtons.RIGHT=THREE.MOUSE.PAN;controls.enableDamping=true;controls.dampingFactor=.09;controls.minDistance=.045;controls.maxDistance=3;controls.minPolarAngle=.001;controls.maxPolarAngle=Math.PI-.001;controls.screenSpacePanning=true;controls.addEventListener('change',cameraReadout);
+  controls=new OrbitControls(camera,renderer.domElement);controls.mouseButtons.MIDDLE=THREE.MOUSE.ROTATE;controls.mouseButtons.RIGHT=THREE.MOUSE.PAN;controls.enableDamping=true;controls.dampingFactor=.09;controls.minDistance=.045;controls.maxDistance=3;controls.minPolarAngle=.001;controls.maxPolarAngle=Math.PI-.001;controls.screenSpacePanning=true;controls.addEventListener('change',cameraReadout);controls.addEventListener('start',stopCameraMotion);
   scene.add(new THREE.HemisphereLight('#dbeaff','#34445a',2.5));const sun=new THREE.DirectionalLight('#fff2dd',3.5);sun.position.set(1,2,1);scene.add(sun);const fill=new THREE.DirectionalLight('#9ecaff',2);fill.position.set(-1,.4,-1);scene.add(fill);
   const underside=new THREE.DirectionalLight('#e6efff',2.8);underside.position.set(.3,-1,-.2);scene.add(underside);
   const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(stage);resize();view('iso');
@@ -226,8 +292,11 @@ async function initScene(){
   renderLayers();applyVisibility();updateSimulation(0);$('#guide-start').disabled=false;
 }
 
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));$('#view-all').onclick=()=>{if(atlasReturnState)returnAssembly();else{isolated=null;applyVisibility();}view('iso');};$('#zoom-in').onclick=()=>zoom(.8);$('#zoom-out').onclick=()=>zoom(1.25);$('#azimuth').oninput=sphericalFromInputs;$('#elevation').oninput=sphericalFromInputs;$('#clip-on').onchange=updateClip;$('#clip').oninput=updateClip;
-$('#presentation').onclick=()=>{const on=document.body.classList.toggle('presenting');$('#presentation').textContent=on?'Voltar à inspeção':'Modo apresentação';view('iso');};$('#ghost').onchange=()=>{ghost=$('#ghost').checked;applyVisibility();};$('#filter').oninput=renderTree;$('#restore').onclick=restoreAll;$('#open-build').onclick=()=>{opened=!opened;applyVisibility();};$('#demo').onclick=demo;$('#reset').onclick=reset;$('#play').onclick=()=>{playing=!playing;if(complete){complete=false;stopAt=null;}$('#play').textContent=playing?'Pausar':'Retomar';};$('#auto').onclick=()=>{auto=!auto;queue=[];stopAt=null;complete=false;if(auto)playing=true;$('#auto').textContent=auto?'Parar auto':'Iniciar auto';autoAt=clock;};document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>begin(Number(b.dataset.move)));
+setCameraPreset(null);
+cameraButtons.forEach(b=>b.onclick=()=>moveToView(b.dataset.view));$('#view-all').onclick=()=>{if(atlasReturnState)returnAssembly();else{isolated=null;applyVisibility();}view('iso');};$('#zoom-in').onclick=()=>zoom(.8);$('#zoom-out').onclick=()=>zoom(1.25);$('#azimuth').oninput=sphericalFromInputs;$('#elevation').oninput=sphericalFromInputs;$('#clip-on').onchange=updateClip;$('#clip').oninput=updateClip;
+$('#presentation').setAttribute('aria-pressed','false');
+$('#presentation').onclick=()=>{const on=document.body.classList.toggle('presenting');$('#presentation').textContent=on?'Voltar à inspeção':'Modo apresentação';$('#presentation').setAttribute('aria-pressed',String(on));view('iso');};$('#ghost').onchange=()=>{ghost=$('#ghost').checked;applyVisibility();};$('#filter').oninput=renderTree;$('#restore').onclick=restoreAll;$('#open-build').onclick=()=>{opened=!opened;applyVisibility();};$('#demo').onclick=demo;$('#reset').onclick=reset;$('#play').onclick=()=>{playing=!playing;if(complete){complete=false;stopAt=null;}syncSimulationControls();};$('#auto').onclick=()=>{auto=!auto;queue=[];stopAt=null;complete=false;if(auto)playing=true;autoAt=clock;syncSimulationControls();};document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>begin(Number(b.dataset.move)));
+syncSimulationControls();
 stage.addEventListener('keydown',event=>{if(['+','=','-'].includes(event.key)){zoom(event.key==='-'?1.15:.87);event.preventDefault();return;}if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){$('#azimuth').value=Number($('#azimuth').value)+(event.key==='ArrowLeft'?-10:event.key==='ArrowRight'?10:0);$('#elevation').value=Number($('#elevation').value)+(event.key==='ArrowUp'?5:event.key==='ArrowDown'?-5:0);sphericalFromInputs();event.preventDefault();}});
 try{await loadData();await initScene();const entry=new URLSearchParams(location.search),part=entry.get('part'),circuit=entry.get('circuit');if(part&&getItem(part))select(part);else if(['all','A','B','C','servo','power'].includes(circuit))inspectWiring(circuit);}catch(error){$('#load-status').textContent='Falha ao iniciar 3D: '+error.message;$('#fallback').hidden=false;$('#diagnostic').textContent=`Arquivo esperado ${modelUrl} · erro: ${error.message} · Catálogo ${catalog.items.length} itens`;console.error(error);}
-function frame(time){const dt=lastFrame?Math.min((time-lastFrame)/1000,.05):0;lastFrame=time;if(!document.hidden){updateSimulation(dt);if(renderer&&scene){controls.update();renderer.render(scene,camera);}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+function frame(time){const dt=lastFrame?Math.min((time-lastFrame)/1000,.05):0;lastFrame=time;if(!document.hidden){updateSimulation(dt);if(renderer&&scene){animateCameraAt(time);controls.update();renderer.render(scene,camera);}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
