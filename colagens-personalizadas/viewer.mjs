@@ -1,0 +1,425 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const byId = id => document.getElementById(id);
+const stage = byId("stage");
+const status = byId("status");
+const partMenu = byId("part");
+const layers = byId("layers");
+const focusButton = byId("focus");
+const finishes = byId("finished");
+const original = byId("original");
+const cameraButtons = [...document.querySelectorAll("[data-view]")];
+const fullscreen = byId("fullscreen");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#202932");
+scene.add(new THREE.HemisphereLight("#fff5e0", "#a4b3c4", 1.65));
+const light = new THREE.DirectionalLight("#fff9ee", 1.65);
+light.position.set(.5, 1, -.8);
+scene.add(light);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.domElement.setAttribute("aria-label", "Maquete interativa da Bússola de Fluxo Urbano");
+stage.append(renderer.domElement);
+const camera = new THREE.PerspectiveCamera(40, 1, .012, 6);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.mouseButtons.MIDDLE = THREE.MOUSE.ROTATE;
+controls.minDistance = .065;
+controls.maxDistance = 3;
+
+const axes = {
+  px: [[0, 0, -1], [0, 1, 0]],
+  nx: [[0, 0, 1], [0, 1, 0]],
+  py: [[1, 0, 0], [0, 0, -1]],
+  pz: [[1, 0, 0], [0, 1, 0]],
+  nz: [[-1, 0, 0], [0, 1, 0]],
+};
+const views = { iso: [.72, .9, -1], top: [0, 1, .0001], rear: [-.72, .9, 1] };
+const groupNames = {
+  base: /^base$/,
+  routes: /^(sensor|anteparo|alvo)_[ABC]$/,
+  covers: /^carenagem_/,
+  electronics: /^(arduino|protoboard|cabos|fonte)$/,
+  totem: /^totem$/,
+};
+
+const sizeTolerance = .0001;
+const faceTolerance = .000025;
+const coatingOffset = .000035;
+const textureLoader = new THREE.TextureLoader();
+const texturePromises = new Map();
+const layersByName = new Map();
+const loadedParts = new Map();
+const pickOwners = new Map();
+const legacyArt = new Map();
+const ray = new THREE.Raycaster();
+let model;
+let modelBounds;
+let modelCorners;
+let selected;
+let finished = true;
+let issueCount = 0;
+let expectedFaces = 0;
+let outline;
+
+function resize() {
+  if (!stage.clientWidth || !stage.clientHeight) return;
+  renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+  camera.aspect = stage.clientWidth / stage.clientHeight;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+function corners(box) {
+  const points = [];
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) points.push(new THREE.Vector3(x, y, z));
+    }
+  }
+  return points;
+}
+
+function fit(box, direction, margin = 1.12, points = corners(box)) {
+  const center = box.getCenter(new THREE.Vector3());
+  const vertical = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const horizontal = vertical * camera.aspect;
+  const right = new THREE.Vector3().crossVectors(camera.up, direction).normalize();
+  const up = new THREE.Vector3().crossVectors(direction, right);
+  let left = Infinity, bottom = Infinity, top = -Infinity, rightEdge = -Infinity;
+  for (const point of points) {
+    const x = point.dot(right);
+    const y = point.dot(up);
+    left = Math.min(left, x);
+    rightEdge = Math.max(rightEdge, x);
+    bottom = Math.min(bottom, y);
+    top = Math.max(top, y);
+  }
+  center.addScaledVector(right, (left + rightEdge) / 2 - center.dot(right));
+  center.addScaledVector(up, (bottom + top) / 2 - center.dot(up));
+
+  let distance = controls.minDistance;
+  const relative = new THREE.Vector3();
+  for (const point of points) {
+    relative.subVectors(point, center);
+    const height = Math.abs(relative.dot(up)) / vertical;
+    const width = Math.abs(relative.dot(right)) / horizontal;
+    distance = Math.max(distance, relative.dot(direction) + margin * Math.max(height, width));
+  }
+  controls.target.copy(center);
+  camera.position.copy(center).addScaledVector(direction, distance);
+  controls.update();
+}
+
+function view(name) {
+  fit(modelBounds, new THREE.Vector3(...views[name]).normalize(), 1.14, modelCorners);
+}
+
+function projectedFace(node, placement, part) {
+  if (!axes[placement.face]) throw new Error("Orientação desconhecida");
+  let [u, v] = axes[placement.face].map(values => new THREE.Vector3(...values));
+  const normal = new THREE.Vector3().crossVectors(u, v);
+  const bounds = new THREE.Box3().setFromObject(node, true);
+  const center = bounds.getCenter(new THREE.Vector3());
+  const size = bounds.getSize(new THREE.Vector3());
+  const measure = axis => Math.abs(size.dot(axis));
+  const width = part.width / 1000;
+  const height = part.height / 1000;
+  const fits = (a, b) => Math.abs(a - width) < sizeTolerance && Math.abs(b - height) < sizeTolerance;
+
+  if (!fits(measure(u), measure(v))) {
+    if (!fits(measure(v), measure(u))) {
+      throw new Error(`Face com ${(measure(u) * 1000).toFixed(2)} × ${(measure(v) * 1000).toFixed(2)} mm`);
+    }
+    [u, v] = [v, u.negate()];
+  }
+  if (placement.rotate === 180) {
+    u.negate();
+    v.negate();
+  }
+
+  const edge = center.dot(normal) + measure(normal) / 2;
+  const positions = [];
+  const coordinates = [];
+  const points = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const sideA = new THREE.Vector3();
+  const sideB = new THREE.Vector3();
+  const relative = new THREE.Vector3();
+  const worldToPiece = node.matrixWorld.clone().invert();
+
+  node.traverse(child => {
+    if (!child.isMesh || child.userData.coating) return;
+    const position = child.geometry.getAttribute("position");
+    const index = child.geometry.getIndex();
+    const count = index ? index.count : position.count;
+    for (let j = 0; j + 2 < count; j += 3) {
+      for (let k = 0; k < 3; k++) {
+        points[k].fromBufferAttribute(position, index ? index.getX(j + k) : j + k).applyMatrix4(child.matrixWorld);
+      }
+      if (!points.every(point => Math.abs(point.dot(normal) - edge) < faceTolerance)) continue;
+      sideA.subVectors(points[1], points[0]);
+      sideB.subVectors(points[2], points[0]);
+      if (sideA.cross(sideB).dot(normal) <= 0) continue;
+      for (const point of points) {
+        relative.subVectors(point, center);
+        coordinates.push(.5 + relative.dot(u) / width, .5 + relative.dot(v) / height);
+        point.addScaledVector(normal, coatingOffset).applyMatrix4(worldToPiece);
+        positions.push(point.x, point.y, point.z);
+      }
+    }
+  });
+
+  if (!positions.length) throw new Error("A face não tem triângulos no plano de aplicação");
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(coordinates, 2));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function getTexture(url) {
+  if (!texturePromises.has(url)) {
+    texturePromises.set(url, textureLoader.loadAsync(url).then(texture => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      return texture;
+    }));
+  }
+  return texturePromises.get(url);
+}
+
+async function applyPart(part, sourceNodes) {
+  const records = [];
+  let texture;
+  try {
+    texture = await getTexture(part.texture);
+  } catch {
+    issueCount += part.applies.length;
+    console.warn(`Colagem ${part.id}: a textura ${part.texture} não abriu.`);
+    return;
+  }
+  const material = new THREE.MeshStandardMaterial({
+    map: texture,
+    roughness: .92,
+    alphaTest: .35,
+  });
+
+  for (const placement of part.applies) {
+    const node = sourceNodes.get(placement.mesh);
+    try {
+      if (!node) throw new Error("Peça ausente no modelo");
+      const geometry = projectedFace(node, placement, part);
+      const overlay = new THREE.Mesh(geometry, material);
+      overlay.name = `Colagem ${part.id}`;
+      overlay.userData.coating = true;
+      node.add(overlay);
+      records.push({ node, overlay, face: placement.face });
+      pickOwners.set(overlay, part.id);
+      if (!pickOwners.has(node)) pickOwners.set(node, part.id);
+    } catch (error) {
+      issueCount++;
+      console.warn(`Colagem ${part.id} (${placement.mesh}, ${placement.face}): ${error.message}.`);
+    }
+  }
+  if (!records.length) material.dispose();
+  loadedParts.set(part.id, { ...part, records });
+}
+
+function setFinish(next) {
+  finished = next;
+  finishes.setAttribute("aria-pressed", String(next));
+  original.setAttribute("aria-pressed", String(!next));
+  for (const part of loadedParts.values()) {
+    for (const { overlay } of part.records) overlay.visible = next;
+  }
+  for (const [node, previous] of legacyArt) node.visible = previous && !next;
+  status.textContent = !next ? "Montagem original" : issueCount
+    ? `${expectedFaces - issueCount} de ${expectedFaces} faces com colagem`
+    : "Acabamento aplicado · modelo original preservado";
+}
+
+function element(tag, content, className = "") {
+  const node = document.createElement(tag);
+  node.textContent = content;
+  node.className = className;
+  return node;
+}
+
+function selectPart(id) {
+  selected = loadedParts.get(id);
+  partMenu.value = selected ? id : "";
+  focusButton.disabled = !selected?.records.length;
+  if (outline) {
+    scene.remove(outline);
+    outline.geometry.dispose();
+    outline.material.dispose();
+    outline = null;
+  }
+  const detail = byId("detail");
+  if (!selected) {
+    detail.replaceChildren(
+      element("h2", "Acabamento da maquete"),
+      element("p", "Selecione uma peça da lista ou clique na maquete para conferir a face e suas dimensões.")
+    );
+    return;
+  }
+  const { name, width, height, detail: note, records, measure, opening, id: code } = selected;
+  const size = code.startsWith("T08") && opening
+    ? `Ø${width} mm · abertura Ø${opening} mm`
+    : `${width} × ${height} mm`;
+  detail.replaceChildren(
+    element("h2", name),
+    element("p", measure || size, "size"),
+    element("p", note || `Peça ${code} · ${records.length} ${records.length === 1 ? "face visível" : "faces visíveis"} com esta arte.`)
+  );
+  if (records.length) {
+    outline = new THREE.Box3Helper(boundsFor([records[0]]), "#eec47a");
+    scene.add(outline);
+  }
+}
+
+function boundsFor(records) {
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  for (const { node } of records) box.expandByObject(node, true);
+  return box;
+}
+
+function isVisible(node) {
+  for (let child = node; child; child = child.parent) if (!child.visible) return false;
+  return true;
+}
+
+function pick(event) {
+  const area = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2(
+    2 * (event.clientX - area.left) / area.width - 1,
+    1 - 2 * (event.clientY - area.top) / area.height
+  ), camera);
+  const hit = ray.intersectObject(model, true).find(item => isVisible(item.object));
+  if (!hit) return;
+  for (let node = hit.object; node; node = node.parent) {
+    const id = pickOwners.get(node);
+    if (id) {
+      selectPart(id);
+      return;
+    }
+  }
+}
+
+function wireControls() {
+  finishes.addEventListener("click", () => setFinish(true));
+  original.addEventListener("click", () => setFinish(false));
+  partMenu.addEventListener("change", () => selectPart(partMenu.value));
+  for (const button of cameraButtons) button.addEventListener("click", () => view(button.dataset.view));
+  focusButton.addEventListener("click", () => {
+    const node = selected?.records[0]?.node;
+    if (!node) return;
+    const group = model.children.find(candidate => {
+      for (let parent = node; parent; parent = parent.parent) if (candidate === parent) return true;
+      return false;
+    });
+    for (const [layer, list] of layersByName) {
+      if (!list.includes(group)) continue;
+      const check = layers.querySelector(`[value="${layer}"]`);
+      check.checked = true;
+      check.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    const face = selected.records[0].face;
+    const [right, up] = axes[face].map(values => new THREE.Vector3(...values));
+    const direction = right.cross(up).add(new THREE.Vector3(.2, .3, -.02)).normalize();
+    fit(boundsFor([selected.records[0]]), direction, 1.4);
+  });
+  layers.addEventListener("change", event => {
+    for (const group of layersByName.get(event.target.value) || []) group.visible = event.target.checked;
+    if (outline) outline.visible = isVisible(selected.records[0].node);
+  });
+  fullscreen.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await byId("viewport").requestFullscreen();
+    } catch {
+      status.textContent = "Tela cheia indisponível neste navegador.";
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    fullscreen.setAttribute("aria-label", document.fullscreenElement ? "Sair da tela cheia" : "Abrir em tela cheia");
+    resize();
+  });
+
+  const canvas = renderer.domElement;
+  for (const type of ["pointerdown", "mousedown", "auxclick"]) {
+    canvas.addEventListener(type, event => {
+      if (event.button === 1) event.preventDefault();
+    }, { capture: true, passive: false });
+  }
+  let down;
+  canvas.addEventListener("pointerdown", event => { down = [event.clientX, event.clientY]; });
+  canvas.addEventListener("pointerup", event => {
+    if (event.button === 0 && down && Math.hypot(down[0] - event.clientX, down[1] - event.clientY) < 5) pick(event);
+    down = null;
+  });
+}
+
+async function init() {
+  const modelRequest = new GLTFLoader().loadAsync("../atlas-3d/modelos/bancada-completa.glb");
+  const partsRequest = fetch("pecas.json").then(response => {
+    if (!response.ok) throw new Error("Não foi possível abrir a lista de adesivos.");
+    return response.json();
+  });
+  const [gltf, parts] = await Promise.all([modelRequest, partsRequest]);
+  const sourceNodes = new Map();
+  model = gltf.scene;
+  model.updateMatrixWorld(true);
+  modelCorners = [];
+  model.traverse(node => {
+    const index = gltf.parser.associations.get(node)?.nodes;
+    if (index !== undefined) sourceNodes.set(gltf.parser.json.nodes[index].name, node);
+    if (node.isMesh) {
+      node.geometry.computeBoundingBox();
+      for (const point of corners(node.geometry.boundingBox)) modelCorners.push(point.applyMatrix4(node.matrixWorld));
+    }
+  });
+  scene.add(model);
+  modelBounds = new THREE.Box3().setFromObject(model);
+  for (const [name, pattern] of Object.entries(groupNames)) {
+    layersByName.set(name, model.children.filter(child => pattern.test(child.name)));
+  }
+
+  expectedFaces = parts.reduce((sum, part) => sum + part.applies.length, 0);
+  await Promise.all(parts.map(part => applyPart(part, sourceNodes)));
+  const baseCoated = parts.some(part => part.id === "B01" && loadedParts.get(part.id)?.records.length);
+  const dialCoated = parts.some(part => part.id.startsWith("T08") && loadedParts.get(part.id)?.records.length);
+  for (const [name, node] of sourceNodes) {
+    if ((baseCoated && /^(via_(entrada|110|310|510)$|ramal_)/.test(name))
+      || (dialCoated && /^(via_impresso_|rosa_faceta_)/.test(name))) {
+      legacyArt.set(node, node.visible);
+    }
+  }
+  for (const part of parts) {
+    if (loadedParts.get(part.id)?.records.length) {
+      const option = new Option(`${part.id} · ${part.name}`, part.id);
+      partMenu.add(option);
+    }
+  }
+  for (const control of [finishes, original, partMenu, layers, ...cameraButtons]) control.disabled = false;
+  fullscreen.disabled = !document.fullscreenEnabled;
+  wireControls();
+  setFinish(true);
+  view("iso");
+  renderer.setAnimationLoop(() => {
+    controls.update();
+    renderer.render(scene, camera);
+  });
+}
+
+init().catch(error => {
+  status.textContent = "Não foi possível abrir a maquete. Recarregue a página para tentar de novo.";
+  console.error(error);
+});
