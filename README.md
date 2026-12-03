@@ -4,6 +4,8 @@
 
 Uma bússola física torna visível qual das três rotas apresenta mais passagens no intervalo de observação. A maquete de 60 × 40 cm demonstra a cadeia de detecção, contagem, comparação e movimento do ponteiro.
 
+**Firmware em C++ para Arduino UNO** · [Teste com 1 sensor (.ino)](arduino-ide/TesteHCSR04/TesteHCSR04.ino) · [Integração com 3 sensores e servo (.ino)](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino)
+
 [Explorar a maquete 3D](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/) · [Blueprint interativa](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/blueprint/) · [Explainer](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/explainer/) · [Apresentação](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/apresentacao/) · [Manual](docs/manual.md) · [Montagens e códigos Arduino ↓](#montagem-arduino)
 
 ![Maquete da Bússola de Fluxo Urbano](atlas-3d/modelos/perspectiva.png)
@@ -50,11 +52,11 @@ Os projetos Tinkercad permanecem privados na conta da equipe e podem solicitar l
 
 O HC-SR04 A mede distância. Confira TRIG no D2, ECHO no D3 e abra o Monitor Serial em 9600 baud.
 
-[![Montagem virtual de um HC-SR04, uma protoboard e um Arduino UNO, com fios de alimentação e sinal](arduino-ide/TesteHCSR04/Montagem-Tinkercad.jpg)](arduino-ide/TesteHCSR04/Montagem-Tinkercad.jpg)
+[![Montagem de um HC-SR04 com Arduino UNO e protoboard no Tinkercad](arduino-ide/TesteHCSR04/Montagem-exportada-Tinkercad.png)](arduino-ide/TesteHCSR04/Montagem-exportada-Tinkercad.png)
 
-*Captura da simulação Tinkercad em 18/11/2026.*
+*PNG exportado diretamente do Tinkercad. TRIG no D2 e ECHO no D3.*
 
-[Ver o esquema das 6 ligações](arduino-ide/TesteHCSR04/Mapa-de-ligacoes.svg) · [Abrir sketch .ino](arduino-ide/TesteHCSR04/TesteHCSR04.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/9I4VWpiVhHj/editel)
+[Mapa das 6 ligações](arduino-ide/TesteHCSR04/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/TesteHCSR04/Vista-de-montagem.svg) · [Abrir sketch .ino](arduino-ide/TesteHCSR04/TesteHCSR04.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/9I4VWpiVhHj/editel)
 
 <details>
 <summary>Código completo de TesteHCSR04.ino</summary>
@@ -103,11 +105,11 @@ void loop() {
 
 A usa D2/D3, B usa D4/D5 e C usa D6/D7. O servo recebe o sinal no D9 e usa uma fonte regulada de 5 V com GND comum.
 
-[![Montagem virtual com três HC-SR04, Arduino UNO, protoboard, servo e fonte externa](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad.jpg)](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad.jpg)
+[![Montagem de três HC-SR04 com Arduino UNO, protoboard, servo e fonte externa no Tinkercad](arduino-ide/BussolaFluxoUrbano/Montagem-exportada-Tinkercad.png)](arduino-ide/BussolaFluxoUrbano/Montagem-exportada-Tinkercad.png)
 
-*Captura da simulação Tinkercad em 18/11/2026. Use fonte regulada de 5 V no servo e GND comum.*
+*PNG exportado diretamente do Tinkercad. Use fonte regulada externa de 5 V no servo e GND comum.*
 
-[Ver o esquema das 18 ligações](arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg) · [Abrir sketch .ino](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/b0Wd2hCfCxH/editel)
+[Mapa das 18 ligações](arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaFluxoUrbano/Vista-de-montagem.svg) · [Abrir sketch .ino](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/b0Wd2hCfCxH/editel)
 
 <details>
 <summary>Código completo de BussolaFluxoUrbano.ino</summary>
