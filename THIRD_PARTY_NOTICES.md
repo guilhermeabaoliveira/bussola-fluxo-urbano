@@ -4,4 +4,4 @@ Three.js, incluindo OrbitControls e GLTFLoader, é distribuído sob licença MIT
 
 As referências conceituais e fontes externas não equivalem a licença para copiar seus materiais. A organização editorial inspira-se em explainers interativos; o conteúdo apresenta o projeto Bússola de Fluxo Urbano.
 
-As fotografias adaptadas na seção de colagens são distribuídas sob as licenças Creative Commons indicadas nos [créditos das fachadas](colagens-personalizadas/Creditos-das-fotos.html).
+As fontes consultadas para as ilustrações originais do Recife Antigo estão nas [referências visuais das fachadas](colagens-personalizadas/Creditos-das-fotos.html).
