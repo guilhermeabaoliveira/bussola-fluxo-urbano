@@ -1,0 +1,504 @@
+[
+  {
+    "id": "B01",
+    "name": "Base em peça única",
+    "width": 600,
+    "height": 400,
+    "qty": 1,
+    "group": "Base",
+    "opening": 0,
+    "detail": "O vinil cobre a união das duas metades da base montada.",
+    "texture": "assets/B01.webp",
+    "applies": [
+      {
+        "mesh": "base_MDF_600x400x3",
+        "face": "py"
+      }
+    ]
+  },
+  {
+    "id": "R01-A",
+    "name": "Suporte do sensor A",
+    "width": 60,
+    "height": 85,
+    "qty": 2,
+    "group": "Rotas",
+    "opening": 0,
+    "detail": "Faces da frente e do verso. Os transdutores e a passagem do cabo ficam livres.",
+    "texture": "assets/R01-A.webp",
+    "applies": [
+      {
+        "mesh": "suporte_A",
+        "face": "nx"
+      },
+      {
+        "mesh": "suporte_A",
+        "face": "px"
+      }
+    ]
+  },
+  {
+    "id": "R05-A",
+    "name": "Anteparo A",
+    "width": 100,
+    "height": 80,
+    "qty": 2,
+    "group": "Rotas",
+    "opening": 0,
+    "detail": "O mesmo sobrado é impresso para as duas faces do anteparo.",
+    "texture": "assets/R05-A.webp",
+    "applies": [
+      {
+        "mesh": "painel_fundo_A",
+        "face": "nx"
+      },
+      {
+        "mesh": "painel_fundo_A",
+        "face": "px"
+      }
+    ]
+  },
+  {
+    "id": "R01-B",
+    "name": "Suporte do sensor B",
+    "width": 60,
+    "height": 85,
+    "qty": 2,
+    "group": "Rotas",
+    "opening": 0,
+    "detail": "Faces da frente e do verso. Os transdutores e a passagem do cabo ficam livres.",
+    "texture": "assets/R01-B.webp",
+    "applies": [
+      {
+        "mesh": "suporte_B",
+        "face": "nx"
+      },
+      {
+        "mesh": "suporte_B",
+        "face": "px"
+      }
+    ]
+  },
+  {
+    "id": "R05-B",
+    "name": "Anteparo B",
+    "width": 100,
+    "height": 80,
+    "qty": 2,
+    "group": "Rotas",
+    "opening": 0,
+    "detail": "O mesmo sobrado é impresso para as duas faces do anteparo.",
+    "texture": "assets/R05-B.webp",
+    "applies": [
+      {
+        "mesh": "painel_fundo_B",
+        "face": "nx"
+      },
+      {
+        "mesh": "painel_fundo_B",
+        "face": "px"
+      }
+    ]
+  },
+  {
+    "id": "R01-C",
+    "name": "Suporte do sensor C",
+    "width": 60,
+    "height": 85,
+    "qty": 2,
+    "group": "Rotas",
+    "opening": 0,
+    "detail": "Faces da frente e do verso. Os transdutores e a passagem do cabo ficam livres.",
+    "texture": "assets/R01-C.webp",
+    "applies": [
+      {
+        "mesh": "suporte_C",
+        "face": "nx"
+      },
+      {
+        "mesh": "suporte_C",
+        "face": "px"
+      }
+    ]
+  },
+  {
+    "id": "R05-C",
+    "name": "Anteparo C",
+    "width": 100,
+    "height": 80,
+    "qty": 2,
+    "group": "Rotas",
+    "opening": 0,
+    "detail": "O mesmo sobrado é impresso para as duas faces do anteparo.",
+    "texture": "assets/R05-C.webp",
+    "applies": [
+      {
+        "mesh": "painel_fundo_C",
+        "face": "nx"
+      },
+      {
+        "mesh": "painel_fundo_C",
+        "face": "px"
+      }
+    ]
+  },
+  {
+    "id": "R02",
+    "name": "Pé do suporte",
+    "width": 60,
+    "height": 35,
+    "qty": 3,
+    "group": "Rotas",
+    "opening": 0,
+    "detail": "",
+    "texture": "assets/R02.webp",
+    "applies": [
+      {
+        "mesh": "pe_sensor_A",
+        "face": "py"
+      },
+      {
+        "mesh": "pe_sensor_B",
+        "face": "py"
+      },
+      {
+        "mesh": "pe_sensor_C",
+        "face": "py"
+      }
+    ]
+  },
+  {
+    "id": "R06",
+    "name": "Pé do anteparo",
+    "width": 100,
+    "height": 30,
+    "qty": 3,
+    "group": "Rotas",
+    "opening": 0,
+    "detail": "",
+    "texture": "assets/R06.webp",
+    "applies": [
+      {
+        "mesh": "pe_fundo_A",
+        "face": "py"
+      },
+      {
+        "mesh": "pe_fundo_B",
+        "face": "py"
+      },
+      {
+        "mesh": "pe_fundo_C",
+        "face": "py"
+      }
+    ]
+  },
+  {
+    "id": "T01",
+    "name": "Painel traseiro",
+    "width": 60,
+    "height": 135,
+    "qty": 1,
+    "group": "Totem",
+    "opening": 0,
+    "detail": "",
+    "texture": "assets/T01.webp",
+    "applies": [
+      {
+        "mesh": "totem_painel_traseiro",
+        "face": "pz"
+      }
+    ]
+  },
+  {
+    "id": "T02",
+    "name": "Laterais do totem",
+    "width": 29,
+    "height": 135,
+    "qty": 2,
+    "group": "Totem",
+    "opening": 0,
+    "detail": "",
+    "texture": "assets/T02.webp",
+    "applies": [
+      {
+        "mesh": "totem_lateral_271.5",
+        "face": "nx"
+      },
+      {
+        "mesh": "totem_lateral_328.5",
+        "face": "px"
+      }
+    ]
+  },
+  {
+    "id": "T03",
+    "name": "Tampa superior",
+    "width": 54,
+    "height": 29,
+    "qty": 1,
+    "group": "Totem",
+    "opening": 0,
+    "detail": "",
+    "texture": "assets/T03.webp",
+    "applies": [
+      {
+        "mesh": "totem_tampa_133.5",
+        "face": "py"
+      }
+    ]
+  },
+  {
+    "id": "T04",
+    "name": "Frente inferior",
+    "width": 60,
+    "height": 96,
+    "qty": 1,
+    "group": "Totem",
+    "opening": 0,
+    "detail": "",
+    "texture": "assets/T04.webp",
+    "applies": [
+      {
+        "mesh": "totem_frente_inferior",
+        "face": "nz"
+      }
+    ]
+  },
+  {
+    "id": "T05",
+    "name": "Frente superior",
+    "width": 60,
+    "height": 6,
+    "qty": 1,
+    "group": "Totem",
+    "opening": 0,
+    "detail": "",
+    "texture": "assets/T05.webp",
+    "applies": [
+      {
+        "mesh": "totem_frente_superior",
+        "face": "nz"
+      }
+    ]
+  },
+  {
+    "id": "T06",
+    "name": "Laterais da janela",
+    "width": 15,
+    "height": 33,
+    "qty": 2,
+    "group": "Totem",
+    "opening": 0,
+    "detail": "",
+    "texture": "assets/T06.webp",
+    "applies": [
+      {
+        "mesh": "totem_frente_janela_277.5",
+        "face": "nz"
+      },
+      {
+        "mesh": "totem_frente_janela_322.5",
+        "face": "nz"
+      }
+    ]
+  },
+  {
+    "id": "T07",
+    "name": "Pé do totem",
+    "width": 80,
+    "height": 60,
+    "qty": 1,
+    "group": "Totem",
+    "opening": 0,
+    "detail": "",
+    "texture": "assets/T07.webp",
+    "applies": [
+      {
+        "mesh": "totem_pe",
+        "face": "py"
+      }
+    ]
+  },
+  {
+    "id": "T08-G",
+    "name": "Face gráfica do mostrador",
+    "width": 86,
+    "height": 86,
+    "qty": 1,
+    "group": "Mostrador",
+    "opening": 8,
+    "detail": "Opção com a face gráfica rígida separada. Ø86 mm nominal, abertura Ø8 mm a conferir.",
+    "texture": "assets/T08-G.webp",
+    "applies": [
+      {
+        "mesh": "mostrador_impresso_preto",
+        "face": "nz"
+      }
+    ]
+  },
+  {
+    "id": "C01",
+    "name": "Tampa Arduino UNO",
+    "width": 92,
+    "height": 65,
+    "qty": 1,
+    "group": "Tampas técnicas",
+    "opening": 0,
+    "detail": "A tampa continua removível.",
+    "texture": "assets/C01.webp",
+    "applies": [
+      {
+        "mesh": "cobertura_tecnica_UNO_tampa",
+        "face": "py"
+      }
+    ]
+  },
+  {
+    "id": "C02",
+    "name": "Laterais Arduino UNO",
+    "width": 65,
+    "height": 25,
+    "qty": 2,
+    "group": "Tampas técnicas",
+    "opening": 0,
+    "detail": "Refilar junto às passagens existentes. Preservar a remoção da tampa e o acesso à conexão.",
+    "texture": "assets/C02.webp",
+    "applies": [
+      {
+        "mesh": "cobertura_tecnica_UNO_lateral_225.5",
+        "face": "nx"
+      },
+      {
+        "mesh": "cobertura_tecnica_UNO_lateral_314.5",
+        "face": "px"
+      }
+    ]
+  },
+  {
+    "id": "C03",
+    "name": "Frente Arduino UNO",
+    "width": 86,
+    "height": 25,
+    "qty": 1,
+    "group": "Tampas técnicas",
+    "opening": 0,
+    "detail": "Recortar localmente ao redor dos cabos, conforme a peça.",
+    "texture": "assets/C03.webp",
+    "applies": [
+      {
+        "mesh": "cobertura_tecnica_UNO_frente",
+        "face": "nz"
+      }
+    ]
+  },
+  {
+    "id": "C04",
+    "name": "Tampa Protoboard",
+    "width": 176,
+    "height": 66,
+    "qty": 1,
+    "group": "Tampas técnicas",
+    "opening": 0,
+    "detail": "A tampa continua removível.",
+    "texture": "assets/C04.webp",
+    "applies": [
+      {
+        "mesh": "cobertura_tecnica_protoboard_tampa",
+        "face": "py"
+      }
+    ]
+  },
+  {
+    "id": "C05",
+    "name": "Laterais Protoboard",
+    "width": 66,
+    "height": 25,
+    "qty": 2,
+    "group": "Tampas técnicas",
+    "opening": 0,
+    "detail": "Refilar junto às passagens existentes. Preservar a remoção da tampa e o acesso à conexão.",
+    "texture": "assets/C05.webp",
+    "applies": [
+      {
+        "mesh": "cobertura_tecnica_protoboard_lateral_363.5",
+        "face": "nx"
+      },
+      {
+        "mesh": "cobertura_tecnica_protoboard_lateral_536.5",
+        "face": "px"
+      }
+    ]
+  },
+  {
+    "id": "C06",
+    "name": "Frente Protoboard",
+    "width": 170,
+    "height": 25,
+    "qty": 1,
+    "group": "Tampas técnicas",
+    "opening": 0,
+    "detail": "Recortar localmente ao redor dos cabos, conforme a peça.",
+    "texture": "assets/C06.webp",
+    "applies": [
+      {
+        "mesh": "cobertura_tecnica_protoboard_frente",
+        "face": "nz"
+      }
+    ]
+  },
+  {
+    "id": "C07",
+    "name": "Tampa Fonte",
+    "width": 102,
+    "height": 70,
+    "qty": 1,
+    "group": "Tampas técnicas",
+    "opening": 0,
+    "detail": "A tampa continua removível.",
+    "texture": "assets/C07.webp",
+    "applies": [
+      {
+        "mesh": "cobertura_tecnica_fonte_tampa",
+        "face": "py"
+      }
+    ]
+  },
+  {
+    "id": "C08",
+    "name": "Laterais Fonte",
+    "width": 70,
+    "height": 40,
+    "qty": 2,
+    "group": "Tampas técnicas",
+    "opening": 0,
+    "detail": "Refilar junto às passagens existentes. Preservar a remoção da tampa e o acesso à conexão.",
+    "texture": "assets/C08.webp",
+    "applies": [
+      {
+        "mesh": "cobertura_tecnica_fonte_lateral_123.5",
+        "face": "nx"
+      },
+      {
+        "mesh": "cobertura_tecnica_fonte_lateral_222.5",
+        "face": "px"
+      }
+    ]
+  },
+  {
+    "id": "C09",
+    "name": "Frente Fonte",
+    "width": 96,
+    "height": 40,
+    "qty": 1,
+    "group": "Tampas técnicas",
+    "opening": 0,
+    "detail": "Recortar localmente ao redor dos cabos, conforme a peça.",
+    "texture": "assets/C09.webp",
+    "applies": [
+      {
+        "mesh": "cobertura_tecnica_fonte_frente",
+        "face": "nz"
+      }
+    ]
+  }
+]
