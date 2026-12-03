@@ -369,7 +369,9 @@ function wireControls() {
 
 async function init() {
   const modelRequest = new GLTFLoader().loadAsync("../atlas-3d/modelos/bancada-completa.glb");
-  const partsRequest = fetch("pecas.json").then(response => {
+  const moduleUrl = new URL(import.meta.url);
+  const partsUrl = new URL(`pecas.json${moduleUrl.search}`, moduleUrl);
+  const partsRequest = fetch(partsUrl, {cache: "no-cache"}).then(response => {
     if (!response.ok) throw new Error("Não foi possível abrir a lista de adesivos.");
     return response.json();
   });

@@ -25,7 +25,7 @@
     "group": "Rotas",
     "opening": 0,
     "detail": "Faces da frente e do verso. Os transdutores e a passagem do cabo ficam livres.",
-    "texture": "assets/R01-A.webp",
+    "texture": "assets/R01-A.webp?v=90388f64880a",
     "applies": [
       {
         "mesh": "suporte_A",
@@ -46,7 +46,7 @@
     "group": "Rotas",
     "opening": 0,
     "detail": "O mesmo sobrado é impresso para as duas faces do anteparo.",
-    "texture": "assets/R05-A.webp",
+    "texture": "assets/R05-A.webp?v=13e5bc251a2c",
     "applies": [
       {
         "mesh": "painel_fundo_A",
@@ -67,7 +67,7 @@
     "group": "Rotas",
     "opening": 0,
     "detail": "Faces da frente e do verso. Os transdutores e a passagem do cabo ficam livres.",
-    "texture": "assets/R01-B.webp",
+    "texture": "assets/R01-B.webp?v=ed69b5a54938",
     "applies": [
       {
         "mesh": "suporte_B",
@@ -88,7 +88,7 @@
     "group": "Rotas",
     "opening": 0,
     "detail": "O mesmo sobrado é impresso para as duas faces do anteparo.",
-    "texture": "assets/R05-B.webp",
+    "texture": "assets/R05-B.webp?v=747dc43cb430",
     "applies": [
       {
         "mesh": "painel_fundo_B",
@@ -109,7 +109,7 @@
     "group": "Rotas",
     "opening": 0,
     "detail": "Faces da frente e do verso. Os transdutores e a passagem do cabo ficam livres.",
-    "texture": "assets/R01-C.webp",
+    "texture": "assets/R01-C.webp?v=37e2aeb5d271",
     "applies": [
       {
         "mesh": "suporte_C",
@@ -130,7 +130,7 @@
     "group": "Rotas",
     "opening": 0,
     "detail": "O mesmo sobrado é impresso para as duas faces do anteparo.",
-    "texture": "assets/R05-C.webp",
+    "texture": "assets/R05-C.webp?v=65767d6f5812",
     "applies": [
       {
         "mesh": "painel_fundo_C",
