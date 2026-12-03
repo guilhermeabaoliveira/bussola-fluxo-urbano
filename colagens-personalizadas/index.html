@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prévia 3D do acabamento da maquete da Bússola de Fluxo Urbano, inspirado no Recife Antigo.">
+  <title>Colagens personalizadas · Bússola de Fluxo Urbano</title>
+  <link rel="icon" type="image/webp" href="assets/T08-G.webp">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="top layout">
+    <a class="brand" href="../index.html"><span aria-hidden="true">✦</span> Bússola de Fluxo Urbano</a>
+    <nav aria-label="Navegação do projeto">
+      <a href="../atlas-mdf/">Montagem MDF</a>
+      <a href="../atlas-3d/">Atlas 3D</a>
+    </nav>
+  </header>
+  <main class="layout">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <p class="eyebrow">Protótipo funcional · Grupo 12</p>
+        <h1 id="title">Colagens personalizadas</h1>
+        <p class="lead">Experimente como os pisos, os casarios e a rosa dos ventos vestem a maquete da Bússola com a identidade do Recife Antigo.</p>
+      </div>
+      <dl class="measure">
+        <dt>Base da maquete</dt>
+        <dd>600 × 400 mm</dd>
+        <dt>Espessura do MDF</dt>
+        <dd>3 mm</dd>
+      </dl>
+    </section>
+    <section class="viewer" aria-label="Prévia da maquete">
+      <div class="viewport" id="viewport">
+        <div class="toolbar" aria-label="Controles do modelo">
+          <div class="switch" role="group" aria-label="Acabamento">
+            <button id="finished" type="button" aria-pressed="true" disabled>Com colagens</button>
+            <button id="original" type="button" aria-pressed="false" disabled>Montagem original</button>
+          </div>
+          <div class="cameras" role="group" aria-label="Câmeras">
+            <button data-view="iso" type="button" disabled>Isométrica</button>
+            <button data-view="top" type="button" disabled>De cima</button>
+            <button data-view="rear" type="button" disabled>Outro lado</button>
+            <button id="fullscreen" type="button" aria-label="Abrir em tela cheia" title="Tela cheia" disabled>⛶</button>
+          </div>
+        </div>
+        <div id="stage" class="stage"></div>
+        <div class="stage-caption">
+          <p id="status" role="status">Carregando a maquete e as colagens…</p>
+          <p class="hint">Arraste com o botão esquerdo ou do meio para girar · Role para ampliar</p>
+        </div>
+      </div>
+      <aside class="details" aria-label="Informações e camadas">
+        <div class="part">
+          <label for="part">Adesivo</label>
+          <select id="part" disabled><option value="">Maquete inteira</option></select>
+          <div id="detail" aria-live="polite">
+            <h2>Acabamento da maquete</h2>
+            <p>Selecione uma peça da lista ou clique na maquete para conferir a face e suas dimensões.</p>
+          </div>
+          <button id="focus" type="button" disabled>Enquadrar peça</button>
+        </div>
+        <fieldset id="layers" disabled>
+          <legend>Camadas</legend>
+          <label><input type="checkbox" value="base" checked> Base</label>
+          <label><input type="checkbox" value="routes" checked> Rotas, sensores e alvos</label>
+          <label><input type="checkbox" value="covers" checked> Tampas técnicas</label>
+          <label><input type="checkbox" value="electronics" checked> Cabos e eletrônica</label>
+          <label><input type="checkbox" value="totem" checked> Totem e mostrador</label>
+        </fieldset>
+      </aside>
+    </section>
+    <p class="context">As colagens recobrem as faces indicadas. Os alvos e as pegas permanecem sem adesivo. Use a montagem original para comparar o acabamento e o Atlas de MDF para consultar o conjunto estrutural.</p>
+    <footer>
+      <a href="../index.html">Voltar ao portal</a>
+      <a href="Creditos-das-fotos.html">Créditos das fotografias</a>
+    </footer>
+  </main>
+  <script type="module">
+    import("./viewer.mjs").catch(() => {
+      document.getElementById("status").textContent = "Não foi possível abrir o visualizador 3D. Recarregue a página e confira a conexão.";
+    });
+  </script>
+</body>
+</html>
