@@ -1,8 +1,296 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Bússola de Fluxo Urbano · Grupo 12</title><link rel="stylesheet" href="portal.css"></head>
 <body><header class="top"><a class="brand" href="index.html"><span class="compass" aria-hidden="true">✦</span> BÚSSOLA <span>DE FLUXO URBANO</span></a><span class="tag">GRUPO 12 · MATERIAL DA EQUIPE</span></header>
-<main><section class="hero"><div class="intro"><p class="eyebrow">MAQUETE DO PROTÓTIPO FUNCIONAL</p><h1>Da passagem<br>à direção.</h1><p class="lead">Explore a montagem, entenda cada conexão e acompanhe como três rotas se transformam em uma indicação no totem.</p><a class="primary" href="apresentacao/index.html">Iniciar apresentação <span aria-hidden="true">↗</span></a><div class="facts"><div><strong>600 × 400</strong><span>milímetros de base</span></div><div><strong>3 rotas</strong><span>uma janela comum</span></div><div><strong>20 grupos</strong><span>para explorar em 3D</span></div></div></div><figure><img src="apresentacao/assets/maquete-fechada.png" alt="Vista isométrica da maquete, com três células de leitura, carenagens e totem vertical"><figcaption>PROPOSTA DE MONTAGEM · RENDER DO MODELO 3D</figcaption></figure></section>
+<main><section class="hero"><div class="intro"><p class="eyebrow">MAQUETE DO PROTÓTIPO FUNCIONAL</p><h1>Da passagem<br>à direção.</h1><p class="lead">Explore a montagem, entenda cada conexão e acompanhe como três rotas se transformam em uma indicação no totem.</p><div class="hero-actions"><a class="primary" href="apresentacao/index.html">Iniciar apresentação <span aria-hidden="true">↗</span></a><a class="secondary" href="#montagem-arduino">Montagens e códigos Arduino <span aria-hidden="true">↓</span></a></div><div class="facts"><div><strong>600 × 400</strong><span>milímetros de base</span></div><div><strong>3 rotas</strong><span>uma janela comum</span></div><div><strong>20 grupos</strong><span>para explorar em 3D</span></div></div></div><figure><img src="apresentacao/assets/maquete-fechada.png" alt="Vista isométrica da maquete, com três células de leitura, carenagens e totem vertical"><figcaption>PROPOSTA DE MONTAGEM · RENDER DO MODELO 3D</figcaption></figure></section>
 <section class="explore" aria-labelledby="explore-title"><div class="section-head"><h2 id="explore-title">Cinco formas de entender a Bússola</h2><p>Apresentar. Acompanhar. Examinar. Aprofundar. Montar.</p></div><div class="cards"><a class="card" href="apresentacao/index.html"><span class="number">01 / APRESENTAÇÃO</span><h3>O projeto,<br>do início ao fim.</h3><p>Uma narrativa visual sobre a maquete, suas peças, a operação e o que precisa ser conferido na montagem.</p><span class="card-link">Abrir os slides <b>↗</b></span></a><a class="card" href="blueprint/index.html"><span class="number">02 / BLUEPRINT INTERATIVA</span><h3>Siga o caminho<br>de cada leitura.</h3><p>Manipule os alvos e veja a detecção, a contagem, a decisão e o comando do servo, etapa por etapa.</p><span class="card-link">Explorar funcionamento <b>↗</b></span></a><a class="card" href="atlas-3d/index.html"><span class="number">03 / MAQUETE 3D</span><h3>Abra a montagem.<br>Isole cada peça.</h3><p>Gire em 360°, examine as camadas e consulte dimensões, materiais, função e ligações elétricas.</p><span class="card-link">Entrar no modelo <b>↗</b></span></a><a class="card" href="explainer/index.html"><span class="number">04 / DOCUMENTO EXPLICATIVO</span><h3>Entenda a lógica.<br>Consulte cada detalhe.</h3><p>Um explainer em português com diagramas, dimensões, conexões e roteiro de demonstração. Inclui PDF de 10 páginas.</p><span class="card-link">Ler o explainer <b>↗</b></span></a><a class="card" href="atlas-mdf/index.html" style="grid-column:1/-1"><span class="number">05 / MONTAGEM MDF</span><h3>Identifique, encaixe<br>e cole cada chapa.</h3><p>Atlas de anatomia das 46 peças de MDF 3 mm sobre o modelo 3D original: conjuntos B, R, T e C, vista explodida e isolamento de peças para apoiar a montagem física.</p><span class="card-link">Abrir a montagem MDF <b>↗</b></span></a></div></section>
-<section class="explore" aria-labelledby="arduino-title"><div class="section-head"><h2 id="arduino-title">Da montagem ao teste.</h2><p>Duas práticas isoladas, com código, PDF e circuito salvo.</p></div><div class="cards practice-cards"><a class="card" href="arduino-ide/TesteHCSR04/index.html"><span class="eyebrow">01 / UM SENSOR</span><h3>Confira o HC-SR04.</h3><p>TRIG D2, ECHO D3, alimentação e leitura de distância. Montagem na protoboard com contatos identificados.</p><span class="card-link">Abrir prática e Tinkercad ↗</span></a><a class="card" href="arduino-ide/BussolaFluxoUrbano/index.html"><span class="eyebrow">02 / TRÊS SENSORES</span><h3>Integre as três rotas.</h3><p>Sensores A, B e C, servo D9, fonte de 5 V separada e GND comum. Código e mapa completos.</p><span class="card-link">Abrir prática e Tinkercad ↗</span></a></div></section>
+<section class="explore arduino-mounts" id="montagem-arduino" aria-labelledby="arduino-title">
+  <div class="section-head">
+    <h2 id="arduino-title">Montagens e códigos Arduino</h2>
+    <p>As capturas são do simulador. Os mapas indicam os contatos usados no projeto.</p>
+  </div>
+  <nav class="sketch-links" aria-label="Montagens Arduino">
+    <a class="secondary" href="#um-sensor">Um sensor <span aria-hidden="true">↓</span></a>
+    <a class="secondary" href="#tres-sensores">Três sensores <span aria-hidden="true">↓</span></a>
+  </nav>
+  <article class="arduino-practice" id="um-sensor" aria-labelledby="um-sensor-title">
+    <h3 id="um-sensor-title">Um sensor · teste de distância</h3>
+    <p>O HC-SR04 A mede distância. Confira TRIG no D2, ECHO no D3 e abra o Monitor Serial em 9600 baud.</p>
+    <div class="sketch-grid">
+      <div class="sketch-media">
+        <figure>
+          <a href="arduino-ide/TesteHCSR04/Montagem-Tinkercad.jpg"><img src="arduino-ide/TesteHCSR04/Montagem-Tinkercad.jpg" alt="Montagem virtual de um HC-SR04, uma protoboard e um Arduino UNO, com fios de alimentação e sinal" width="1280" height="720" loading="lazy"></a>
+          <figcaption>Captura do Tinkercad · 18/11/2026 · Clique para ampliar.</figcaption>
+        </figure>
+        <details>
+          <summary>Ver mapa visual das 6 ligações</summary>
+          <a href="arduino-ide/TesteHCSR04/Mapa-de-ligacoes.svg"><img src="arduino-ide/TesteHCSR04/Mapa-de-ligacoes.svg" alt="Seis ligações, com TRIG em D2, ECHO em D3, VCC em P+5 e GND em N−4." width="1100" height="636" loading="lazy"></a>
+          <p><a href="docs/montagem.md">Consultar mapa de contatos em texto ↗</a></p>
+        </details>
+      </div>
+      <div class="sketch-code">
+        <div class="sketch-toolbar">
+          <strong>TesteHCSR04.ino</strong>
+          <button type="button" data-copy-sketch="codigo-TesteHCSR04">Copiar código</button>
+          <span role="status"></span>
+        </div>
+        <!-- sketch:TesteHCSR04 -->
+<pre tabindex="0" aria-label="Código do sketch TesteHCSR04"><code id="codigo-TesteHCSR04">int trig = 2;
+int echo = 3;
+unsigned long duracao;
+float distancia;
+
+void setup() {
+  pinMode(trig, OUTPUT);
+  pinMode(echo, INPUT);
+  digitalWrite(trig, LOW);
+  Serial.begin(9600);
+}
+
+void loop() {
+  digitalWrite(trig, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trig, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trig, LOW);
+
+  duracao = pulseIn(echo, HIGH, 25000UL);
+
+  if (duracao == 0) {
+    Serial.println("Sem eco");
+  } else {
+    // O som percorre a ida e a volta. Divida o percurso por dois.
+    distancia = duracao * 0.0343 / 2.0;
+    Serial.print("Distancia: ");
+    Serial.print(distancia, 1);
+    Serial.println(" cm");
+  }
+
+  delay(250);
+}
+</code></pre>
+<!-- /sketch -->
+      </div>
+    </div>
+    <nav class="sketch-links" aria-label="Arquivos de Um sensor · teste de distância">
+      <a class="secondary" href="arduino-ide/TesteHCSR04/TesteHCSR04.ino" download>Baixar .ino <span aria-hidden="true">↓</span></a>
+      <a class="secondary" href="arduino-ide/TesteHCSR04/index.html">Mapa e guia da prática <span aria-hidden="true">↗</span></a>
+      <a class="secondary" href="https://www.tinkercad.com/things/9I4VWpiVhHj/editel">Abrir Tinkercad <span aria-hidden="true">↗</span></a>
+    </nav>
+  </article>
+  <article class="arduino-practice" id="tres-sensores" aria-labelledby="tres-sensores-title">
+    <h3 id="tres-sensores-title">Três sensores · integração das rotas</h3>
+    <p>A usa D2/D3, B usa D4/D5 e C usa D6/D7. O servo recebe o sinal no D9 e usa uma fonte regulada de 5 V com GND comum.</p>
+    <div class="sketch-grid">
+      <div class="sketch-media">
+        <figure>
+          <a href="arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad.jpg"><img src="arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad.jpg" alt="Montagem virtual com três HC-SR04, Arduino UNO, protoboard, servo e fonte externa" width="980" height="554" loading="lazy"></a>
+          <figcaption>Captura do Tinkercad · 18/11/2026 · Use fonte regulada de 5 V no servo e GND comum. Clique para ampliar.</figcaption>
+        </figure>
+        <details>
+          <summary>Ver mapa visual das 18 ligações</summary>
+          <a href="arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg"><img src="arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg" alt="Dezoito ligações. Cada rota identifica seus pinos TRIG, ECHO, VCC e GND. O servo recebe 5 V de uma fonte separada." width="1100" height="1368" loading="lazy"></a>
+          <p><a href="docs/montagem.md">Consultar mapa de contatos em texto ↗</a></p>
+        </details>
+      </div>
+      <div class="sketch-code">
+        <div class="sketch-toolbar">
+          <strong>BussolaFluxoUrbano.ino</strong>
+          <button type="button" data-copy-sketch="codigo-BussolaFluxoUrbano">Copiar código</button>
+          <span role="status"></span>
+        </div>
+        <!-- sketch:BussolaFluxoUrbano -->
+<pre tabindex="0" aria-label="Código do sketch BussolaFluxoUrbano"><code id="codigo-BussolaFluxoUrbano">// Grupo12 - Tinkercad/Arduino UNO:3HC-SR04,servoD9,LEDopcionalD10.
+// Arquivo unico. Assinaturas usam somente tipos Arduino primitivos para o preprocessor1.8.8.
+// Kit documentado tem somente1HC-SR04; a arquitetura requer3.
+#include &lt;Servo.h&gt;
+const byte TRIG[3]={2,4,6};
+const byte ECHO[3]={3,5,7};
+const byte SERVO_PIN=9;
+const byte LED_PIN=10;
+const bool USE_LED=false;
+const int ANGLE[3]={40,90,140};
+const int NEUTRAL_ANGLE=15;
+const unsigned long TRIGGER_GAP_MS=61UL;
+const unsigned long ECHO_TIMEOUT_US=25000UL;
+const unsigned long MIN_ECHO_US=116UL;
+const unsigned long MAX_ECHO_US=23200UL;
+const unsigned long WINDOW_MS=10000UL;
+// Perfil INICIAL de bancada, nao validado fisicamente. Outro ensaio possivel100/120cm.
+const unsigned int ENTER_CM=9;
+const unsigned int EXIT_CM=12;
+const byte STABLE_SAMPLES=2;
+const byte INVALID_TO_FAULT=3;
+const byte VALID_TO_RECOVER=3;
+const byte UNKNOWN_ZONE=0;
+const byte CLEAR_ZONE=1;
+const byte PRESENT_ZONE=2;
+struct ChannelData {
+  byte state;
+  byte candidate;
+  byte candidateSamples;
+  byte invalidSamples;
+  byte validSamples;
+  bool armed;
+  bool ready;
+  bool fault;
+  bool tainted;
+  unsigned long count;
+};
+ChannelData channels[3];
+Servo pointer;
+byte nextRoute=0;
+unsigned long lastTrigger=0;
+bool triggered=false;
+bool active=false;
+unsigned long startedAt=0;
+int previousWinner=-1;
+// Estado da leitura e relatorio: sem tipos customizados em assinaturas de funcoes.
+bool measuredValid=false;
+unsigned int measuredCm=0;
+unsigned long reportCount[3]={0,0,0};
+bool reportUsable[3]={false,false,false};
+int reportWinner=-1;
+bool reportIncomplete=false;
+bool reportTie=false;
+
+byte incrementSaturated(byte n);
+bool allReadyAndClear();
+void observeRoute(byte index,bool valid,unsigned int cm,unsigned long now);
+bool closeWindow(unsigned long now);
+void measureRoute(byte index);
+void outputReport();
+void setup();
+void loop();
+
+byte incrementSaturated(byte n){return n==255?n:(byte)(n+1);}
+bool allReadyAndClear(){
+  for(byte i=0;i&lt;3;i++)if(!channels[i].ready||channels[i].state!=CLEAR_ZONE)return false;
+  return true;
+}
+void observeRoute(byte index,bool valid,unsigned int cm,unsigned long now){
+  if(index&gt;=3)return;
+  ChannelData &amp;c=channels[index];
+  if(!valid){
+    c.invalidSamples=incrementSaturated(c.invalidSamples);
+    c.validSamples=0;c.tainted=true;c.ready=false;c.armed=false;
+    c.state=UNKNOWN_ZONE;c.candidate=UNKNOWN_ZONE;c.candidateSamples=0;
+    if(c.invalidSamples&gt;=INVALID_TO_FAULT)c.fault=true;
+    return;
+  }
+  c.invalidSamples=0;c.validSamples=incrementSaturated(c.validSamples);
+  byte zone=cm&lt;=ENTER_CM?PRESENT_ZONE:cm&gt;=EXIT_CM?CLEAR_ZONE:UNKNOWN_ZONE;
+  if(zone==UNKNOWN_ZONE){c.candidate=c.state;c.candidateSamples=0;return;}
+  if(zone!=c.candidate){c.candidate=zone;c.candidateSamples=1;}
+  else c.candidateSamples=incrementSaturated(c.candidateSamples);
+  if(c.candidateSamples&gt;=STABLE_SAMPLES&amp;&amp;zone!=c.state){
+    c.state=zone;
+    if(zone==CLEAR_ZONE)c.armed=true;
+    else{
+      if(c.ready&amp;&amp;c.armed&amp;&amp;active&amp;&amp;c.count!=0xFFFFFFFFUL)c.count++;
+      c.armed=false;
+    }
+  }
+  if(!c.ready&amp;&amp;zone==CLEAR_ZONE&amp;&amp;c.state==CLEAR_ZONE&amp;&amp;
+     c.validSamples&gt;=VALID_TO_RECOVER&amp;&amp;c.candidateSamples&gt;=STABLE_SAMPLES){
+    c.ready=true;c.fault=false;c.armed=true;
+  }
+  if(!active&amp;&amp;allReadyAndClear()){
+    active=true;startedAt=now;
+    for(byte i=0;i&lt;3;i++){channels[i].count=0;channels[i].tainted=false;}
+  }
+}
+bool closeWindow(unsigned long now){
+  if(!active||(unsigned long)(now-startedAt)&lt;WINDOW_MS)return false;
+  unsigned long maximum=0;
+  reportIncomplete=false;reportTie=false;reportWinner=-1;
+  for(byte i=0;i&lt;3;i++){
+    reportCount[i]=channels[i].count;
+    reportUsable[i]=channels[i].ready&amp;&amp;!channels[i].tainted;
+    if(!reportUsable[i])reportIncomplete=true;
+    if(channels[i].count&gt;maximum)maximum=channels[i].count;
+  }
+  if(!reportIncomplete&amp;&amp;maximum&gt;0){
+    byte ties=0;int candidate=-1;
+    for(byte i=0;i&lt;3;i++)if(channels[i].count==maximum){ties++;candidate=i;}
+    reportTie=ties&gt;1;
+    if(ties==1)reportWinner=candidate;
+    else if(previousWinner&gt;=0&amp;&amp;channels[previousWinner].count==maximum)reportWinner=previousWinner;
+  }
+  previousWinner=reportWinner;
+  for(byte i=0;i&lt;3;i++){
+    channels[i].count=0;channels[i].tainted=!channels[i].ready;
+    // Nao zerar estado/armado: presenca continua nao pode recontar na janela seguinte.
+  }
+  startedAt=now;return true;
+}
+void measureRoute(byte index){
+  digitalWrite(TRIG[index],LOW);delayMicroseconds(2);
+  lastTrigger=millis();triggered=true;
+  digitalWrite(TRIG[index],HIGH);delayMicroseconds(10);digitalWrite(TRIG[index],LOW);
+  unsigned long duration=pulseIn(ECHO[index],HIGH,ECHO_TIMEOUT_US);
+  measuredValid=duration&gt;=MIN_ECHO_US&amp;&amp;duration&lt;=MAX_ECHO_US;
+  measuredCm=measuredValid?(unsigned int)(duration/58UL):0;
+}
+void outputReport(){
+  pointer.write(reportWinner&lt;0?NEUTRAL_ANGLE:ANGLE[reportWinner]);
+  if(USE_LED)digitalWrite(LED_PIN,reportWinner&lt;0?LOW:HIGH);
+  for(byte i=0;i&lt;3;i++){
+    Serial.print((char)('A'+i));Serial.print('=');Serial.print(reportCount[i]);
+    if(!reportUsable[i])Serial.print(F(" [INVALIDA]"));Serial.print(' ');
+  }
+  Serial.print(F("-&gt; "));
+  if(reportIncomplete)Serial.println(F("NEUTRO: janela incompleta; nao comparar rotas"));
+  else if(reportWinner&lt;0)Serial.println(reportTie?F("NEUTRO: empate sem anterior elegivel"):F("NEUTRO: sem eventos"));
+  else{Serial.print((char)('A'+reportWinner));Serial.println(reportTie?F(" (empate elegivel)"):F(""));}
+}
+void setup(){
+  Serial.begin(9600);
+  for(byte i=0;i&lt;3;i++){
+    channels[i].state=UNKNOWN_ZONE;channels[i].candidate=UNKNOWN_ZONE;
+    channels[i].candidateSamples=0;channels[i].invalidSamples=0;channels[i].validSamples=0;
+    channels[i].armed=false;channels[i].ready=false;channels[i].fault=false;
+    channels[i].tainted=true;channels[i].count=0;
+    pinMode(TRIG[i],OUTPUT);digitalWrite(TRIG[i],LOW);pinMode(ECHO[i],INPUT);
+  }
+  if(USE_LED){pinMode(LED_PIN,OUTPUT);digitalWrite(LED_PIN,LOW);}
+  pointer.attach(SERVO_PIN);pointer.write(NEUTRAL_ANGLE);
+  Serial.println(F("Bussola US:3canais, entrada&lt;=9cm, saida&gt;=12cm,2amostras."));
+  Serial.println(F("Inicializacao:deixe TODAS rotas livres a14cm ate obter3amostras validas."));
+  Serial.println(F("Semeco e INVALIDO;posicao neutra nao garante ausencia de pessoas."));
+}
+void loop(){
+  unsigned long now=millis();
+  if(closeWindow(now))outputReport();
+  now=millis(); // Report pode bloquear no Serial: renovar antes do gate.
+  if(triggered&amp;&amp;(unsigned long)(now-lastTrigger)&lt;TRIGGER_GAP_MS)return;
+  measureRoute(nextRoute);now=millis();
+  if(closeWindow(now))outputReport();
+  bool wasActive=active;
+  bool wasReady=channels[nextRoute].ready;
+  bool wasFault=channels[nextRoute].fault;
+  unsigned long countBefore=channels[nextRoute].count;
+  observeRoute(nextRoute,measuredValid,measuredCm,now);
+  if(channels[nextRoute].count&gt;countBefore){
+    Serial.print(F("EVENTO;"));Serial.print(now);Serial.print(';');
+    Serial.print((char)('A'+nextRoute));Serial.print(';');Serial.println(channels[nextRoute].count);
+  }
+  if(!measuredValid){Serial.print((char)('A'+nextRoute));Serial.println(F(":leitura INVALIDA(timeout/fora de faixa)"));}
+  if(!wasFault&amp;&amp;channels[nextRoute].fault){Serial.print((char)('A'+nextRoute));Serial.println(F(":FALHA persistente;recuperar com leituras livres validas"));}
+  if(!wasReady&amp;&amp;channels[nextRoute].ready){Serial.print((char)('A'+nextRoute));Serial.println(F(":pronto;janela afetada continua invalida ate fechar"));}
+  if(!wasActive&amp;&amp;active)Serial.println(F("PRONTO:janela comum10s iniciada"));
+  nextRoute=(nextRoute+1)%3;
+}
+
+</code></pre>
+<!-- /sketch -->
+      </div>
+    </div>
+    <nav class="sketch-links" aria-label="Arquivos de Três sensores · integração das rotas">
+      <a class="secondary" href="arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino" download>Baixar .ino <span aria-hidden="true">↓</span></a>
+      <a class="secondary" href="arduino-ide/BussolaFluxoUrbano/index.html">Mapa e guia da prática <span aria-hidden="true">↗</span></a>
+      <a class="secondary" href="https://www.tinkercad.com/things/b0Wd2hCfCxH/editel">Abrir Tinkercad <span aria-hidden="true">↗</span></a>
+    </nav>
+  </article>
+</section>
 <section class="guide" id="acer"><div><p class="eyebrow">NO ACER NITRO OU NO COMPUTADOR DO GRUPO</p><h2>Leve a maquete<br>com você.</h2><p>O pacote contém o modelo e os recursos necessários para a apresentação local. Depois de baixar e extrair, o conteúdo principal pode ser aberto sem internet.</p><a class="text-link" href="guia-acer.html">Ver instruções de abertura e compartilhamento →</a></div><ol><li><span>01</span><div><strong>Copie o ZIP completo</strong><p>Baixe o repositório em Code → Download ZIP ou use uma cópia em pendrive.</p></div></li><li><span>02</span><div><strong>Extraia todos os arquivos</strong><p>No Windows: botão direito no ZIP → Extrair Tudo. Preserve as subpastas.</p></div></li><li><span>03</span><div><strong>Abra ABRIR.html</strong><p>Escolha Edge ou Chrome. Não precisa instalar Blender para visualizar a maquete.</p></div></li></ol></section>
-</main><footer><span>GRUPO 12 · PROJETOS I · 2026.2</span><p>Modelo didático da montagem. A simulação não substitui os ensaios físicos dos sensores e do mecanismo.</p></footer></body></html>
+</main><footer><span>GRUPO 12 · PROJETOS I · 2026.2</span><p>Modelo didático da montagem. A simulação não substitui os ensaios físicos dos sensores e do mecanismo.</p></footer><script defer src="arduino-ide/copiar-sketch.js"></script></body></html>

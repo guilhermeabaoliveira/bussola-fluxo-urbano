@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## Revisão de 02/12/2026
+
+- Acesso direto às montagens Arduino no portal, na apresentação e no README.
+- Capturas do Tinkercad, mapas de ligações, sketches copiáveis e downloads para as duas práticas.
+
 ## Revisão de 24/11/2026
 
 - Atlas de anatomia da montagem MDF (`atlas-mdf/`): auxílio à identificação, orientação, encaixe e colagem das 46 peças de MDF 3 mm (B01–B03, R01–R06, T01–T08, C01–C09) sobre o GLB original da maquete, sem duplicar nem redesenhar o modelo.
