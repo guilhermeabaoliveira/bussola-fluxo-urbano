@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+<title id="title">Um HC-SR04 — vista de montagem</title>
+<desc id="desc">O desenho vetorial agrupa os sinais por rota e identifica os contatos de alimentação. A posição dos conectores no desenho é ilustrativa. Consulte o mapa dos contatos para realizar as ligações.</desc>
+<rect x="0" y="0" width="1200" height="600" rx="0" fill="#F3F6FA" stroke="none"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="44" y="46" fill="#44586C" font-size="15" font-weight="700" text-anchor="start">BÚSSOLA DE FLUXO URBANO   /   GRUPO 12</text>
+<text x="42" y="101" fill="#10243B" font-size="51" font-weight="730" text-anchor="start">Um HC-SR04</text>
+<text x="44" y="135" fill="#44586C" font-size="20" font-weight="400" text-anchor="start">Vista esquemática de bancada · posições ilustrativas</text>
+<text x="42" y="192" fill="#44586C" font-size="15" font-weight="700" text-anchor="start">SENSORES / ATUADOR</text>
+<text x="475" y="192" fill="#44586C" font-size="15" font-weight="700" text-anchor="start">ARDUINO UNO</text>
+<text x="856" y="192" fill="#44586C" font-size="15" font-weight="700" text-anchor="start">DISTRIBUIÇÃO DE ENERGIA</text>
+<rect x="475" y="210" width="319" height="126" rx="18" fill="#075985" stroke="#064459"/>
+<rect x="735" y="224" width="43" height="30" rx="4" fill="#A0B4C4" stroke="#DCE6EE"/>
+<text x="757" y="243" fill="#10243B" font-size="13" font-weight="700" text-anchor="middle">USB</text>
+<rect x="716" y="265" width="62" height="58" rx="9" fill="#06405C" stroke="#31647D"/>
+<rect x="42" y="210" width="274" height="122" rx="15" fill="#FFF" stroke="#CED8E4"/>
+<rect x="56" y="226" width="110" height="91" rx="6" fill="#117EA2" stroke="#0C5F77"/>
+<circle cx="84" cy="263" r="20" fill="#B6C4CD" stroke="#49677B"/>
+<circle cx="84" cy="263" r="15" fill="#273C4C" stroke="#8096A5"/>
+<circle cx="84" cy="263" r="10" fill="#3D5260" stroke="none"/>
+<circle cx="137" cy="263" r="20" fill="#B6C4CD" stroke="#49677B"/>
+<circle cx="137" cy="263" r="15" fill="#273C4C" stroke="#8096A5"/>
+<circle cx="137" cy="263" r="10" fill="#3D5260" stroke="none"/>
+<rect x="93" y="302" width="4" height="13" rx="0" fill="#D3DADF" stroke="none"/>
+<rect x="105" y="302" width="4" height="13" rx="0" fill="#D3DADF" stroke="none"/>
+<rect x="117" y="302" width="4" height="13" rx="0" fill="#D3DADF" stroke="none"/>
+<rect x="129" y="302" width="4" height="13" rx="0" fill="#D3DADF" stroke="none"/>
+<text x="182" y="248" fill="#44586C" font-size="16" font-weight="700" text-anchor="start">ROTA A</text>
+<text x="182" y="275" fill="#10243B" font-size="23" font-weight="750" text-anchor="start">HC-SR04</text>
+<text x="182" y="301" fill="#44586C" font-size="15" font-weight="650" text-anchor="start">P+5  /  N−4</text>
+<path d="M 316 259 H 475" fill="none" stroke="#A15D00" stroke-width="4" stroke-linecap="round"/>
+<circle cx="316" cy="259" r="5" fill="#A15D00" stroke="none"/>
+<circle cx="475" cy="259" r="5" fill="#A15D00" stroke="none"/>
+<rect x="352" y="245" width="87" height="28" rx="5" fill="#F3F6FA" stroke="none"/>
+<text x="395" y="264" fill="#A15D00" font-size="16" font-weight="750" text-anchor="middle">TRIG</text>
+<text x="496" y="265" fill="#FFF" font-size="22" font-weight="760" text-anchor="start">D2</text>
+<path d="M 316 297 H 475" fill="none" stroke="#0E6C83" stroke-width="4" stroke-linecap="round"/>
+<circle cx="316" cy="297" r="5" fill="#0E6C83" stroke="none"/>
+<circle cx="475" cy="297" r="5" fill="#0E6C83" stroke="none"/>
+<rect x="352" y="283" width="87" height="28" rx="5" fill="#F3F6FA" stroke="none"/>
+<text x="395" y="302" fill="#0E6C83" font-size="16" font-weight="750" text-anchor="middle">ECHO</text>
+<text x="496" y="303" fill="#FFF" font-size="22" font-weight="760" text-anchor="start">D3</text>
+<rect x="856" y="210" width="300" height="177" rx="15" fill="#FFF" stroke="#CED8E4"/>
+<text x="880" y="244" fill="#10243B" font-size="24" font-weight="750" text-anchor="start">Protoboard</text>
+<circle cx="884" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="896" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="908" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="920" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="932" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="944" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="956" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="968" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="980" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="992" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1004" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1016" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1028" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1040" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1052" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1064" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1076" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1088" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1100" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1112" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1124" cy="265" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="884" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="896" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="908" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="920" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="932" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="944" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="956" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="968" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="980" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="992" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1004" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1016" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1028" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1040" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1052" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1064" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1076" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1088" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1100" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1112" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1124" cy="277" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="884" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="896" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="908" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="920" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="932" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="944" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="956" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="968" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="980" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="992" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1004" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1016" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1028" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1040" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1052" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1064" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1076" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1088" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1100" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1112" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1124" cy="289" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="884" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="896" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="908" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="920" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="932" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="944" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="956" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="968" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="980" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="992" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1004" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1016" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1028" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1040" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1052" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1064" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1076" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1088" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1100" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1112" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1124" cy="301" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="884" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="896" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="908" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="920" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="932" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="944" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="956" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="968" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="980" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="992" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1004" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1016" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1028" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1040" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1052" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1064" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1076" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1088" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1100" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1112" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<circle cx="1124" cy="313" r="2.1" fill="#BBC9D6" stroke="none"/>
+<path d="M 882 329 H 932" fill="none" stroke="#B42335" stroke-width="4" stroke-linecap="round"/>
+<circle cx="882" cy="329" r="5" fill="#B42335" stroke="none"/>
+<circle cx="932" cy="329" r="5" fill="#B42335" stroke="none"/>
+<text x="948" y="334" fill="#B42335" font-size="16" font-weight="700" text-anchor="start">P+   5 V dos sensores</text>
+<path d="M 882 361 H 932" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+<circle cx="882" cy="361" r="5" fill="#334155" stroke="none"/>
+<circle cx="932" cy="361" r="5" fill="#334155" stroke="none"/>
+<text x="948" y="366" fill="#334155" font-size="16" font-weight="700" text-anchor="start">N−   GND comum</text>
+<rect x="856" y="413" width="300" height="98" rx="14" fill="#FFF" stroke="#CED8E4"/>
+<text x="880" y="446" fill="#10243B" font-size="20" font-weight="700" text-anchor="start">Alimentação da UNO</text>
+<text x="880" y="475" fill="#B42335" font-size="18" font-weight="660" text-anchor="start">UNO 5 V  →  P+20</text>
+<text x="880" y="502" fill="#334155" font-size="18" font-weight="660" text-anchor="start">UNO GND  →  N−19</text>
+<path d="M 42 524 H 1156" stroke="#CED8E4"/>
+<text x="43" y="564" fill="#44586C" font-size="18" font-weight="600" text-anchor="start">Uma unidade para testar a leitura de distância. Monitor Serial em 9600 baud.</text>
+</g>
+</svg>
