@@ -8,6 +8,7 @@ const offline=await build({stdin:{contents:imports+'\n(async()=>{\n'+body+'\n})(
 const data={catalog:JSON.parse(await readFile('catalog.json','utf8')),manifest:JSON.parse(await readFile('scene-manifest.json','utf8')),glbBase64:(await readFile('modelos/bancada-completa.glb')).toString('base64')};
 const safe=s=>s.replace(/<\/script/gi,'<\\/script');
 let html=await readFile('index.html','utf8');
+html=html.replace(/<button\b[^>]*\bdata-online-only\b[^>]*>[\s\S]*?<\/button>/g,'');
 const inlineStyle='<style>'+await readFile('styles.css','utf8')+'</style>';
 html=html.replace(/<link rel="stylesheet" href="styles.css[^"]*">/,()=>inlineStyle);
 const inlineScript='<script type="application/json" id="atlas-data">'+safe(JSON.stringify(data))+'</script><script>'+safe(offline.outputFiles[0].text)+'</script>';

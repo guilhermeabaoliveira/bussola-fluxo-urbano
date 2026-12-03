@@ -1,99 +1,216 @@
-/* Warm graphite, satin brass and teal from the compass dial. */
+/* Atlas materials and indicators. Route colors are reserved for their controls. */
 :root {
-  --atlas-bg: #151515;
-  --atlas-panel: #1d1c1a;
-  --atlas-panel-rise: #22211e;
-  --atlas-inset: #181715;
-  --atlas-line: #3c3830;
-  --atlas-text: #d8d0c3;
-  --atlas-title: #f5ebdc;
-  --atlas-muted: #b8ad9e;
-  --atlas-brass: #dcb980;
-  --atlas-light-brass: #ffe1aa;
-  --atlas-focus: #ffdb92;
-  --atlas-teal: #9dcec0;
-  --atlas-button: #282724;
-  --atlas-button-line: #786d5d;
-  --atlas-selected: #392d1e;
+  --panel-base: #111518;
+  --panel: #1a2024;
+  --panel-rise: #222a2e;
+  --panel-inset: #14191c;
+  --line: #384247;
+  --edge: #65747a;
+  --text: #d7dfdd;
+  --title: #f0f5f1;
+  --muted: #a9b8ba;
+  --signal: #a7e1d3;
+  --active: #243c3a;
+  --warm: #e0bd86;
+  --route-a: #cf9385;
+  --route-b: #8bcaba;
+  --route-c: #d6b479;
 }
-*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:var(--atlas-bg);color:var(--atlas-text);font:14px/1.5 system-ui,sans-serif}header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 28px;border-bottom:1px solid var(--atlas-line);background:linear-gradient(112deg,#29231b 0%,#1c1a17 43%,var(--atlas-bg) 78%)}h1{margin:4px 0;font-size:clamp(20px,3vw,30px);letter-spacing:-.04em;color:var(--atlas-title)}h2{font-size:16px;color:var(--atlas-title);margin:0 0 12px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--atlas-brass)}header p{font-size:12px}main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:18px;max-width:1900px;margin:auto}.workspace,aside{min-width:0}.stage-wrap{position:relative;border:1px solid var(--atlas-line);border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at center,#292620,var(--atlas-bg))}#stage{height:clamp(390px,59vh,760px);width:100%;touch-action:none;outline-offset:-4px}canvas{display:block;width:100%;height:100%}#load-status{position:absolute;top:0;left:12px;font-size:11px;padding:4px 9px;background:#151513ec;border-radius:5px;pointer-events:none}#fallback{position:absolute;inset:25% 10%;padding:20px;background:var(--atlas-panel-rise);border:1px solid #a67850;border-radius:8px;pointer-events:none}.camera-panel,.simulation,aside section{padding:16px;background:var(--atlas-panel);border:1px solid var(--atlas-line);border-radius:10px;margin-top:12px}aside section:first-child{margin-top:0}.buttons{display:flex;flex-wrap:wrap;gap:7px;align-items:center}button,select,input{font:inherit}button {
-  border: 1px solid var(--atlas-button-line);
-  background: linear-gradient(180deg, #302e29, var(--atlas-button));
-  color: var(--atlas-title);
-  padding: 8px 10px;
-  border-radius: 8px 3px;
-  box-shadow: inset 0 1px #ffffff0d, 0 1px 2px #00000038;
-  cursor: pointer;
-}
-button:enabled:hover {
-  background: linear-gradient(180deg, #3e372d, #302a23);
-  border-color: var(--atlas-brass);
-}
-button:enabled:active {
-  box-shadow: inset 0 1px 3px #0000008c;
-}
-button:disabled {
-  opacity: .55;
-  cursor: default;
-}:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:3px}input[type=range]{max-width:180px;min-width:70px;accent-color:var(--atlas-brass)}input[type=checkbox]{accent-color:var(--atlas-brass)}input[type=text],#filter{width:100%;padding:9px;background:var(--atlas-inset);color:var(--atlas-title);border:1px solid var(--atlas-button-line);border-radius:6px;margin-bottom:8px}.sliders{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}.sliders label{display:flex;align-items:center;gap:8px;font-size:12px}label{cursor:pointer}.hint{font-size:11px;color:var(--atlas-muted)}#camera-readout{font:11px ui-monospace,monospace;color:var(--atlas-light-brass);margin-top:0}.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.readouts p{background:var(--atlas-inset);padding:10px;border-radius:6px;font-size:12px}#sim-status{color:var(--atlas-light-brass)}#layers{display:grid;gap:7px;font-size:12px}.part-row{display:flex;align-items:center;gap:5px;margin:4px 0}.part-row button{flex:1;text-align:left;min-width:0;font-size:12px}#tree{max-height:390px;overflow:auto}.detail-row{padding:7px 0;border-bottom:1px solid var(--atlas-line);overflow-wrap:anywhere}.detail-row b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--atlas-muted)}.detail-row p{margin:4px 0}#budget strong{font-size:20px;color:var(--atlas-light-brass)}#budget p{margin:7px 0}a{color:var(--atlas-teal)}#diagnostic{font:10px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}small{color:var(--atlas-muted)}[hidden]{display:none!important}@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 290px;padding:10px;gap:10px}header{padding:16px}aside section{padding:12px}}@media(max-width:720px){main{display:block}.stage-wrap{margin-bottom:8px}#stage{height:440px}header{display:block;padding:12px 16px}header p{margin:4px 0}aside{margin-top:14px}.readouts{grid-template-columns:1fr}.readouts p{margin:3px 0}.camera-panel,.simulation{padding:12px}.sliders label{flex-wrap:wrap}#tree{max-height:290px}.buttons button{font-size:12px}.hint{line-height:1.6}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:var(--panel-base);color:var(--text);font:14px/1.5 system-ui,sans-serif}header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 28px;border-bottom:1px solid var(--line)}h1{margin:4px 0;font-size:clamp(20px,3vw,30px);letter-spacing:-.04em;color:var(--title)}h2{font-size:16px;color:var(--title);margin:0 0 12px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--muted)}header p{font-size:12px}main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:18px;max-width:1900px;margin:auto}.workspace,aside{min-width:0}.stage-wrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at center,#222f36,var(--panel-base))}#stage{height:clamp(390px,59vh,760px);width:100%;touch-action:none;outline-offset:-4px}canvas{display:block;width:100%;height:100%}#load-status{position:absolute;top:0;left:12px;font-size:11px;padding:4px 9px;background:#101619ed;border-radius:5px;pointer-events:none}#fallback{position:absolute;inset:25% 10%;padding:20px;background:var(--panel-rise);border:1px solid #b58d73;border-radius:8px;pointer-events:none}.camera-panel,.simulation,aside section{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-top:12px}aside section:first-child{margin-top:0}.buttons{display:flex;flex-wrap:wrap;gap:7px;align-items:center}button,select,input{font:inherit}:focus-visible{outline:2px solid var(--signal);outline-offset:3px}input[type=range]{max-width:180px;min-width:70px;accent-color:var(--signal)}input[type=checkbox]{accent-color:var(--signal)}input[type=text],#filter{width:100%;padding:9px;background:var(--panel-inset);color:var(--title);border:1px solid var(--edge);border-radius:6px;margin-bottom:8px}.sliders{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}.sliders label{display:flex;align-items:center;gap:8px;font-size:12px}label{cursor:pointer}.hint{font-size:11px;color:var(--muted)}#camera-readout{font:11px ui-monospace,monospace;color:var(--signal);margin-top:0}.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.readouts p{background:var(--panel-inset);padding:10px;border-radius:6px;font-size:12px}#sim-status{color:var(--signal)}#layers{display:grid;gap:7px;font-size:12px}.part-row{display:flex;align-items:center;gap:5px;margin:4px 0}.part-row button{flex:1;text-align:left;min-width:0;font-size:12px}#tree{max-height:390px;overflow:auto}.detail-row{padding:7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.detail-row b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}.detail-row p{margin:4px 0}#budget strong{font-size:20px;color:var(--signal)}#budget p{margin:7px 0}a{color:var(--signal)}#diagnostic{font:10px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}small{color:var(--muted)}[hidden]{display:none!important}@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 290px;padding:10px;gap:10px}header{padding:16px}aside section{padding:12px}}@media(max-width:720px){main{display:block}.stage-wrap{margin-bottom:8px}#stage{height:440px}header{display:block;padding:12px 16px}header p{margin:4px 0}aside{margin-top:14px}.readouts{grid-template-columns:1fr}.readouts p{margin:3px 0}.camera-panel,.simulation{padding:12px}.sliders label{flex-wrap:wrap}#tree{max-height:290px}.buttons button{font-size:12px}.hint{line-height:1.6}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
-button{transition:background-color .18s,border-color .18s,box-shadow .18s}button:enabled:hover{box-shadow:inset 0 1px #ffffff14,0 0 0 1px #dcb98033}#window-phase{border-left:3px solid var(--atlas-brass);padding:10px;background:#2b261f;color:var(--atlas-light-brass)}.presenting main{grid-template-columns:1fr}.presenting aside{display:none}.presenting #stage{height:66vh}.presenting header{position:sticky;top:0;z-index:2}
+#window-phase{border-left:3px solid var(--signal);padding:10px;background:#1b2c2c;color:var(--signal)}.presenting main{grid-template-columns:1fr}.presenting aside{display:none}.presenting #stage{height:66vh}.presenting header{position:sticky;top:0;z-index:2;background:var(--panel-base)}
 
 /* Model fullscreen keeps its own exit and camera controls reachable. */
-.model-toolbar{position:absolute;right:12px;top:10px;z-index:3;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;max-width:calc(100% - 24px)}.model-toolbar button{font-size:12px}.fullscreen-tools{display:inline-flex;gap:6px}#fullscreen-status{font-size:11px;color:var(--atlas-light-brass)}.model-fullscreen-open{overflow:hidden}.stage-wrap:fullscreen,.stage-wrap.fullscreen-fallback{width:100vw;height:100dvh;border:0;border-radius:0;background:var(--atlas-bg);display:block}.stage-wrap.fullscreen-fallback{position:fixed;inset:0;z-index:10000}.stage-wrap:fullscreen #stage,.stage-wrap.fullscreen-fallback #stage{height:100%;min-height:0}.stage-wrap:fullscreen .model-toolbar,.stage-wrap.fullscreen-fallback .model-toolbar{top:12px;right:14px}.stage-wrap:fullscreen.atlas-inspecting,.stage-wrap.fullscreen-fallback.atlas-inspecting{display:grid;grid-template-columns:minmax(0,1fr) 340px}.stage-wrap:fullscreen #part-inspector,.stage-wrap.fullscreen-fallback #part-inspector{max-height:100dvh;overflow:auto;padding-top:65px}.stage-wrap:fullscreen #load-status,.stage-wrap.fullscreen-fallback #load-status{top:auto;bottom:8px;max-width:calc(100% - 24px)}
+.model-toolbar{position:absolute;right:12px;top:10px;z-index:3;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;max-width:calc(100% - 24px)}.model-toolbar button{font-size:12px}.fullscreen-tools{display:inline-flex;gap:6px}#fullscreen-status{font-size:11px;color:var(--signal)}.model-fullscreen-open{overflow:hidden}.stage-wrap:fullscreen,.stage-wrap.fullscreen-fallback{width:100vw;height:100dvh;border:0;border-radius:0;background:var(--panel-base);display:block}.stage-wrap.fullscreen-fallback{position:fixed;inset:0;z-index:10000}.stage-wrap:fullscreen #stage,.stage-wrap.fullscreen-fallback #stage{height:100%;min-height:0}.stage-wrap:fullscreen .model-toolbar,.stage-wrap.fullscreen-fallback .model-toolbar{top:12px;right:14px}.stage-wrap:fullscreen.atlas-inspecting,.stage-wrap.fullscreen-fallback.atlas-inspecting{display:grid;grid-template-columns:minmax(0,1fr) 340px}.stage-wrap:fullscreen #part-inspector,.stage-wrap.fullscreen-fallback #part-inspector{max-height:100dvh;overflow:auto;padding-top:65px}.stage-wrap:fullscreen #load-status,.stage-wrap.fullscreen-fallback #load-status{top:auto;bottom:8px;max-width:calc(100% - 24px)}
 @media(max-width:720px){.stage-wrap:fullscreen.atlas-inspecting,.stage-wrap.fullscreen-fallback.atlas-inspecting{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,35%)}.stage-wrap:fullscreen #part-inspector,.stage-wrap.fullscreen-fallback #part-inspector{max-height:none;padding-top:12px}.model-toolbar{top:40px}.stage-wrap:fullscreen .model-toolbar,.stage-wrap.fullscreen-fallback .model-toolbar{top:8px}}
 
 /* Piece inspection stays beside the model, never as an overlay over the canvas. */
 .stage-wrap.atlas-inspecting{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:stretch;scroll-margin-top:16px}
-#part-inspector{min-width:0;max-height:clamp(390px,59vh,760px);overflow:auto;padding:16px;background:var(--atlas-panel-rise);border-left:1px solid var(--atlas-line);overflow-wrap:anywhere}
-.atlas-part-heading{position:sticky;top:-16px;background:var(--atlas-panel-rise);padding:12px 0;border-bottom:1px solid var(--atlas-line);z-index:1}
+#part-inspector{min-width:0;max-height:clamp(390px,59vh,760px);overflow:auto;padding:16px;background:var(--panel-rise);border-left:1px solid var(--line);overflow-wrap:anywhere}
+.atlas-part-heading{position:sticky;top:-16px;background:var(--panel-rise);padding:12px 0;border-bottom:1px solid var(--line);z-index:1}
 .atlas-part-heading h2{margin:7px 0 10px;font-size:20px;line-height:1.2}
 #back-assembly{width:100%;font-weight:600;text-align:left}
-.atlas-dimensions{margin:8px 0}.atlas-dimensions div{padding:6px 0;border-top:1px solid var(--atlas-line)}.atlas-dimensions dt{font-size:11px;color:var(--atlas-muted)}.atlas-dimensions dd{margin:3px 0 0;font-size:13px;color:var(--atlas-title)}
-.atlas-measures{margin:10px 0;font-size:12px}.atlas-measures summary{cursor:pointer;color:var(--atlas-brass)}
+.atlas-dimensions{margin:8px 0}.atlas-dimensions div{padding:6px 0;border-top:1px solid var(--line)}.atlas-dimensions dt{font-size:11px;color:var(--muted)}.atlas-dimensions dd{margin:3px 0 0;font-size:13px;color:var(--title)}
+.atlas-measures{margin:10px 0;font-size:12px}.atlas-measures summary{cursor:pointer;color:var(--signal)}
 .presenting .stage-wrap.atlas-inspecting{grid-template-columns:minmax(0,1fr) 320px}.presenting #part-inspector{max-height:66vh}
-@media(max-width:1100px){.stage-wrap.atlas-inspecting,.presenting .stage-wrap.atlas-inspecting{display:block}#part-inspector,.presenting #part-inspector{max-height:none;overflow:visible;border-left:0;border-top:1px solid var(--atlas-line)}.atlas-part-heading{position:static;padding:4px 0 12px}.atlas-inspecting #stage{height:clamp(360px,53vh,600px)}}
+@media(max-width:1100px){.stage-wrap.atlas-inspecting,.presenting .stage-wrap.atlas-inspecting{display:block}#part-inspector,.presenting #part-inspector{max-height:none;overflow:visible;border-left:0;border-top:1px solid var(--line)}.atlas-part-heading{position:static;padding:4px 0 12px}.atlas-inspecting #stage{height:clamp(360px,53vh,600px)}}
 @media(max-width:720px){#part-inspector{padding:14px}.atlas-part-heading h2{font-size:19px}.atlas-inspecting #stage{height:390px}.atlas-inspecting #load-status{max-width:calc(100% - 24px)}}
 
 /* A user-paced introduction; controls remain separate from the 3D canvas. */
-#wiring-panel{padding:16px;margin:12px 0;background:var(--atlas-panel);border:1px solid var(--atlas-line);border-radius:10px}#wiring-panel h2{margin:0 0 8px}#wiring-panel label{display:block;margin:12px 0 6px}#wire-select{max-width:100%;width:100%;padding:10px;border:1px solid var(--atlas-button-line);border-radius:6px;background:var(--atlas-button);color:var(--atlas-title);font:inherit}#wire-endpoints{font-size:13px;line-height:1.55;overflow-wrap:anywhere}#wire-endpoints p{padding:7px 0;border-bottom:1px solid var(--atlas-line)}#wiring-panel summary{cursor:pointer;color:var(--atlas-brass)}
-#guided-tour{padding:14px 16px;margin-bottom:12px;background:var(--atlas-panel);border:1px solid var(--atlas-line);border-radius:10px}
+#wiring-panel{padding:16px;margin:12px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px}#wiring-panel h2{margin:0 0 8px}#wiring-panel label{display:block;margin:12px 0 6px}#wire-select{max-width:100%;width:100%;padding:10px;border:1px solid var(--edge);border-radius:6px;background:var(--panel-rise);color:var(--title);font:inherit}#wire-endpoints{font-size:13px;line-height:1.55;overflow-wrap:anywhere}#wire-endpoints p{padding:7px 0;border-bottom:1px solid var(--line)}#wiring-panel summary{cursor:pointer;color:var(--signal)}
+#guided-tour{padding:14px 16px;margin-bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .guide-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.guide-heading h2{margin:4px 0 0}
-#guide-content{border-top:1px solid var(--atlas-line);margin-top:12px;padding-top:12px}#guide-title{color:var(--atlas-title);font-size:18px;margin:8px 0}#guide-copy{max-width:82ch;margin:8px 0 14px;line-height:1.65}#guide-step-status{margin:14px 0 0}.guide-steps button{font-size:12px}#guide-end{margin-left:auto}
+#guide-content{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}#guide-title{color:var(--title);font-size:18px;margin:8px 0}#guide-copy{max-width:82ch;margin:8px 0 14px;line-height:1.65}#guide-step-status{margin:14px 0 0}.guide-steps button{font-size:12px}#guide-end{margin-left:auto}
 @media(max-width:720px){#guided-tour{padding:12px}.guide-heading{align-items:flex-start;flex-direction:column}#guide-end{margin-left:0;width:100%}.guide-steps{gap:5px}.guide-steps button{flex:1 1 30%;padding:8px 5px}#guide-copy{font-size:13px}}
 
-/* The brass face marks the finish preview. Inset rims mark modes already selected. */
-#adhesive-view {
-  background: linear-gradient(180deg, #f0d198, #cfa567);
-  color: #231b10;
-  border-color: #e6c68b;
-  box-shadow: inset 0 1px #fff0cb, 0 1px 3px #00000055;
+/* The mark and all panel locations are shared by the web and offline editions. */
+.atlas-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
-#adhesive-view:hover {
-  background: linear-gradient(180deg, #ffe2ab, #dfb779);
-  border-color: #ffe3ad;
+.atlas-brand-mark {
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
 }
+header {
+  background: linear-gradient(105deg, #1c2428, var(--panel-base) 64%);
+  box-shadow: inset 0 -1px #101416;
+}
+header .eyebrow {color: var(--warm)}
+header p {color: var(--muted)}
 #guided-tour,
 .camera-panel,
 .simulation,
 aside section,
 #wiring-panel {
-  box-shadow: inset 0 1px #ffffff08, 0 3px 12px #00000024;
+  box-shadow: inset 0 1px #ffffff07, 0 6px 16px #080c0e30;
 }
 #guided-tour {
-  background: linear-gradient(120deg, #28231c, var(--atlas-panel) 48%);
+  background: radial-gradient(ellipse at top left, #26363a, var(--panel) 62%);
+}
+.stage-wrap {
+  box-shadow: 0 0 0 1px #11181b, 0 10px 28px #080b0d55;
+}
+
+/* Two bevels make the control faces and their state visible without clipping focus. */
+button {
+  --key-edge: var(--edge);
+  --key-face-top: #303a40;
+  --key-face-bottom: #232a2e;
+  --key-cut: 7px;
+  --key-mark: transparent;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--title);
+  padding: 8px 10px;
+  cursor: pointer;
+}
+button::before,
+button::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  transition: background-color 150ms ease, opacity 150ms ease, transform 110ms ease;
+  clip-path: polygon(0 0, calc(100% - var(--key-cut)) 0, 100% var(--key-cut),
+    100% 100%, var(--key-cut) 100%, 0 calc(100% - var(--key-cut)));
+}
+button::before {
+  inset: -1px;
+  z-index: -2;
+  background: var(--key-edge);
+}
+button::after {
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--key-mark) 0 3px, transparent 3px),
+    linear-gradient(180deg, var(--key-face-top), var(--key-face-bottom));
+}
+button:enabled:hover {
+  --key-edge: var(--signal);
+  --key-face-top: #3c4d52;
+  --key-face-bottom: #2b3538;
+}
+button:enabled:active::after {transform: translateY(1px) scale(.985)}
+button:disabled {opacity: .5; cursor: default}
+button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+#adhesive-view {
+  --key-edge: #e7d9be;
+  --key-face-top: #ebdfc9;
+  --key-face-bottom: #c5b598;
+  color: #1b2022;
+}
+#adhesive-view:enabled:hover {
+  --key-edge: #fff4d8;
+  --key-face-top: #fff2d9;
+  --key-face-bottom: #d7c5a4;
+}
+.atlas-icon {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+button[data-view] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+header .buttons .atlas-icon {
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+}
+button[data-view] .atlas-icon {color: var(--muted)}
+
+.guide-steps button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.guide-index {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  font: 10px/1 ui-monospace, monospace;
+  background: #131a1c;
+  border: 1px solid #73868b;
+  color: var(--muted);
+}
+.guide-steps [aria-current=step] .guide-index {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: #102420;
 }
 .guide-steps [aria-current=step],
 #wiring-panel [aria-pressed=true],
 .model-toolbar button[aria-pressed=true],
+button[data-view][aria-pressed=true],
+#presentation[aria-pressed=true],
+#auto[aria-pressed=true],
+#play[aria-pressed=true],
 .part-row[aria-current=true] button,
 #back-assembly {
-  background: var(--atlas-selected);
-  color: var(--atlas-light-brass);
-  border-color: var(--atlas-brass);
-  box-shadow: inset 0 -2px #dbb67b56, 0 1px 2px #00000035;
+  --key-edge: var(--signal);
+  --key-face-top: #2c4845;
+  --key-face-bottom: var(--active);
+  --key-mark: var(--signal);
 }
-#filter::placeholder {color:var(--atlas-muted);opacity:1}
+button[data-view][aria-pressed=true] .atlas-icon {color: var(--signal)}
+button[data-move="0"], button[data-circuit="A"] {--key-mark: var(--route-a)}
+button[data-move="1"], button[data-circuit="B"] {--key-mark: var(--route-b)}
+button[data-move="2"], button[data-circuit="C"] {--key-mark: var(--route-c)}
+.part-row button {--key-cut: 5px}
+#filter::placeholder {color: var(--muted);opacity: 1}
+input[type=checkbox]:focus-visible {outline-offset: 2px}
+
+@media(max-width:720px) {
+  .atlas-brand {gap: 9px}
+  .atlas-brand-mark {width: 32px; height: 32px; flex-basis: 32px}
+  header .atlas-brand + p {margin-top: 0}
+  header .buttons .atlas-icon {display: none}
+  button[data-view] {gap: 4px}
+}
 @media(prefers-reduced-motion:reduce) {
-  button {transition:none}
+  button::before, button::after {transition: none}
+  button:enabled:active::after {transform: none}
 }
