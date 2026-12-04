@@ -1,0 +1,127 @@
+/* Visual controls for the two companion views of the Atlas. */
+.atlas-secondary {
+  --atlas-surface: #1a2024;
+  --atlas-inset: #14191c;
+  --atlas-edge: #59666c;
+  --atlas-line: #384247;
+  --atlas-text: #f0f5f1;
+  --atlas-muted: #a9b8ba;
+  --atlas-signal: #a7e1d3;
+  --atlas-ivory: #e0bd86;
+  background: #111518;
+  color: var(--atlas-text);
+}
+
+.atlas-secondary :is(button, .back a) {
+  --key-edge: var(--atlas-edge);
+  --key-top: #303a40;
+  --key-bottom: #232a2e;
+  --key-mark: transparent;
+  --key-cut: 7px;
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--atlas-text);
+}
+
+.atlas-secondary :is(button, .back a)::before,
+.atlas-secondary :is(button, .back a)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  transition: transform 110ms ease;
+  clip-path: polygon(0 0, calc(100% - var(--key-cut)) 0, 100% var(--key-cut),
+    100% 100%, var(--key-cut) 100%, 0 calc(100% - var(--key-cut)));
+}
+
+.atlas-secondary :is(button, .back a)::before {
+  inset: -1px;
+  z-index: -2;
+  background: var(--key-edge);
+}
+
+.atlas-secondary :is(button, .back a)::after {
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--key-mark) 0 3px, transparent 3px),
+    linear-gradient(180deg, var(--key-top), var(--key-bottom));
+}
+
+.atlas-secondary :is(button:enabled, .back a):hover {
+  --key-edge: var(--atlas-signal);
+  --key-top: #3c4d52;
+  --key-bottom: #2b3538;
+  border-color: transparent;
+  background: transparent;
+}
+
+.atlas-secondary :is(button.active, button[aria-pressed="true"]),
+.atlas-secondary :is(button.active, button[aria-pressed="true"]):hover {
+  --key-edge: var(--atlas-signal);
+  --key-mark: var(--atlas-signal);
+  --key-top: #2c4845;
+  --key-bottom: #243c3a;
+  border-color: transparent;
+  background: transparent;
+  color: var(--atlas-text);
+}
+
+.atlas-secondary :is(#finished[aria-pressed="true"], .back .atlas-primary),
+.atlas-secondary :is(#finished[aria-pressed="true"], .back .atlas-primary):hover {
+  --key-edge: #e7d9be;
+  --key-top: #ebdfc9;
+  --key-bottom: #c5b598;
+  --key-mark: transparent;
+  color: #1b2022;
+}
+
+.atlas-secondary :is(button:enabled, .back a):active::after { transform: translateY(1px) scale(.985); }
+.atlas-secondary :focus-visible { outline: 2px solid var(--atlas-signal); outline-offset: 3px; }
+.atlas-secondary select { background: var(--atlas-inset); border-color: var(--atlas-edge); color: var(--atlas-text); }
+.atlas-secondary input:is([type="checkbox"], [type="range"]) { accent-color: var(--atlas-signal); }
+
+.atlas-mdf-view header {
+  background: linear-gradient(105deg, #1c2428, #111518 64%);
+  border-color: var(--atlas-line);
+}
+.atlas-mdf-view header .eyebrow { color: var(--atlas-ivory); }
+.atlas-mdf-view header p { color: var(--atlas-muted); }
+.atlas-mdf-view :is(main > section, main > aside) {
+  background: var(--atlas-surface);
+  border-color: var(--atlas-line);
+  box-shadow: inset 0 1px #ffffff07, 0 6px 16px #080c0e40;
+}
+.atlas-mdf-view #warn {
+  color: var(--atlas-muted);
+  background: #192126;
+  border-color: var(--atlas-line);
+  box-shadow: inset 3px 0 var(--atlas-ivory);
+}
+.atlas-mdf-view #stage { background: #000; }
+.atlas-mdf-view :is(#status, #detail) { color: var(--atlas-text); background: var(--atlas-inset); }
+.atlas-mdf-view #status { border-top: 1px solid var(--atlas-line); padding-top: 9px; }
+.atlas-mdf-view #detail { box-shadow: inset 2px 0 var(--atlas-signal); }
+.atlas-mdf-view :is(#badge, #audit, footer) { color: var(--atlas-muted); }
+.atlas-mdf-view #list button { --key-cut: 5px; }
+
+.atlas-colagens-view {
+  --bg: #111518;
+  --panel: var(--atlas-surface);
+  --line: var(--atlas-line);
+  --text: var(--atlas-text);
+  --muted: var(--atlas-muted);
+  --gold: var(--atlas-ivory);
+  --view: #000;
+}
+.atlas-colagens-view .viewer { box-shadow: inset 0 1px #ffffff07, 0 6px 16px #080c0e40; }
+.atlas-colagens-view .stage { background: var(--view); }
+.atlas-colagens-view :is(.toolbar, .stage-caption) { background: var(--atlas-inset); }
+.atlas-colagens-view #status { color: var(--atlas-text); }
+.atlas-colagens-view #detail .size { color: var(--atlas-signal); }
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-secondary :is(button, .back a)::after { transition: none; }
+  .atlas-secondary :is(button:enabled, .back a):active::after { transform: none; }
+}
