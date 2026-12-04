@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { bindPanelMotion, pulsePanel } from "../atlas-motion.mjs";
+import { createCameraMotion } from "../atlas-camera-motion.mjs";
 
 const byId = id => document.getElementById(id);
 const stage = byId("stage");
@@ -14,7 +16,7 @@ const cameraButtons = [...document.querySelectorAll("[data-view]")];
 const fullscreen = byId("fullscreen");
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color("#202932");
+scene.background = new THREE.Color("#000000");
 scene.add(new THREE.HemisphereLight("#fff5e0", "#a4b3c4", 1.65));
 const light = new THREE.DirectionalLight("#fff9ee", 1.65);
 light.position.set(.5, 1, -.8);
@@ -31,6 +33,9 @@ controls.enableDamping = true;
 controls.mouseButtons.MIDDLE = THREE.MOUSE.ROTATE;
 controls.minDistance = .065;
 controls.maxDistance = 3;
+const cameraMotion = createCameraMotion(camera, controls, preset => {
+  for (const button of cameraButtons) button.setAttribute("aria-pressed", String(button.dataset.view === preset));
+});
 
 const axes = {
   px: [[0, 0, -1], [0, 1, 0]],
@@ -86,7 +91,7 @@ function corners(box) {
   return points;
 }
 
-function fit(box, direction, margin = 1.12, points = corners(box)) {
+function fit(box, direction, margin = 1.12, points = corners(box), animate = false, preset = null) {
   const center = box.getCenter(new THREE.Vector3());
   const vertical = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const horizontal = vertical * camera.aspect;
@@ -112,13 +117,11 @@ function fit(box, direction, margin = 1.12, points = corners(box)) {
     const width = Math.abs(relative.dot(right)) / horizontal;
     distance = Math.max(distance, relative.dot(direction) + margin * Math.max(height, width));
   }
-  controls.target.copy(center);
-  camera.position.copy(center).addScaledVector(direction, distance);
-  controls.update();
+  cameraMotion.move(center.clone().addScaledVector(direction, distance), center, animate, preset);
 }
 
-function view(name) {
-  fit(modelBounds, new THREE.Vector3(...views[name]).normalize(), 1.14, modelCorners);
+function view(name, animate = false) {
+  fit(modelBounds, new THREE.Vector3(...views[name]).normalize(), 1.14, modelCorners, animate, name);
 }
 
 function projectedFace(node, placement, part) {
@@ -232,6 +235,7 @@ async function applyPart(part, sourceNodes) {
 }
 
 function setFinish(next) {
+  const changed = next !== finished;
   finished = next;
   finishes.setAttribute("aria-pressed", String(next));
   original.setAttribute("aria-pressed", String(!next));
@@ -242,6 +246,7 @@ function setFinish(next) {
   status.textContent = !next ? "Montagem original" : issueCount
     ? `${expectedFaces - issueCount} de ${expectedFaces} faces com colagem`
     : "Acabamento aplicado · modelo original preservado";
+  if (changed) pulsePanel(status);
 }
 
 function element(tag, content, className = "") {
@@ -267,6 +272,7 @@ function selectPart(id) {
       element("h2", "Acabamento da maquete"),
       element("p", "Selecione uma peça da lista ou clique na maquete para conferir a face e suas dimensões.")
     );
+    pulsePanel(detail);
     return;
   }
   const { name, width, height, detail: note, records, measure, opening, id: code } = selected;
@@ -278,6 +284,7 @@ function selectPart(id) {
     element("p", measure || size, "size"),
     element("p", note || `Peça ${code} · ${records.length} ${records.length === 1 ? "face visível" : "faces visíveis"} com esta arte.`)
   );
+  pulsePanel(detail);
   if (records.length) {
     outline = new THREE.Box3Helper(boundsFor([records[0]]), "#eec47a");
     scene.add(outline);
@@ -314,10 +321,10 @@ function pick(event) {
 }
 
 function wireControls() {
-  finishes.addEventListener("click", () => setFinish(true));
-  original.addEventListener("click", () => setFinish(false));
-  partMenu.addEventListener("change", () => selectPart(partMenu.value));
-  for (const button of cameraButtons) button.addEventListener("click", () => view(button.dataset.view));
+  finishes.addEventListener("click", () => { cameraMotion.cancel(); setFinish(true); });
+  original.addEventListener("click", () => { cameraMotion.cancel(); setFinish(false); });
+  partMenu.addEventListener("change", () => { cameraMotion.cancel(); selectPart(partMenu.value); });
+  for (const button of cameraButtons) button.addEventListener("click", () => view(button.dataset.view, true));
   focusButton.addEventListener("click", () => {
     const node = selected?.records[0]?.node;
     if (!node) return;
@@ -337,10 +344,13 @@ function wireControls() {
     fit(boundsFor([selected.records[0]]), direction, 1.4);
   });
   layers.addEventListener("change", event => {
+    cameraMotion.cancel();
     for (const group of layersByName.get(event.target.value) || []) group.visible = event.target.checked;
     if (outline) outline.visible = isVisible(selected.records[0].node);
+    pulsePanel(layers.querySelector("legend"));
   });
   fullscreen.addEventListener("click", async () => {
+    cameraMotion.cancel();
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await byId("viewport").requestFullscreen();
@@ -349,6 +359,7 @@ function wireControls() {
     }
   });
   document.addEventListener("fullscreenchange", () => {
+    cameraMotion.cancel();
     fullscreen.setAttribute("aria-label", document.fullscreenElement ? "Sair da tela cheia" : "Abrir em tela cheia");
     resize();
   });
@@ -415,12 +426,14 @@ async function init() {
   wireControls();
   setFinish(true);
   view("iso");
-  renderer.setAnimationLoop(() => {
+  renderer.setAnimationLoop(time => {
+    cameraMotion.update(time);
     controls.update();
     renderer.render(scene, camera);
   });
 }
 
+bindPanelMotion(".part, #layers, .context, footer");
 init().catch(error => {
   status.textContent = "Não foi possível abrir a maquete. Recarregue a página para tentar de novo.";
   console.error(error);

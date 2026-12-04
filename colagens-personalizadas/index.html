@@ -7,6 +7,7 @@
   <title>Colagens personalizadas · Bússola de Fluxo Urbano</title>
   <link rel="icon" type="image/webp" href="assets/T08-G.webp">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../atlas-secondary.css?v=atlas-visual">
   <script type="importmap">
     {
       "imports": {
@@ -16,12 +17,12 @@
     }
   </script>
 </head>
-<body>
+<body class="atlas-secondary atlas-colagens-view">
   <header class="top layout">
     <a class="brand" href="../index.html"><span aria-hidden="true">✦</span> Bússola de Fluxo Urbano</a>
     <nav aria-label="Navegação do projeto">
-      <a href="../atlas-mdf/">Montagem MDF</a>
-      <a href="../atlas-3d/">Atlas 3D</a>
+      <a href="../atlas-mdf/?v=atlas-motion">Montagem MDF</a>
+      <a href="../atlas-3d/?v=temas-idiomas-motion">Atlas 3D</a>
     </nav>
   </header>
   <main class="layout">
@@ -85,7 +86,7 @@
     </footer>
   </main>
   <script type="module">
-    import("./viewer.mjs?v=fachadas-ilustradas").catch(() => {
+    import("./viewer.mjs?v=atlas-visual").catch(() => {
       document.getElementById("status").textContent = "Não foi possível abrir o visualizador 3D. Recarregue a página e confira a conexão.";
     });
   </script>
