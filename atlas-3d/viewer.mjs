@@ -3,14 +3,19 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createModel,advance,setStableBlocked} from '../anatomy/model.mjs';
 import {targetPose} from '../anatomy/mechanism.mjs';
+import {bindTheme,getThemeBackground} from './appearance.mjs';
+import {bindLanguage,t,isEnglish,getLanguage,englishGuideSteps,englishDimensionLabels,englishReason} from './i18n.mjs';
+import {englishCatalog} from './catalog-en.mjs';
 
-const $=s=>document.querySelector(s), money=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const $=s=>document.querySelector(s), money=n=>Number(n).toLocaleString(getLanguage(),{style:'currency',currency:'BRL'});
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const describe=v=>v==null?'A conferir':typeof v==='object'?Array.isArray(v)?v.map(describe).join(' × '):Object.entries(v).map(([k,x])=>`${k}: ${describe(x)}`).join(' · '):String(v);
+const describe=v=>v==null?t('A conferir','To be confirmed'):typeof v==='object'?Array.isArray(v)?v.map(describe).join(' × '):Object.entries(v).map(([k,x])=>`${k}: ${describe(x)}`).join(' · '):String(v);
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const bootstrap=$('#atlas-data')?JSON.parse($('#atlas-data').textContent):null;
 const modelUrl='modelos/bancada-completa.glb';
 let catalog={items:[]},manifest={},renderer,scene,camera,controls,model,selected=null,isolated=null,opened=false;
+let meshCount=0,loadError=null,fullscreenFallback=false,detailedItem=null;
+bindTheme(background=>{if(scene)scene.background.set(background);});
 let atlasReturnState=null;
 const groups=new Map(), originalMaterials=new Map(), hiddenGroups=new Set();
 const cameraButtons=[...document.querySelectorAll('[data-view]')];
@@ -24,7 +29,9 @@ fullToolbar.innerHTML='<button id="model-fullscreen" aria-pressed="false">Tela c
 stageWrap.prepend(fullToolbar);
 function syncFullscreen(){
   const on=document.fullscreenElement===stageWrap||stageWrap.classList.contains('fullscreen-fallback');
-  $('#model-fullscreen').textContent=on?'Sair da tela cheia':'Tela cheia';
+  $('#model-fullscreen').textContent=on?t('Sair da tela cheia','Exit full screen'):t('Tela cheia','Full screen');
+  $('#fullscreen-reset').textContent=t('Visão geral');
+  $('#fullscreen-status').textContent=fullscreenFallback&&on?t('Visualização ampliada · Esc para sair','Expanded view · Esc to exit'):'';
   $('#model-fullscreen').setAttribute('aria-pressed',String(on));
   $('.fullscreen-tools').hidden=!on;
   document.body.classList.toggle('model-fullscreen-open',on);
@@ -35,10 +42,10 @@ async function toggleFullscreen(){
     else if(stageWrap.classList.contains('fullscreen-fallback'))stageWrap.classList.remove('fullscreen-fallback');
     else if(stageWrap.requestFullscreen&&document.fullscreenEnabled)await stageWrap.requestFullscreen();
     else stageWrap.classList.add('fullscreen-fallback');
-    $('#fullscreen-status').textContent='';
+    fullscreenFallback=false;
   }catch{
     stageWrap.classList.add('fullscreen-fallback');
-    $('#fullscreen-status').textContent='Visualização ampliada · Esc para sair';
+    fullscreenFallback=true;
   }
   syncFullscreen();
 }
@@ -51,6 +58,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&stageWrap.c
 for(const type of ['pointerdown','mousedown','auxclick'])stage.addEventListener(type,event=>{if(event.button===1)event.preventDefault();},{capture:true,passive:false});
 const structuralLayers={base:['base'],carenagem:['totem'],compartimentos:['carenagem_uno','carenagem_protoboard','carenagem_fonte'],sensores:['sensor_A','sensor_B','sensor_C','anteparo_A','anteparo_B','anteparo_C'],alvos:['alvo_A','alvo_B','alvo_C'],eletronica:['arduino','protoboard','servo'],cabos:['cabos','fonte'],indicador:['ponteiro']};
 const layerTitles={base:'Base e reforços',carenagem:'Carenagem do totem',compartimentos:'Compartimentos técnicos',sensores:'Sensores e anteparos',alvos:'Alvos planos',eletronica:'UNO, protoboard e servo',cabos:'Cabos e alimentação',indicador:'Ponteiro e horn'};
+const englishLayers={base:'Base and reinforcements',carenagem:'Compass housing',compartimentos:'Equipment covers',sensores:'Sensors and backstops',alvos:'Flat targets',eletronica:'UNO, breadboard and servo',cabos:'Wiring and power',indicador:'Pointer and servo horn'};
 const shellPattern=/base_MDF|tampa|painel|coluna|caixa|parede|disco|totem_frente|totem_traseira|lateral/i;
 let ghost=false;
 let wiringFilter='all',wiringNet='';
@@ -60,22 +68,26 @@ const actors=Array.from({length:3},(_,route)=>({route,elapsed:0,active:false,pre
 for(let i=0;i<3;i++)setStableBlocked(state,i,false);
 
 async function loadData(){
-  catalog=bootstrap?.catalog??await fetch('./catalog.json').then(r=>{if(!r.ok)throw Error('Catálogo HTTP '+r.status);return r.json();});
-  manifest=bootstrap?.manifest??await fetch('./scene-manifest.json').then(r=>{if(!r.ok)throw Error('Manifesto HTTP '+r.status);return r.json();});
+  catalog=bootstrap?.catalog??await fetch('./catalog.json').then(r=>{if(!r.ok)throw Error(t('Catálogo HTTP ','Catalog HTTP ')+r.status);return r.json();});
+  manifest=bootstrap?.manifest??await fetch('./scene-manifest.json').then(r=>{if(!r.ok)throw Error(t('Manifesto HTTP ','Manifest HTTP ')+r.status);return r.json();});
   renderTree();renderBudget();renderWiring();
 }
 function wiringNets(){return manifest.wiring?.nets??[];}
+function wireLabel(value){
+  return isEnglish()?value.replace(/Protoboard/gi,'Breadboard').replace(/FONTE/g,'SUPPLY'):value;
+}
+function wireEndpoints(net){return `${wireLabel(net.fromLabel??net.from)} → ${wireLabel(net.toLabel??net.to)}`;}
 function circuitFor(net){if(net.circuit)return net.circuit;const id=net.id??net.name??'';const route=id.match(/HC_([ABC])_/);if(route)return route[1];return /servo/i.test(id)?'servo':'power';}
 function wiringMatches(net){return (!wiringNet||net.id===wiringNet)&&(wiringFilter==='all'||circuitFor(net)===wiringFilter);}
 function renderWiring(){
   wireBindings.clear();for(const net of wiringNets())for(const name of net.objectNames??[net.id])wireBindings.set(name,net);
   const matching=wiringNets().filter(net=>wiringFilter==='all'||circuitFor(net)===wiringFilter);
-  const select=$('#wire-select');select.replaceChildren();const all=document.createElement('option');all.value='';all.textContent='Todas as ligações deste circuito';select.append(all);
-  for(const net of matching){const option=document.createElement('option');option.value=net.id;option.textContent=`${net.fromLabel??net.from} → ${net.toLabel??net.to}`;select.append(option);}select.value=wiringNet;
+  const select=$('#wire-select');select.replaceChildren();const all=document.createElement('option');all.value='';all.textContent=t('Todas as ligações deste circuito','All connections in this circuit');select.append(all);
+  for(const net of matching){const option=document.createElement('option');option.value=net.id;option.textContent=wireEndpoints(net);select.append(option);}select.value=wiringNet;
   const count=matching.filter(wiringMatches).length;
-  $('#wire-readout').textContent=wiringNets().length?`${count} ${count===1?'ligação selecionada':'ligações selecionadas'} · vermelho: alimentação · preto: GND · amarelo: TRIG · ciano: ECHO · laranja: sinal do servo`:'Catálogo de ligações aguardando o modelo.';
+  $('#wire-readout').textContent=wiringNets().length?`${count} ${count===1?t('ligação selecionada','selected connection'):t('ligações selecionadas','selected connections')} · ${t('vermelho: alimentação · preto: GND · amarelo: TRIG · ciano: ECHO · laranja: sinal do servo','red: power · black: GND · yellow: TRIG · cyan: ECHO · orange: servo signal')}`:t('Catálogo de ligações aguardando o modelo.','Wiring catalog waiting for the model.');
   document.querySelectorAll('[data-circuit]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.circuit===wiringFilter)));
-  $('#wire-endpoints').replaceChildren();for(const net of matching.filter(wiringMatches)){const row=document.createElement('p');row.textContent=`${net.fromLabel??net.from} → ${net.toLabel??net.to}${net.function?' · '+net.function:''}`;$('#wire-endpoints').append(row);}
+  $('#wire-endpoints').replaceChildren();for(const net of matching.filter(wiringMatches)){const row=document.createElement('p');row.textContent=`${wireEndpoints(net)}${net.function?' · '+t(net.function,net.function==='sinal'?'signal':'power'):''}`;$('#wire-endpoints').append(row);}
 }
 function inspectWiring(circuit='all',net=''){
   if(!model)return;atlasReturnState=null;$('#part-inspector').hidden=true;$('.stage-wrap').classList.remove('atlas-inspecting');isolated=null;selected=null;hiddenGroups.clear();opened=true;ghost=false;$('#ghost').checked=false;$('#clip-on').checked=false;updateClip();
@@ -89,33 +101,58 @@ function frameWiring(){
   const aspect=stage.clientWidth/stage.clientHeight,distance=Math.max(.12,Math.max(size.z,size.x/aspect)*.65/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))+size.y/2+.025);
   camera.aspect=aspect;camera.updateProjectionMatrix();controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(0,-distance,-.0001));controls.update();cameraReadout();
 }
+function translated(original,overrides){
+  if(overrides===undefined)return original;
+  if(Array.isArray(overrides))return overrides.map((value,index)=>translated(original?.[index],value));
+  if(overrides&&typeof overrides==='object'){
+    const result={...original};
+    for(const [key,value] of Object.entries(overrides))result[key]=translated(original?.[key],value);
+    return result;
+  }
+  return overrides;
+}
+function localizedItem(item){
+  return isEnglish()?translated(item,englishCatalog.items[item.id]):item;
+}
 function renderBudget(){
-  const b=catalog.budget??{},min=b.minimumSubtotal??null,recommended=b.recommendedSubtotal??null;
-  $('#budget').innerHTML=`${min!==null?`<p>Subtotal mínimo condicional<br><strong>${money(min)}</strong></p>`:''}${recommended!==null?`<p>Subtotal recomendado<br><strong>${money(recommended)}</strong></p>`:''}<p class="hint">Referências de ${escape(catalog.date)}; valores não fechados.</p><p><b>Condições:</b> ${escape(describe(b.minimumConditions))}</p><p><b>Ainda sem preço:</b> ${escape(describe(b.exclusions))}</p><details><summary>Materiais, quantidades e fontes</summary>${(b.lineItems??[]).map(x=>`<p>${escape(x.title)} · ${x.quantity??'?'} × ${x.unitBrl==null?'a cotar':money(x.unitBrl)} = ${x.subtotal==null?'a cotar':money(x.subtotal)}<br><small>${escape(x.notes)}</small>${x.source?` · <a href="${escape(x.source)}" target="_blank" rel="noopener">Fonte</a>`:''}</p>`).join('')}</details><p><a href="materiais-e-custos.md">Orçamento detalhado</a></p>`;
+  const b=isEnglish()?translated(catalog.budget,englishCatalog.budget):catalog.budget??{};
+  const min=b.minimumSubtotal??null,recommended=b.recommendedSubtotal??null;
+  const quote=t('a cotar','quote required');
+  $('#budget').innerHTML=`${min!==null?`<p>${t('Subtotal mínimo condicional','Conditional minimum subtotal')}<br><strong>${money(min)}</strong></p>`:''}${recommended!==null?`<p>${t('Subtotal recomendado','Recommended subtotal')}<br><strong>${money(recommended)}</strong></p>`:''}<p class="hint">${t(`Referências de ${escape(catalog.date)}; valores não fechados.`,`Reference prices as of ${escape(catalog.date)}. Amounts are estimates.`)}</p><p><b>${t('Condições:','Conditions:')}</b> ${escape(describe(b.minimumConditions))}</p><p><b>${t('Ainda sem preço:','Prices to confirm:')}</b> ${escape(describe(b.exclusions))}</p><details><summary>${t('Materiais, quantidades e fontes','Materials, quantities and sources')}</summary>${(b.lineItems??[]).map(x=>`<p>${escape(x.title)} · ${x.quantity??'?'} × ${x.unitBrl==null?quote:money(x.unitBrl)} = ${x.subtotal==null?quote:money(x.subtotal)}<br><small>${escape(x.notes)}</small>${x.source?` · <a href="${escape(x.source)}" target="_blank" rel="noopener">${t('Fonte','Source')}</a>`:''}</p>`).join('')}</details><p><a href="materiais-e-custos.md">${t('Orçamento detalhado','Detailed budget (Portuguese)')}</a></p>`;
 }
 function renderTree(){
   const query=$('#filter').value.trim().toLocaleLowerCase();
   $('#tree').replaceChildren();
-  for(const item of catalog.items??[]){if(query&&!`${item.id} ${item.title}`.toLocaleLowerCase().includes(query))continue;
+  for(const sourceItem of catalog.items??[]){
+    const item=localizedItem(sourceItem);
+    if(query&&!`${item.id} ${sourceItem.title} ${item.title} ${englishCatalog.items[item.id]?.title??''}`.toLocaleLowerCase().includes(query))continue;
     const row=document.createElement('div');row.className='part-row';row.setAttribute('role','listitem');row.dataset.id=item.id;row.setAttribute('aria-current',String(selected===item.id));
-    const check=document.createElement('input');check.type='checkbox';check.checked=!hiddenGroups.has(item.id);check.setAttribute('aria-label','Mostrar '+item.title);check.addEventListener('change',()=>{check.checked?hiddenGroups.delete(item.id):hiddenGroups.add(item.id);applyVisibility();});
+    const check=document.createElement('input');check.type='checkbox';check.checked=!hiddenGroups.has(item.id);check.setAttribute('aria-label',t('Mostrar ','Show ')+item.title);check.addEventListener('change',()=>{check.checked?hiddenGroups.delete(item.id):hiddenGroups.add(item.id);applyVisibility();});
     const button=document.createElement('button');button.textContent=item.title;button.addEventListener('click',()=>select(item.id));row.append(check,button);$('#tree').append(row);
   }
 }
 function renderLayers(){
   $('#layers').replaceChildren();
-  for(const[id,ids]of Object.entries(structuralLayers)){const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.checked=true;box.dataset.layer=id;box.setAttribute('aria-label',layerTitles[id]);box.addEventListener('change',()=>{for(const name of ids)box.checked?hiddenGroups.delete(name):hiddenGroups.add(name);applyVisibility();renderTree();});label.append(box,' '+layerTitles[id]);$('#layers').append(label);}
+  for(const[id,ids]of Object.entries(structuralLayers)){const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.checked=true;box.dataset.layer=id;const name=t(layerTitles[id],englishLayers[id]);box.setAttribute('aria-label',name);box.addEventListener('change',()=>{for(const part of ids)box.checked?hiddenGroups.delete(part):hiddenGroups.add(part);applyVisibility();renderTree();});label.append(box,' '+name);$('#layers').append(label);}
+}
+function localizeLayers(){
+  for(const box of document.querySelectorAll('#layers [data-layer]')){
+    const id=box.dataset.layer,name=t(layerTitles[id],englishLayers[id]);
+    box.setAttribute('aria-label',name);
+    box.nextSibling.nodeValue=' '+name;
+  }
 }
 function getItem(id){return catalog.items?.find(x=>x.id===id);}
-const dimensionLabels={pcbXYZ:'Placa: X × Y × Z',pcbCenterXYZ:'Centro da placa (X, Y, Z)',bodyCenterXYZ:'Centro do corpo (X, Y, Z)',outerPlanXY:'Dimensões externas (X × Y)',internalWidth:'Largura interna',width:'Largura',depth:'Profundidade',height:'Altura',thickness:'Espessura',reinforcements:'Reforços',dialDiameter:'Diâmetro do disco',dialCenterZ:'Centro do disco em Z',overallHeight:'Altura total',moduleApprox:'Módulo aproximado',facePosition:'Posição da face (X, Y, Z)',moduleDimensionsStatus:'Estado da medida',panel:'Painel',handle:'Pega',centerZ:'Centro em Z',presentDistance:'Distância com alvo',travelY:'Percurso em Y',returnLift:'Elevação de retorno',freeDistance:'Distância livre',boardApprox:'Placa aproximada',tray:'Bandeja',position:'Posição (X, Y, Z)',status:'Estado',sensorCableTotalLength:'Cabo total dos sensores',sensorRunsAllowance:'Reserva por chicote',remainingAllowance:'Reserva restante',kitJumpersLength:'Jumpers do kit',dimensions:'Dimensões',connector:'Conector',usefulRadius:'Raio útil',maxWidth:'Largura máxima',targetMassGramsLessThan:'Meta de massa inferior a',initialAxialClearance:'Folga axial inicial',tailLength:'Cauda',XYZ:'X × Y × Z',planXY:'Envelope X × Y',panelXYZ:'Painel: X × Y × Z',handleXYZ:'Pega: X × Y × Z',panelCenterZ:'Centro do painel em Z',handleCenterZ:'Centro da pega em Z',panelZ:'Limites do painel em Z',handleZ:'Limites da pega em Z',bodyXYZ:'Corpo: X × Y × Z',referenceUnoriented:'Referência sem orientação',axisConvention:'Convenção dos eixos',positionXY:'Posição X, Y',supportXYZ:'Suporte: X × Y × Z',footXYZ:'Pé: X × Y × Z',sensingCenterHeight:'Altura do centro de leitura',note:'Observação'};
+const dimensionLabels={pcbXYZ:'Placa: X × Y × Z',pcbCenterXYZ:'Centro da placa (X, Y, Z)',bodyCenterXYZ:'Centro do corpo (X, Y, Z)',outerPlanXY:'Dimensões externas (X × Y)',internalWidth:'Largura interna',width:'Largura',depth:'Profundidade',height:'Altura',thickness:'Espessura',reinforcements:'Reforços',dialDiameter:'Diâmetro do disco',dialCenterZ:'Centro do disco em Z',overallHeight:'Altura total',moduleApprox:'Módulo aproximado',facePosition:'Posição da face (X, Y, Z)',moduleDimensionsStatus:'Estado da medida',panel:'Painel',handle:'Pega',centerZ:'Centro em Z',presentDistance:'Distância com alvo',travelY:'Percurso em Y',returnLift:'Elevação de retorno',freeDistance:'Distância livre',boardApprox:'Placa aproximada',tray:'Bandeja',position:'Posição (X, Y, Z)',status:'Estado',sensorCableTotalLength:'Cabo total dos sensores',sensorRunsAllowance:'Reserva por chicote',remainingAllowance:'Reserva restante',kitJumpersLength:'Jumpers do kit',dimensions:'Dimensões',connector:'Conector',usefulRadius:'Raio útil',maxWidth:'Largura máxima',targetMassGramsLessThan:'Meta de massa inferior a',initialAxialClearance:'Folga axial inicial',tailLength:'Cauda',XYZ:'X × Y × Z',planXY:'Envelope X × Y',panelXYZ:'Painel: X × Y × Z',handleXYZ:'Pega: X × Y × Z',panelCenterZ:'Centro do painel em Z',handleCenterZ:'Centro da pega em Z',panelZ:'Limites do painel em Z',handleZ:'Limites da pega em Z',bodyXYZ:'Corpo: X × Y × Z',referenceUnoriented:'Referência sem orientação',axisConvention:'Convenção dos eixos',positionXY:'Posição X, Y',supportXYZ:'Suporte: X × Y × Z',footXYZ:'Pé: X × Y × Z',sensingCenterHeight:'Altura do centro de leitura',note:'Observação',feetDiameter:'Diâmetro dos pés',feetHeight:'Altura dos pés',undersideDepth:'Profundidade da parte inferior',lidThickness:'Espessura da tampa',wallHeight:'Altura da parede',wallThickness:'Espessura da parede'};
 function dimensionValue(value,key=''){
-  if(value==null)return 'Não informado — medir ou conferir.';
-  if(typeof value==='number')return Number.isFinite(value)?`${value.toLocaleString('pt-BR')} ${/grams/i.test(key)?'g (meta)':/angle|degree/i.test(key)?'°':'mm'}`:'Medida pendente.';
-  if(Array.isArray(value)){if(value.every(x=>typeof x==='number'))return `${value.map(x=>x.toLocaleString('pt-BR')).join(/travelY|panelZ|handleZ/.test(key)?' a ':' × ')} ${/grams/i.test(key)?'g':'mm'}`;return value.map(x=>dimensionValue(x,key)).join('; ');}
-  if(typeof value==='object')return Object.entries(value).map(([name,v])=>`${dimensionLabels[name]??name}: ${dimensionValue(v,name)}`).join(' · ');
+  if(value==null)return t('Não informado — medir ou conferir.','Not specified — measure or verify.');
+  if(typeof value==='number')return Number.isFinite(value)?`${value.toLocaleString(getLanguage())} ${/grams/i.test(key)?t('g (meta)','g (target)'):/angle|degree/i.test(key)?'°':'mm'}`:t('Medida pendente.','Measurement pending.');
+  if(Array.isArray(value)){if(value.every(x=>typeof x==='number'))return `${value.map(x=>x.toLocaleString(getLanguage())).join(/travelY|panelZ|handleZ/.test(key)?t(' a ',' to '):' × ')} ${/grams/i.test(key)?'g':'mm'}`;return value.map(x=>dimensionValue(x,key)).join('; ');}
+  if(typeof value==='object')return Object.entries(value).map(([name,v])=>`${dimensionLabel(name)}: ${dimensionValue(v,name)}`).join(' · ');
   return String(value);
 }
-function dimensionalRows(value){if(value==null)return '<p class="hint">Dimensões pendentes: medir o componente recebido.</p>';if(typeof value!=='object'||Array.isArray(value))return `<p>${escape(dimensionValue(value))}</p>`;return `<dl class="atlas-dimensions">${Object.entries(value).map(([key,v])=>`<div><dt>${escape(dimensionLabels[key]??key)}</dt><dd>${escape(dimensionValue(v,key))}</dd></div>`).join('')}</dl>`;}
+function dimensionLabel(key){return t(dimensionLabels[key]??key,englishDimensionLabels[key]??key);}
+function dimensionalRows(value){if(value==null)return `<p class="hint">${t('Dimensões pendentes: medir o componente recebido.','Dimensions pending. Measure the component received.')}</p>`;if(typeof value!=='object'||Array.isArray(value))return `<p>${escape(dimensionValue(value))}</p>`;return `<dl class="atlas-dimensions">${Object.entries(value).map(([key,v])=>`<div><dt>${escape(dimensionLabel(key))}</dt><dd>${escape(dimensionValue(v,key))}</dd></div>`).join('')}</dl>`;}
 function rememberAssembly(){if(atlasReturnState)return;atlasReturnState={opened,isolated,hidden:[...hiddenGroups],camera:camera?.position.clone(),target:controls?.target.clone(),cameraView:cameraPreset?.name,wiringFilter,wiringNet,ghost,clip:$('#clip-on').checked};}
 function select(id){
   if(!getItem(id))return;
@@ -131,15 +168,26 @@ function returnAssembly(){
   $('#part-inspector').hidden=true;$('.stage-wrap').classList.remove('atlas-inspecting');
   applyVisibility();renderTree();if(previous?.camera&&controls){camera.position.copy(previous.camera);controls.target.copy(previous.target);controls.update();setCameraPreset(previous.cameraView);cameraReadout();}else view('iso');
 }
-function renderDetails(){
-  const item=getItem(selected);if(!item)return;
-  const cost=item.additionalCost??{},allocation=cost.allocation?catalog.costAllocations?.[cost.allocation]:null;
-  const costText=cost.subtotal!=null?money(cost.subtotal):allocation?`Custo compartilhado, contado uma vez: ${describe(allocation)}`:'Não cotado individualmente — consultar orçamento global.';
-  const summary=[['Função',item.function],['Por que esta peça é necessária',item.necessity??item.function],['Material',item.material],['Kit / extras',item.kit],['Montagem e cuidados',item.assemblyNotes],...(item.verification?[['Conferência do componente',item.verification]]:[])].map(([title,value])=>`<div class="detail-row"><b>${title}</b><p>${escape(value==null||value===''?'Informação pendente no catálogo; conferir antes de fabricar.':describe(value))}</p></div>`).join('');
-  const measurements=`<div class="detail-row"><b>Dimensões propostas e referências</b>${dimensionalRows(item.dimensionsMm)}</div>${item.modelDimensionsMm?`<details class="atlas-measures" open><summary>Medidas representadas no modelo (mm)</summary>${dimensionalRows(item.modelDimensionsMm)}</details>`:''}${item.reservationEnvelope?`<details class="atlas-measures"><summary>Reserva de montagem — não confundir com medida da peça</summary>${dimensionalRows(item.reservationEnvelope)}</details>`:''}`;
-  $('#part-inspector').innerHTML=`<div class="atlas-part-heading"><span class="eyebrow">INSPEÇÃO 3D · PEÇA ISOLADA</span><h2 id="part-title" tabindex="-1">${escape(item.title)}</h2><button id="back-assembly">← Voltar à montagem</button></div><p class="hint">Gire, aproxime e examine a peça nesta cena. Dimensões são da proposta ou referências do catálogo; medir o exemplar real. Campos pendentes não são medidas confirmadas.</p>${summary}${measurements}`;
-  $('#part-inspector').hidden=false;$('.stage-wrap').classList.add('atlas-inspecting');$('#back-assembly').onclick=returnAssembly;$('#part-title').focus({preventScroll:true});
-  $('#details').innerHTML=`<h2>${escape(item.title)}</h2><p>Vista isolada e descrição abertas junto ao modelo 3D.</p><div class="buttons"><button id="focus-part">Aproximar peça</button><button id="un-isolate">Voltar à montagem</button></div><details><summary>Custo e arquivos desta peça</summary><div class="detail-row"><b>Custo de referência</b><p>${escape(costText)}</p></div><div class="detail-row"><b>Limite da referência</b><p>${escape(describe(cost.confidence))}</p></div><p><a href="modelos/${escape(item.id)}.blend" download>Blender</a> · <a href="modelos/${escape(item.id)}.glb" download>GLB</a></p></details>`;
+function renderDetails(activate=true,id=selected){
+  const sourceItem=getItem(id);if(!sourceItem)return;
+  detailedItem=id;
+  const item=localizedItem(sourceItem),cost=item.additionalCost??{};
+  const originalAllocation=cost.allocation?catalog.costAllocations?.[cost.allocation]:null;
+  const allocation=isEnglish()?translated(originalAllocation,englishCatalog.costAllocations?.[cost.allocation]):originalAllocation;
+  const costText=cost.subtotal!=null?money(cost.subtotal):allocation?`${t('Custo compartilhado, contado uma vez:','Shared cost, counted once:')} ${describe(allocation)}`:t('Não cotado individualmente — consultar orçamento global.','No individual quote. See the overall budget.');
+  const summary=[
+    [t('Função','Function'),item.function],
+    [t('Por que esta peça é necessária','Why this part is needed'),item.necessity??item.function],
+    [t('Material','Material'),item.material],
+    [t('Kit / extras','Kit / extras'),item.kit],
+    [t('Montagem e cuidados','Assembly and precautions'),item.assemblyNotes],
+    ...(item.verification?[[t('Conferência do componente','Component verification'),item.verification]]:[])
+  ].map(([title,value])=>`<div class="detail-row"><b>${title}</b><p>${escape(value==null||value===''?t('Informação pendente no catálogo; conferir antes de fabricar.','Catalog information pending. Check before fabrication.'):describe(value))}</p></div>`).join('');
+  const measurements=`<div class="detail-row"><b>${t('Dimensões propostas e referências','Proposed dimensions and references')}</b>${dimensionalRows(item.dimensionsMm)}</div>${item.modelDimensionsMm?`<details class="atlas-measures" open><summary>${t('Medidas representadas no modelo (mm)','Dimensions shown in the model (mm)')}</summary>${dimensionalRows(item.modelDimensionsMm)}</details>`:''}${item.reservationEnvelope?`<details class="atlas-measures"><summary>${t('Reserva de montagem — não confundir com medida da peça','Assembly clearance — distinct from component dimensions')}</summary>${dimensionalRows(item.reservationEnvelope)}</details>`:''}`;
+  $('#part-inspector').innerHTML=`<div class="atlas-part-heading"><span class="eyebrow">${t('INSPEÇÃO 3D · PEÇA ISOLADA','3D INSPECTION · ISOLATED COMPONENT')}</span><h2 id="part-title" tabindex="-1">${escape(item.title)}</h2><button id="back-assembly">${t('← Voltar à montagem','← Back to assembly')}</button></div><p class="hint">${t('Gire, aproxime e examine a peça nesta cena. Dimensões são da proposta ou referências do catálogo; medir o exemplar real. Campos pendentes não são medidas confirmadas.','Orbit and zoom in to inspect this part. Dimensions are proposed or taken from the catalog. Measure the actual part. Pending dimensions are still unconfirmed.')}</p>${summary}${measurements}`;
+  $('#back-assembly').onclick=returnAssembly;
+  if(activate){$('#part-inspector').hidden=false;$('.stage-wrap').classList.add('atlas-inspecting');$('#part-title').focus({preventScroll:true});}
+  $('#details').innerHTML=`<h2>${escape(item.title)}</h2><p>${t('Vista isolada e descrição abertas junto ao modelo 3D.','The isolated part and its description open next to the 3D model.')}</p><div class="buttons"><button id="focus-part">${t('Aproximar peça','Zoom to part')}</button><button id="un-isolate">${t('Voltar à montagem')}</button></div><details><summary>${t('Custo e arquivos desta peça','Cost and files for this part')}</summary><div class="detail-row"><b>${t('Custo de referência','Estimated cost')}</b><p>${escape(costText)}</p></div><div class="detail-row"><b>${t('Limite da referência','Estimate limitations')}</b><p>${escape(describe(cost.confidence))}</p></div><p><a href="modelos/${escape(item.id)}.blend" download>Blender</a> · <a href="modelos/${escape(item.id)}.glb" download>GLB</a></p></details>`;
   $('#focus-part').onclick=()=>{focus(groups.get(selected));$('.stage-wrap').scrollIntoView({block:'start',behavior:still.matches?'auto':'smooth'});};$('#un-isolate').onclick=returnAssembly;
 }
 function applyVisibility(){
@@ -148,8 +196,9 @@ function applyVisibility(){
   model.traverse(o=>{if(!o.isMesh)return;let owner=o;while(owner&&!groups.has(owner.name))owner=owner.parent;const selectedGroup=groups.get(isolated);o.visible=!hiddenGroups.has(owner?.name)&&(!opened||!o.userData.shell)&&(!isolated||owner===selectedGroup||isDescendantOf(owner,selectedGroup));});
   model.traverse(o=>{if(!o.isMesh||!o.visible)return;const net=wireBindings.get(o.name);if(net&&!wiringMatches(net))o.visible=false;});
   model.traverse(o=>{if(!o.isMesh)return;const original=originalMaterials.get(o);if(!original)return;const mats=(Array.isArray(original)?original:[original]).map(m=>{const copy=m.clone();if(ghost&&(o.userData.shell||o.parent===groups.get('base')||o.parent===groups.get('totem'))){copy.transparent=true;copy.opacity=.18;copy.depthWrite=false;}return copy;});disposeTransientMaterials(o);o.material=Array.isArray(original)?mats:mats[0];});
-  $('#open-build').textContent=opened?'Fechar construção':'Abrir construção';
+  syncAssemblyLabel();
 }
+function syncAssemblyLabel(){$('#open-build').textContent=opened?t('Fechar construção','Close assembly'):t('Abrir construção');}
 function isDescendantOf(object,parent){if(!object||!parent)return false;let o=object.parent;while(o){if(o===parent)return true;o=o.parent;}return false;}
 function restoreAll(){atlasReturnState=null;$('#part-inspector').hidden=true;$('.stage-wrap').classList.remove('atlas-inspecting');hiddenGroups.clear();isolated=null;opened=false;wiringFilter='all';wiringNet='';renderWiring();applyVisibility();renderTree();document.querySelectorAll('#layers input').forEach(x=>x.checked=true);view('iso');}
 function disposeTransientMaterials(o){const original=originalMaterials.get(o);const originals=Array.isArray(original)?original:[original];for(const m of Array.isArray(o.material)?o.material:[o.material])if(m&&!originals.includes(m))m.dispose();}
@@ -199,15 +248,15 @@ function animateCameraAt(time){
   camera.position.setFromSpherical(offset).add(controls.target);
 }
 function zoom(mult){if(!camera)return;stopCameraMotion();camera.position.sub(controls.target).multiplyScalar(mult).add(controls.target);controls.update();cameraReadout();}
-function cameraReadout(){if(!controls)return;if(cameraPreset&&(camera.quaternion.angleTo(cameraPreset.orientation)>.0001||controls.target.distanceToSquared(cameraPreset.target)>1e-10))setCameraPreset(null);const az=THREE.MathUtils.radToDeg(controls.getAzimuthalAngle()),el=90-THREE.MathUtils.radToDeg(controls.getPolarAngle()),distance=camera.position.distanceTo(controls.target);$('#camera-readout').textContent=`Azimute ${az.toFixed(1)}° · elevação ${el.toFixed(1)}° · distância ${(distance*1000).toFixed(0)} mm`;$('#azimuth').value=az;$('#elevation').value=el;}
+function cameraReadout(){if(!controls)return;if(cameraPreset&&(camera.quaternion.angleTo(cameraPreset.orientation)>.0001||controls.target.distanceToSquared(cameraPreset.target)>1e-10))setCameraPreset(null);const az=THREE.MathUtils.radToDeg(controls.getAzimuthalAngle()),el=90-THREE.MathUtils.radToDeg(controls.getPolarAngle()),distance=camera.position.distanceTo(controls.target);$('#camera-readout').textContent=`${t('Azimute','Azimuth')} ${az.toFixed(1)}° · ${t('elevação','elevation')} ${el.toFixed(1)}° · ${t('distância','distance')} ${(distance*1000).toFixed(0)} mm`;$('#azimuth').value=az;$('#elevation').value=el;}
 function sphericalFromInputs(){if(!camera)return;stopCameraMotion();setCameraPreset(null);const r=camera.position.distanceTo(controls.target),theta=THREE.MathUtils.degToRad(Number($('#azimuth').value)),phi=THREE.MathUtils.degToRad(90-Number($('#elevation').value));camera.position.copy(controls.target).add(new THREE.Vector3().setFromSphericalCoords(r,phi,theta));controls.update();cameraReadout();}
 function updateClip(){if(!renderer)return;const enabled=$('#clip-on').checked,height=Number($('#clip').value)/100*.24-.03;renderer.clippingPlanes=enabled?[new THREE.Plane(new THREE.Vector3(0,-1,0),height)]:[];}
 function pointerClick(event){if(!renderer||!model)return;const rect=renderer.domElement.getBoundingClientRect();pointer.set((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObject(model,true).find(x=>{let o=x.object;while(o){if(!o.visible)return false;o=o.parent;}return true;});if(!hit)return;let node=hit.object;while(node&&!getItem(node.name))node=node.parent;if(node)select(node.name);}
 function syncSimulationControls(){
   const playButton=$('#play'),autoButton=$('#auto');
-  playButton.textContent=playing?'Pausar':'Retomar';
+  playButton.textContent=playing?t('Pausar'):t('Retomar','Resume');
   playButton.setAttribute('aria-pressed',String(!playing));
-  autoButton.textContent=auto?'Parar auto':'Iniciar auto';
+  autoButton.textContent=auto?t('Parar auto','Stop auto'):t('Iniciar auto');
   autoButton.setAttribute('aria-pressed',String(auto));
 }
 function begin(route){if(actors[route].active)return;if(complete){complete=false;stopAt=null;playing=true;syncSimulationControls();}const t=actors[route];Object.assign(t,{elapsed:0,active:true,present:false,y:70,lift:0});}
@@ -236,14 +285,19 @@ still.addEventListener('change',()=>{
   cancelGuideTransition();
   if(cameraMotion)view(cameraMotion.name);
 });
+function renderGuideText(){
+  $('#guide-start').textContent=guideIndex<0?t('Explorar a montagem'):t('Recomeçar exploração','Restart tour');
+  if(guideIndex<0)return;
+  const entry=(isEnglish()?englishGuideSteps:guideSteps)[guideIndex];
+  $('#guide-step-status').textContent=t(`ETAPA ${guideIndex+1} DE ${guideSteps.length}`,`STEP ${guideIndex+1} OF ${guideSteps.length}`);
+  $('#guide-title').textContent=entry.title;
+  $('#guide-copy').textContent=entry.copy;
+}
 function showGuideStep(index){
   if(!model)return;
   const previous=guideIndex;
   guideIndex=Math.max(0,Math.min(guideSteps.length-1,index));
-  const entry=guideSteps[guideIndex];
-  $('#guide-content').hidden=false;$('#guide-start').textContent='Recomeçar exploração';
-  $('#guide-step-status').textContent=`ETAPA ${guideIndex+1} DE ${guideSteps.length}`;
-  $('#guide-title').textContent=entry.title;$('#guide-copy').textContent=entry.copy;
+  $('#guide-content').hidden=false;renderGuideText();
   if(guideIndex!==previous)animateGuideContents();
   $('#guide-prev').disabled=guideIndex===0;$('#guide-next').disabled=guideIndex===guideSteps.length-1;
   document.querySelectorAll('[data-guide-step]').forEach(button=>{if(Number(button.dataset.guideStep)===guideIndex)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');});
@@ -253,7 +307,7 @@ function showGuideStep(index){
   if(guideIndex===4)select('sensor_A');
   $('#guide-title').focus({preventScroll:true});
 }
-function endGuide(){cancelGuideTransition();guideIndex=-1;$('#guide-content').hidden=true;$('#guide-start').textContent='Explorar a montagem';restoreAll();$('#guide-start').focus({preventScroll:true});}
+function endGuide(){cancelGuideTransition();guideIndex=-1;$('#guide-content').hidden=true;renderGuideText();restoreAll();$('#guide-start').focus({preventScroll:true});}
 $('#guide-start').onclick=()=>showGuideStep(0);
 document.querySelectorAll('[data-circuit]').forEach(button=>button.onclick=()=>inspectWiring(button.dataset.circuit));
 $('#wire-select').onchange=()=>inspectWiring(wiringFilter,$('#wire-select').value);
@@ -270,13 +324,31 @@ function updateSimulation(dt){
     if(auto&&clock>=autoAt){const r=[0,1,2,1,2,1][autoIndex++%6];begin(r);autoAt=clock+3.65;}
     if(stopAt!==null&&clock>=stopAt){complete=true;stopAt=null;playing=false;syncSimulationControls();}
   }
-  for(const t of actors){const g=groups.get('alvo_'+'ABC'[t.route]);if(g){g.position.y=t.lift/1000;g.position.z=-t.y/1000;}$('#state-'+'ABC'[t.route]).textContent=`${'ABC'[t.route]}: ${t.present?'presente · 8':'livre · 14'} cm ideais · ${state.counts[t.route]} eventos · ${t.lift>0?'retorno elevado':t.active?'deslizando':'estacionado'}`;document.querySelector(`[data-move="${t.route}"]`).disabled=t.active;}
-  const angle=state.winner===null?15:[40,90,140][state.winner];servoAngle=still.matches?angle:servoAngle+(angle-servoAngle)*(1-Math.exp(-dt/.25));const needle=groups.get('ponteiro');if(needle)needle.rotation.z=THREE.MathUtils.degToRad(servoAngle-90);
-  $('#window-phase').textContent=`${state.closedAt===null?'Coletando passagens — ponteiro aguarda fechamento':'Ponteiro indica a última janela encerrada'} · próxima decisão em ${Math.max(0,10-(clock-state.start)).toFixed(1)} s`;
-  const result=`Janela atual ${state.counts.join('/')} · última: ${state.lastCounts?state.lastCounts.join('/'):'aguardando fechamento'} · ${state.reason}${complete?' · Exemplo concluído; resultado mantido.':''}`;if($('#sim-status').textContent!==result)$('#sim-status').textContent=result;$('#sim-clock').textContent=`Tempo: ${clock.toFixed(1).replace('.',',')} s · janela de 10 s · comando servo ${angle}° · ponteiro ${servoAngle.toFixed(0)}°`;
+  for(const actor of actors){const g=groups.get('alvo_'+'ABC'[actor.route]);if(g){g.position.y=actor.lift/1000;g.position.z=-actor.y/1000;}}
+  const angle=servoCommand();servoAngle=still.matches?angle:servoAngle+(angle-servoAngle)*(1-Math.exp(-dt/.25));const needle=groups.get('ponteiro');if(needle)needle.rotation.z=THREE.MathUtils.degToRad(servoAngle-90);
+  renderSimulation();
+}
+const servoCommand=()=>state.winner===null?15:[40,90,140][state.winner];
+function renderSimulation(){
+  for(const {route,present,lift,active} of actors){
+    const letter='ABC'[route],count=state.counts[route];
+    const presence=present?t('presente · 8','present · 8'):t('livre · 14','clear · 14');
+    const motion=lift>0?t('retorno elevado','raised for return'):active?t('deslizando','sliding'):t('estacionado','parked');
+    const events=count===1?t('evento','event'):t('eventos','events');
+    $('#state-'+letter).textContent=`${letter}: ${presence} ${t('cm ideais','cm ideal')} · ${count} ${events} · ${motion}`;
+    document.querySelector(`[data-move="${route}"]`).disabled=active;
+  }
+  const phase=state.closedAt===null?t('Coletando passagens — ponteiro aguarda fechamento','Counting passages — pointer waits for the window to close'):t('Ponteiro indica a última janela encerrada','Pointer indicates the last closed window');
+  $('#window-phase').textContent=`${phase} · ${t('próxima decisão em','next decision in')} ${Math.max(0,10-(clock-state.start)).toFixed(1)} s`;
+  const last=state.lastCounts?state.lastCounts.join('/'):t('aguardando fechamento','waiting to close');
+  const reason=isEnglish()?englishReason(state.reason):state.reason;
+  const result=`${t('Janela atual','Current window')} ${state.counts.join('/')} · ${t('última:','last:')} ${last} · ${reason}${complete?t(' · Exemplo concluído; resultado mantido.',' · Demo complete. Result retained.'):''}`;
+  if($('#sim-status').textContent!==result)$('#sim-status').textContent=result;
+  const time=t(clock.toFixed(1).replace('.',','),clock.toFixed(1));
+  $('#sim-clock').textContent=`${t('Tempo:','Time:')} ${time} s · ${t('janela de 10 s','10 s window')} · ${t('comando servo','servo command')} ${servoCommand()}° · ${t('ponteiro','pointer')} ${servoAngle.toFixed(0)}°`;
 }
 async function initScene(){
-  scene=new THREE.Scene();scene.background=new THREE.Color('#101b29');
+  scene=new THREE.Scene();scene.background=new THREE.Color(getThemeBackground());
   camera=new THREE.PerspectiveCamera(42,1,.005,15);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;renderer.localClippingEnabled=true;stage.append(renderer.domElement);
   controls=new OrbitControls(camera,renderer.domElement);controls.mouseButtons.MIDDLE=THREE.MOUSE.ROTATE;controls.mouseButtons.RIGHT=THREE.MOUSE.PAN;controls.enableDamping=true;controls.dampingFactor=.09;controls.minDistance=.045;controls.maxDistance=3;controls.minPolarAngle=.001;controls.maxPolarAngle=Math.PI-.001;controls.screenSpacePanning=true;controls.addEventListener('change',cameraReadout);controls.addEventListener('start',stopCameraMotion);
   scene.add(new THREE.HemisphereLight('#dbeaff','#34445a',2.5));const sun=new THREE.DirectionalLight('#fff2dd',3.5);sun.position.set(1,2,1);scene.add(sun);const fill=new THREE.DirectionalLight('#9ecaff',2);fill.position.set(-1,.4,-1);scene.add(fill);
@@ -284,19 +356,46 @@ async function initScene(){
   const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(stage);resize();view('iso');
   let down;renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});renderer.domElement.addEventListener('pointerup',e=>{if(e.button===0&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5)pointerClick(e);down=null;});
   const loader=new GLTFLoader();let gltf;if(bootstrap?.glbBase64){const b=Uint8Array.from(atob(bootstrap.glbBase64),c=>c.charCodeAt(0));gltf=await loader.parseAsync(b.buffer,'');}else gltf=await loader.loadAsync('./'+modelUrl);
-  model=gltf.scene;$('#guide-start').disabled=false;scene.add(model);model.updateMatrixWorld(true);let meshes=0;
+  model=gltf.scene;$('#guide-start').disabled=false;scene.add(model);model.updateMatrixWorld(true);
   for(const id of manifest.groups??catalog.items.map(x=>x.id)){const g=model.getObjectByName(id);if(g)groups.set(id,g);}
-  model.traverse(o=>{if(o.isMesh){meshes++;originalMaterials.set(o,o.material);o.userData.shell=shellPattern.test(o.name)&&isDescendantOf(o,groups.get('totem'));if(/base_MDF|tampa_tecnica|cobertura_tecnica/i.test(o.name))o.userData.shell=true;}});
-  $('#load-status').textContent=`Modelo carregado · ${meshes} peças 3D · ${groups.size} grupos`;
-  $('#diagnostic').textContent=`Arquivo: ${bootstrap?'GLB incorporado offline':new URL(modelUrl,location.href).href} · carregado · ${meshes} meshes · ${groups.size} grupos · 1 BU = 1 m · dados em mm`;
+  model.traverse(o=>{if(o.isMesh){meshCount++;originalMaterials.set(o,o.material);o.userData.shell=shellPattern.test(o.name)&&isDescendantOf(o,groups.get('totem'));if(/base_MDF|tampa_tecnica|cobertura_tecnica/i.test(o.name))o.userData.shell=true;}});
+  syncDataStatus();
   renderLayers();applyVisibility();updateSimulation(0);$('#guide-start').disabled=false;
+}
+function syncDataStatus(){
+  if(loadError){
+    $('#load-status').textContent=t('Falha ao iniciar 3D: ','Could not start 3D: ')+loadError;
+    $('#diagnostic').textContent=t(`Arquivo esperado ${modelUrl} · erro: ${loadError} · Catálogo ${catalog.items.length} itens`,`Expected file ${modelUrl} · error: ${loadError} · catalog: ${catalog.items.length} items`);
+  }else if(model){
+    $('#load-status').textContent=t(`Modelo carregado · ${meshCount} peças 3D · ${groups.size} grupos`,`Model loaded · ${meshCount} 3D components · ${groups.size} groups`);
+    const file=bootstrap?t('GLB incorporado offline','embedded offline GLB'):new URL(modelUrl,location.href).href;
+    $('#diagnostic').textContent=t(`Arquivo: ${file} · carregado · ${meshCount} meshes · ${groups.size} grupos · 1 BU = 1 m · dados em mm`,`File: ${file} · loaded · ${meshCount} meshes · ${groups.size} groups · 1 BU = 1 m · dimensions in mm`);
+  }
+}
+function syncPresentation(){
+  const on=document.body.classList.contains('presenting');
+  $('#presentation').textContent=on?t('Voltar à inspeção','Back to inspection'):t('Modo apresentação');
+  $('#presentation').setAttribute('aria-pressed',String(on));
+}
+function renderLanguage(){
+  const panels=['#budget','#part-inspector','#details'];
+  const expanded=panels.map(selector=>[...$(selector).querySelectorAll('details')].map(details=>details.open));
+  if(catalog.items.length){renderTree();renderBudget();}
+  if(manifest.wiring)renderWiring();
+  if(detailedItem)renderDetails(false,detailedItem);
+  for(const [index,selector] of panels.entries()){
+    $(selector).querySelectorAll('details').forEach((details,i)=>{
+      if(i<expanded[index].length)details.open=expanded[index][i];
+    });
+  }
+  localizeLayers();syncPresentation();syncSimulationControls();syncFullscreen();syncAssemblyLabel();syncDataStatus();
+  cameraReadout();renderGuideText();renderSimulation();
 }
 
 setCameraPreset(null);
 cameraButtons.forEach(b=>b.onclick=()=>moveToView(b.dataset.view));$('#view-all').onclick=()=>{if(atlasReturnState)returnAssembly();else{isolated=null;applyVisibility();}view('iso');};$('#zoom-in').onclick=()=>zoom(.8);$('#zoom-out').onclick=()=>zoom(1.25);$('#azimuth').oninput=sphericalFromInputs;$('#elevation').oninput=sphericalFromInputs;$('#clip-on').onchange=updateClip;$('#clip').oninput=updateClip;
-$('#presentation').setAttribute('aria-pressed','false');
-$('#presentation').onclick=()=>{const on=document.body.classList.toggle('presenting');$('#presentation').textContent=on?'Voltar à inspeção':'Modo apresentação';$('#presentation').setAttribute('aria-pressed',String(on));view('iso');};$('#ghost').onchange=()=>{ghost=$('#ghost').checked;applyVisibility();};$('#filter').oninput=renderTree;$('#restore').onclick=restoreAll;$('#open-build').onclick=()=>{opened=!opened;applyVisibility();};$('#demo').onclick=demo;$('#reset').onclick=reset;$('#play').onclick=()=>{playing=!playing;if(complete){complete=false;stopAt=null;}syncSimulationControls();};$('#auto').onclick=()=>{auto=!auto;queue=[];stopAt=null;complete=false;if(auto)playing=true;autoAt=clock;syncSimulationControls();};document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>begin(Number(b.dataset.move)));
-syncSimulationControls();
+$('#presentation').onclick=()=>{document.body.classList.toggle('presenting');syncPresentation();view('iso');};$('#ghost').onchange=()=>{ghost=$('#ghost').checked;applyVisibility();};$('#filter').oninput=renderTree;$('#restore').onclick=restoreAll;$('#open-build').onclick=()=>{opened=!opened;applyVisibility();};$('#demo').onclick=demo;$('#reset').onclick=reset;$('#play').onclick=()=>{playing=!playing;if(complete){complete=false;stopAt=null;}syncSimulationControls();};$('#auto').onclick=()=>{auto=!auto;queue=[];stopAt=null;complete=false;if(auto)playing=true;autoAt=clock;syncSimulationControls();};document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>begin(Number(b.dataset.move)));
+bindLanguage(renderLanguage);
 stage.addEventListener('keydown',event=>{if(['+','=','-'].includes(event.key)){zoom(event.key==='-'?1.15:.87);event.preventDefault();return;}if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){$('#azimuth').value=Number($('#azimuth').value)+(event.key==='ArrowLeft'?-10:event.key==='ArrowRight'?10:0);$('#elevation').value=Number($('#elevation').value)+(event.key==='ArrowUp'?5:event.key==='ArrowDown'?-5:0);sphericalFromInputs();event.preventDefault();}});
-try{await loadData();await initScene();const entry=new URLSearchParams(location.search),part=entry.get('part'),circuit=entry.get('circuit');if(part&&getItem(part))select(part);else if(['all','A','B','C','servo','power'].includes(circuit))inspectWiring(circuit);}catch(error){$('#load-status').textContent='Falha ao iniciar 3D: '+error.message;$('#fallback').hidden=false;$('#diagnostic').textContent=`Arquivo esperado ${modelUrl} · erro: ${error.message} · Catálogo ${catalog.items.length} itens`;console.error(error);}
+try{await loadData();await initScene();const entry=new URLSearchParams(location.search),part=entry.get('part'),circuit=entry.get('circuit');if(part&&getItem(part))select(part);else if(['all','A','B','C','servo','power'].includes(circuit))inspectWiring(circuit);}catch(error){loadError=error.message;$('#fallback').hidden=false;syncDataStatus();console.error(error);}
 function frame(time){const dt=lastFrame?Math.min((time-lastFrame)/1000,.05):0;lastFrame=time;if(!document.hidden){updateSimulation(dt);if(renderer&&scene){animateCameraAt(time);controls.update();renderer.render(scene,camera);}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
