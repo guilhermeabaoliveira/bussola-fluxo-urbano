@@ -11,6 +11,8 @@
   <nav class="sketch-links" aria-label="Montagens Arduino">
     <a class="secondary" href="#um-sensor">Um sensor <span aria-hidden="true">↓</span></a>
     <a class="secondary" href="#tres-sensores">Três sensores <span aria-hidden="true">↓</span></a>
+    <a class="secondary" href="#sem-motor">Sem motor <span aria-hidden="true">↓</span></a>
+    <a class="secondary" href="#sem-computador">Sem computador <span aria-hidden="true">↓</span></a>
   </nav>
   <article class="arduino-practice" id="um-sensor" aria-labelledby="um-sensor-title">
     <h3 id="um-sensor-title">Um sensor · teste de distância</h3>
@@ -297,6 +299,489 @@ void loop(){
       <a class="secondary" href="arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino" download>Baixar .ino <span aria-hidden="true">↓</span></a>
       <a class="secondary" href="arduino-ide/BussolaFluxoUrbano/index.html">Mapa e guia da prática <span aria-hidden="true">↗</span></a>
       <a class="secondary" href="https://www.tinkercad.com/things/b0Wd2hCfCxH/editel">Abrir Tinkercad <span aria-hidden="true">↗</span></a>
+    </nav>
+  </article>
+  <article class="arduino-practice" id="sem-motor" aria-labelledby="sem-motor-title">
+    <h3 id="sem-motor-title">Três sensores sem motor · LEDs no lugar do servo</h3>
+    <p>Mesmos sensores em D2/D3, D4/D5 e D6/D7. O servo vira três LEDs com resistor de 300 Ω: A no D9, B no D10 e C no D11. Sem fonte separada.</p>
+    <div class="sketch-grid">
+      <div class="sketch-media">
+        <figure>
+          <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-exportada-Tinkercad.png"><img src="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-exportada-Tinkercad.png" alt="Captura do circuito de três HC-SR04 e três LEDs no Tinkercad." loading="lazy"></a>
+          <figcaption>Captura do Tinkercad · clique para ampliar.</figcaption>
+        </figure>
+        <details>
+          <summary>Ver esquema ampliável</summary>
+          <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Vista-de-montagem.svg"><img src="arduino-ide/BussolaSemMotor/A-sem-motor/Vista-de-montagem.svg" alt="Vista esquemática de três HC-SR04, Arduino UNO na orientação real e três LEDs com resistores. Fios por função, sem cruzamentos." width="1440" height="975" loading="lazy"></a>
+        </details>
+        <details>
+          <summary>Ver mapa visual das 22 ligações</summary>
+          <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Mapa-de-ligacoes.svg"><img src="arduino-ide/BussolaSemMotor/A-sem-motor/Mapa-de-ligacoes.svg" alt="Vinte e duas ligações: sensores em D2 a D7, trilhos P+ e N−, LEDs em D9, D10 e D11 e catodos no GND." loading="lazy"></a>
+          <p><a href="arduino-ide/BussolaSemMotor/A-sem-motor/GUIA.md">Consultar guia da prática ↗</a></p>
+        </details>
+      </div>
+      <div class="sketch-code">
+        <div class="sketch-toolbar">
+          <strong>A-sem-motor.ino</strong>
+          <button type="button" data-copy-sketch="codigo-A-sem-motor">Copiar código</button>
+          <span role="status"></span>
+        </div>
+        <!-- sketch:A-sem-motor -->
+<pre tabindex="0" aria-label="Código do sketch A-sem-motor"><code id="codigo-A-sem-motor">// Grupo12 - Bussola de Fluxo Urbano - VARIANTE A: sem motor (3 LEDs, um por rota).
+// Derivado de ../../BussolaFluxoUrbano/BussolaFluxoUrbano.ino (servo D9 + janela 10 s).
+// Mudanca unica: o ponteiro com servo virou 3 LEDs. A=D9, B=D10, C=D11 (cada um com 300 ohm).
+// A logica de contagem (observeRoute, closeWindow, measureRoute) e copia literal do original.
+// Indicacao: acende so o LED da rota vencedora; NEUTRO (sem eventos, empate sem anterior
+// elegivel ou janela incompleta) = todos apagados. Era o angulo 15 graus do servo.
+// Pinos dos sensores iguais: TRIG 2/4/6, ECHO 3/5/7. Nao usa biblioteca externa.
+// Teste estatico apenas; compilacao na IDE e bancada fisica pendentes.
+const byte TRIG[3]={2,4,6};
+const byte ECHO[3]={3,5,7};
+const byte LED_PIN[3]={9,10,11}; // A, B, C - substituem SERVO_PIN=9 e ANGLE[3]
+// MODO_MAQUETE true: o LED aceso vai para a rota NO MOMENTO em que cada passagem e contada
+// (demonstracao na bancada: passou a placa, o ponteiro muda). A janela de 10 s continua
+// contando e imprimindo o relatorio na Serial, mas nao move o LED aceso.
+// false: comportamento da escala real - o LED aceso so muda quando a janela de 10 s fecha.
+const bool MODO_MAQUETE=true;
+const unsigned long TRIGGER_GAP_MS=61UL;
+const unsigned long ECHO_TIMEOUT_US=25000UL;
+const unsigned long MIN_ECHO_US=116UL;
+const unsigned long MAX_ECHO_US=23200UL;
+const unsigned long WINDOW_MS=10000UL;
+// Perfil INICIAL de bancada, nao validado fisicamente. Outro ensaio possivel100/120cm.
+const unsigned int ENTER_CM=9;
+const unsigned int EXIT_CM=12;
+const byte STABLE_SAMPLES=2;
+const byte INVALID_TO_FAULT=3;
+const byte VALID_TO_RECOVER=3;
+const byte UNKNOWN_ZONE=0;
+const byte CLEAR_ZONE=1;
+const byte PRESENT_ZONE=2;
+struct ChannelData {
+  byte state;
+  byte candidate;
+  byte candidateSamples;
+  byte invalidSamples;
+  byte validSamples;
+  bool armed;
+  bool ready;
+  bool fault;
+  bool tainted;
+  unsigned long count;
+};
+ChannelData channels[3];
+byte nextRoute=0;
+unsigned long lastTrigger=0;
+bool triggered=false;
+bool active=false;
+unsigned long startedAt=0;
+int previousWinner=-1;
+// Estado da leitura e relatorio: sem tipos customizados em assinaturas de funcoes.
+bool measuredValid=false;
+unsigned int measuredCm=0;
+unsigned long reportCount[3]={0,0,0};
+bool reportUsable[3]={false,false,false};
+int reportWinner=-1;
+bool reportIncomplete=false;
+bool reportTie=false;
+
+byte incrementSaturated(byte n);
+bool allReadyAndClear();
+void observeRoute(byte index,bool valid,unsigned int cm,unsigned long now);
+bool closeWindow(unsigned long now);
+void measureRoute(byte index);
+void showRoute(int winner);
+void outputReport();
+void setup();
+void loop();
+
+byte incrementSaturated(byte n){return n==255?n:(byte)(n+1);}
+bool allReadyAndClear(){
+  for(byte i=0;i&lt;3;i++)if(!channels[i].ready||channels[i].state!=CLEAR_ZONE)return false;
+  return true;
+}
+void observeRoute(byte index,bool valid,unsigned int cm,unsigned long now){
+  if(index&gt;=3)return;
+  ChannelData &amp;c=channels[index];
+  if(!valid){
+    c.invalidSamples=incrementSaturated(c.invalidSamples);
+    c.validSamples=0;c.tainted=true;c.ready=false;c.armed=false;
+    c.state=UNKNOWN_ZONE;c.candidate=UNKNOWN_ZONE;c.candidateSamples=0;
+    if(c.invalidSamples&gt;=INVALID_TO_FAULT)c.fault=true;
+    return;
+  }
+  c.invalidSamples=0;c.validSamples=incrementSaturated(c.validSamples);
+  byte zone=cm&lt;=ENTER_CM?PRESENT_ZONE:cm&gt;=EXIT_CM?CLEAR_ZONE:UNKNOWN_ZONE;
+  if(zone==UNKNOWN_ZONE){c.candidate=c.state;c.candidateSamples=0;return;}
+  if(zone!=c.candidate){c.candidate=zone;c.candidateSamples=1;}
+  else c.candidateSamples=incrementSaturated(c.candidateSamples);
+  if(c.candidateSamples&gt;=STABLE_SAMPLES&amp;&amp;zone!=c.state){
+    c.state=zone;
+    if(zone==CLEAR_ZONE)c.armed=true;
+    else{
+      if(c.ready&amp;&amp;c.armed&amp;&amp;active&amp;&amp;c.count!=0xFFFFFFFFUL)c.count++;
+      c.armed=false;
+    }
+  }
+  if(!c.ready&amp;&amp;zone==CLEAR_ZONE&amp;&amp;c.state==CLEAR_ZONE&amp;&amp;
+     c.validSamples&gt;=VALID_TO_RECOVER&amp;&amp;c.candidateSamples&gt;=STABLE_SAMPLES){
+    c.ready=true;c.fault=false;c.armed=true;
+  }
+  if(!active&amp;&amp;allReadyAndClear()){
+    active=true;startedAt=now;
+    for(byte i=0;i&lt;3;i++){channels[i].count=0;channels[i].tainted=false;}
+  }
+}
+bool closeWindow(unsigned long now){
+  if(!active||(unsigned long)(now-startedAt)&lt;WINDOW_MS)return false;
+  unsigned long maximum=0;
+  reportIncomplete=false;reportTie=false;reportWinner=-1;
+  for(byte i=0;i&lt;3;i++){
+    reportCount[i]=channels[i].count;
+    reportUsable[i]=channels[i].ready&amp;&amp;!channels[i].tainted;
+    if(!reportUsable[i])reportIncomplete=true;
+    if(channels[i].count&gt;maximum)maximum=channels[i].count;
+  }
+  if(!reportIncomplete&amp;&amp;maximum&gt;0){
+    byte ties=0;int candidate=-1;
+    for(byte i=0;i&lt;3;i++)if(channels[i].count==maximum){ties++;candidate=i;}
+    reportTie=ties&gt;1;
+    if(ties==1)reportWinner=candidate;
+    else if(previousWinner&gt;=0&amp;&amp;channels[previousWinner].count==maximum)reportWinner=previousWinner;
+  }
+  previousWinner=reportWinner;
+  for(byte i=0;i&lt;3;i++){
+    channels[i].count=0;channels[i].tainted=!channels[i].ready;
+    // Nao zerar estado/armado: presenca continua nao pode recontar na janela seguinte.
+  }
+  startedAt=now;return true;
+}
+void measureRoute(byte index){
+  digitalWrite(TRIG[index],LOW);delayMicroseconds(2);
+  lastTrigger=millis();triggered=true;
+  digitalWrite(TRIG[index],HIGH);delayMicroseconds(10);digitalWrite(TRIG[index],LOW);
+  unsigned long duration=pulseIn(ECHO[index],HIGH,ECHO_TIMEOUT_US);
+  measuredValid=duration&gt;=MIN_ECHO_US&amp;&amp;duration&lt;=MAX_ECHO_US;
+  measuredCm=measuredValid?(unsigned int)(duration/58UL):0;
+}
+void showRoute(int winner){
+  // Equivale a pointer.write(): -1 = neutro (todos apagados).
+  for(byte i=0;i&lt;3;i++)digitalWrite(LED_PIN[i],(int)i==winner?HIGH:LOW);
+}
+void outputReport(){
+  if(!MODO_MAQUETE)showRoute(reportWinner);
+  for(byte i=0;i&lt;3;i++){
+    Serial.print((char)('A'+i));Serial.print('=');Serial.print(reportCount[i]);
+    if(!reportUsable[i])Serial.print(F(" [INVALIDA]"));Serial.print(' ');
+  }
+  Serial.print(F("-&gt; "));
+  if(reportIncomplete)Serial.println(F("NEUTRO: janela incompleta; nao comparar rotas"));
+  else if(reportWinner&lt;0)Serial.println(reportTie?F("NEUTRO: empate sem anterior elegivel"):F("NEUTRO: sem eventos"));
+  else{Serial.print((char)('A'+reportWinner));Serial.println(reportTie?F(" (empate elegivel)"):F(""));}
+}
+void setup(){
+  Serial.begin(9600);
+  for(byte i=0;i&lt;3;i++){
+    channels[i].state=UNKNOWN_ZONE;channels[i].candidate=UNKNOWN_ZONE;
+    channels[i].candidateSamples=0;channels[i].invalidSamples=0;channels[i].validSamples=0;
+    channels[i].armed=false;channels[i].ready=false;channels[i].fault=false;
+    channels[i].tainted=true;channels[i].count=0;
+    pinMode(TRIG[i],OUTPUT);digitalWrite(TRIG[i],LOW);pinMode(ECHO[i],INPUT);
+    pinMode(LED_PIN[i],OUTPUT);digitalWrite(LED_PIN[i],LOW);
+  }
+  Serial.println(F("Bussola US sem motor (LEDs D9/D10/D11):3canais, entrada&lt;=9cm, saida&gt;=12cm,2amostras."));
+  Serial.println(F("Inicializacao:deixe TODAS rotas livres a14cm ate obter3amostras validas."));
+  Serial.println(F("Semeco e INVALIDO;LEDs apagados nao garantem ausencia de pessoas."));
+}
+void loop(){
+  unsigned long now=millis();
+  if(closeWindow(now))outputReport();
+  now=millis(); // Report pode bloquear no Serial: renovar antes do gate.
+  if(triggered&amp;&amp;(unsigned long)(now-lastTrigger)&lt;TRIGGER_GAP_MS)return;
+  measureRoute(nextRoute);now=millis();
+  if(closeWindow(now))outputReport();
+  bool wasActive=active;
+  bool wasReady=channels[nextRoute].ready;
+  bool wasFault=channels[nextRoute].fault;
+  unsigned long countBefore=channels[nextRoute].count;
+  observeRoute(nextRoute,measuredValid,measuredCm,now);
+  if(channels[nextRoute].count&gt;countBefore){
+    if(MODO_MAQUETE)showRoute(nextRoute);
+    Serial.print(F("EVENTO;"));Serial.print(now);Serial.print(';');
+    Serial.print((char)('A'+nextRoute));Serial.print(';');Serial.println(channels[nextRoute].count);
+  }
+  if(!measuredValid){Serial.print((char)('A'+nextRoute));Serial.println(F(":leitura INVALIDA(timeout/fora de faixa)"));}
+  if(!wasFault&amp;&amp;channels[nextRoute].fault){Serial.print((char)('A'+nextRoute));Serial.println(F(":FALHA persistente;recuperar com leituras livres validas"));}
+  if(!wasReady&amp;&amp;channels[nextRoute].ready){Serial.print((char)('A'+nextRoute));Serial.println(F(":pronto;janela afetada continua invalida ate fechar"));}
+  if(!wasActive&amp;&amp;active)Serial.println(MODO_MAQUETE?F("PRONTO:modo maquete, LED segue cada passagem"):F("PRONTO:janela comum10s iniciada"));
+  nextRoute=(nextRoute+1)%3;
+}
+</code></pre>
+<!-- /sketch -->
+      </div>
+    </div>
+    <nav class="sketch-links" aria-label="Arquivos de Três sensores sem motor · LEDs no lugar do servo">
+      <a class="secondary" href="arduino-ide/BussolaSemMotor/A-sem-motor/A-sem-motor.ino" download>Baixar .ino <span aria-hidden="true">↓</span></a>
+      <a class="secondary" href="arduino-ide/BussolaSemMotor/A-sem-motor/index.html">Mapa e guia da prática <span aria-hidden="true">↗</span></a>
+      <a class="secondary" href="https://www.tinkercad.com/things/45OkR0UliSD/editel">Abrir Tinkercad <span aria-hidden="true">↗</span></a>
+    </nav>
+  </article>
+  <article class="arduino-practice" id="sem-computador" aria-labelledby="sem-computador-title">
+    <h3 id="sem-computador-title">Sem motor e sem computador · para o evento</h3>
+    <p>Mesma fiação da versão sem motor. O programa fica gravado na placa e roda sozinho: power bank no USB, ou 6 pilhas AA (9 V) com chave no P4.</p>
+    <div class="sketch-grid">
+      <div class="sketch-media">
+        <figure>
+          <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-exportada-Tinkercad.png"><img src="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-exportada-Tinkercad.png" alt="Captura do circuito sem computador no Tinkercad, com bateria de 9 V e chave no Vin." loading="lazy"></a>
+          <figcaption>Captura do Tinkercad · clique para ampliar.</figcaption>
+        </figure>
+        <details>
+          <summary>Ver esquema ampliável</summary>
+          <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Vista-de-montagem.svg"><img src="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Vista-de-montagem.svg" alt="Vista esquemática da montagem sem motor com power bank no USB e reserva de pilhas no P4. Fios por função, sem cruzamentos." width="1440" height="975" loading="lazy"></a>
+        </details>
+        <details>
+          <summary>Ver mapa visual das 23 ligações</summary>
+          <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Mapa-de-ligacoes.svg"><img src="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Mapa-de-ligacoes.svg" alt="Vinte e três ligações: as da versão sem motor, mais power bank no USB e pilhas no P4." loading="lazy"></a>
+          <p><a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/GUIA.md">Consultar guia da prática ↗</a></p>
+        </details>
+      </div>
+      <div class="sketch-code">
+        <div class="sketch-toolbar">
+          <strong>B-sem-motor-sem-computador.ino</strong>
+          <button type="button" data-copy-sketch="codigo-B-sem-motor-sem-computador">Copiar código</button>
+          <span role="status"></span>
+        </div>
+        <!-- sketch:B-sem-motor-sem-computador -->
+<pre tabindex="0" aria-label="Código do sketch B-sem-motor-sem-computador"><code id="codigo-B-sem-motor-sem-computador">// Grupo12 - Bussola de Fluxo Urbano - VARIANTE B: sem motor e sem computador.
+// Mesma montagem da variante A (LEDs A=D9, B=D10, C=D11 com 300 ohm) e mesma logica de
+// contagem, copiada literalmente de ../../BussolaFluxoUrbano/BussolaFluxoUrbano.ino.
+// Depois de UM upload o programa fica na flash do ATmega328P e roda ao ligar a placa em
+// qualquer fonte valida (power bank USB, carregador USB 5 V, ou 7-12 V no conector P4).
+// Acrescimos so de sinalizacao, para operar sem Monitor Serial:
+//  1) ao ligar: varredura A -&gt; B -&gt; C -&gt; todos (teste visual dos 3 LEDs);
+//  2) antes de PRONTO: os 3 LEDs piscam juntos devagar = "liberar as rotas";
+//  3) LED da placa (D13, "L"): pisca 1 vez/s = rodando; pisca rapido = algum sensor em FALHA.
+// A Serial continua ativa (9600) para diagnostico se um notebook for ligado; sem PC ela
+// apenas transmite pelo TX, sem esperar resposta.
+// Teste estatico apenas; compilacao na IDE e bancada fisica pendentes.
+const byte TRIG[3]={2,4,6};
+const byte ECHO[3]={3,5,7};
+const byte LED_PIN[3]={9,10,11}; // A, B, C - substituem SERVO_PIN=9 e ANGLE[3]
+// MODO_MAQUETE true: o LED aceso vai para a rota NO MOMENTO em que cada passagem e contada
+// (demonstracao na bancada: passou a placa, o ponteiro muda). A janela de 10 s continua
+// contando e imprimindo o relatorio na Serial, mas nao move o LED aceso.
+// false: comportamento da escala real - o LED aceso so muda quando a janela de 10 s fecha.
+const bool MODO_MAQUETE=true;
+const byte STATUS_PIN=13;        // LED "L" da propria UNO; nenhum fio extra
+const unsigned long BOOT_STEP_MS=300UL;
+const unsigned long WAIT_BLINK_MS=500UL;
+const unsigned long HEART_MS=500UL;
+const unsigned long FAULT_BLINK_MS=125UL;
+const unsigned long TRIGGER_GAP_MS=61UL;
+const unsigned long ECHO_TIMEOUT_US=25000UL;
+const unsigned long MIN_ECHO_US=116UL;
+const unsigned long MAX_ECHO_US=23200UL;
+const unsigned long WINDOW_MS=10000UL;
+// Perfil INICIAL de bancada, nao validado fisicamente. Outro ensaio possivel100/120cm.
+const unsigned int ENTER_CM=9;
+const unsigned int EXIT_CM=12;
+const byte STABLE_SAMPLES=2;
+const byte INVALID_TO_FAULT=3;
+const byte VALID_TO_RECOVER=3;
+const byte UNKNOWN_ZONE=0;
+const byte CLEAR_ZONE=1;
+const byte PRESENT_ZONE=2;
+struct ChannelData {
+  byte state;
+  byte candidate;
+  byte candidateSamples;
+  byte invalidSamples;
+  byte validSamples;
+  bool armed;
+  bool ready;
+  bool fault;
+  bool tainted;
+  unsigned long count;
+};
+ChannelData channels[3];
+byte nextRoute=0;
+unsigned long lastTrigger=0;
+bool triggered=false;
+bool active=false;
+unsigned long startedAt=0;
+int previousWinner=-1;
+// Estado da leitura e relatorio: sem tipos customizados em assinaturas de funcoes.
+bool measuredValid=false;
+unsigned int measuredCm=0;
+unsigned long reportCount[3]={0,0,0};
+bool reportUsable[3]={false,false,false};
+int reportWinner=-1;
+bool reportIncomplete=false;
+bool reportTie=false;
+
+byte incrementSaturated(byte n);
+bool allReadyAndClear();
+void observeRoute(byte index,bool valid,unsigned int cm,unsigned long now);
+bool closeWindow(unsigned long now);
+void measureRoute(byte index);
+void showRoute(int winner);
+void outputReport();
+void bootSweep();
+void updateStatus(unsigned long now);
+void setup();
+void loop();
+
+byte incrementSaturated(byte n){return n==255?n:(byte)(n+1);}
+bool allReadyAndClear(){
+  for(byte i=0;i&lt;3;i++)if(!channels[i].ready||channels[i].state!=CLEAR_ZONE)return false;
+  return true;
+}
+void observeRoute(byte index,bool valid,unsigned int cm,unsigned long now){
+  if(index&gt;=3)return;
+  ChannelData &amp;c=channels[index];
+  if(!valid){
+    c.invalidSamples=incrementSaturated(c.invalidSamples);
+    c.validSamples=0;c.tainted=true;c.ready=false;c.armed=false;
+    c.state=UNKNOWN_ZONE;c.candidate=UNKNOWN_ZONE;c.candidateSamples=0;
+    if(c.invalidSamples&gt;=INVALID_TO_FAULT)c.fault=true;
+    return;
+  }
+  c.invalidSamples=0;c.validSamples=incrementSaturated(c.validSamples);
+  byte zone=cm&lt;=ENTER_CM?PRESENT_ZONE:cm&gt;=EXIT_CM?CLEAR_ZONE:UNKNOWN_ZONE;
+  if(zone==UNKNOWN_ZONE){c.candidate=c.state;c.candidateSamples=0;return;}
+  if(zone!=c.candidate){c.candidate=zone;c.candidateSamples=1;}
+  else c.candidateSamples=incrementSaturated(c.candidateSamples);
+  if(c.candidateSamples&gt;=STABLE_SAMPLES&amp;&amp;zone!=c.state){
+    c.state=zone;
+    if(zone==CLEAR_ZONE)c.armed=true;
+    else{
+      if(c.ready&amp;&amp;c.armed&amp;&amp;active&amp;&amp;c.count!=0xFFFFFFFFUL)c.count++;
+      c.armed=false;
+    }
+  }
+  if(!c.ready&amp;&amp;zone==CLEAR_ZONE&amp;&amp;c.state==CLEAR_ZONE&amp;&amp;
+     c.validSamples&gt;=VALID_TO_RECOVER&amp;&amp;c.candidateSamples&gt;=STABLE_SAMPLES){
+    c.ready=true;c.fault=false;c.armed=true;
+  }
+  if(!active&amp;&amp;allReadyAndClear()){
+    active=true;startedAt=now;
+    for(byte i=0;i&lt;3;i++){channels[i].count=0;channels[i].tainted=false;}
+  }
+}
+bool closeWindow(unsigned long now){
+  if(!active||(unsigned long)(now-startedAt)&lt;WINDOW_MS)return false;
+  unsigned long maximum=0;
+  reportIncomplete=false;reportTie=false;reportWinner=-1;
+  for(byte i=0;i&lt;3;i++){
+    reportCount[i]=channels[i].count;
+    reportUsable[i]=channels[i].ready&amp;&amp;!channels[i].tainted;
+    if(!reportUsable[i])reportIncomplete=true;
+    if(channels[i].count&gt;maximum)maximum=channels[i].count;
+  }
+  if(!reportIncomplete&amp;&amp;maximum&gt;0){
+    byte ties=0;int candidate=-1;
+    for(byte i=0;i&lt;3;i++)if(channels[i].count==maximum){ties++;candidate=i;}
+    reportTie=ties&gt;1;
+    if(ties==1)reportWinner=candidate;
+    else if(previousWinner&gt;=0&amp;&amp;channels[previousWinner].count==maximum)reportWinner=previousWinner;
+  }
+  previousWinner=reportWinner;
+  for(byte i=0;i&lt;3;i++){
+    channels[i].count=0;channels[i].tainted=!channels[i].ready;
+    // Nao zerar estado/armado: presenca continua nao pode recontar na janela seguinte.
+  }
+  startedAt=now;return true;
+}
+void measureRoute(byte index){
+  digitalWrite(TRIG[index],LOW);delayMicroseconds(2);
+  lastTrigger=millis();triggered=true;
+  digitalWrite(TRIG[index],HIGH);delayMicroseconds(10);digitalWrite(TRIG[index],LOW);
+  unsigned long duration=pulseIn(ECHO[index],HIGH,ECHO_TIMEOUT_US);
+  measuredValid=duration&gt;=MIN_ECHO_US&amp;&amp;duration&lt;=MAX_ECHO_US;
+  measuredCm=measuredValid?(unsigned int)(duration/58UL):0;
+}
+void showRoute(int winner){
+  // Equivale a pointer.write(): -1 = neutro (todos apagados).
+  for(byte i=0;i&lt;3;i++)digitalWrite(LED_PIN[i],(int)i==winner?HIGH:LOW);
+}
+void outputReport(){
+  if(!MODO_MAQUETE)showRoute(reportWinner);
+  for(byte i=0;i&lt;3;i++){
+    Serial.print((char)('A'+i));Serial.print('=');Serial.print(reportCount[i]);
+    if(!reportUsable[i])Serial.print(F(" [INVALIDA]"));Serial.print(' ');
+  }
+  Serial.print(F("-&gt; "));
+  if(reportIncomplete)Serial.println(F("NEUTRO: janela incompleta; nao comparar rotas"));
+  else if(reportWinner&lt;0)Serial.println(reportTie?F("NEUTRO: empate sem anterior elegivel"):F("NEUTRO: sem eventos"));
+  else{Serial.print((char)('A'+reportWinner));Serial.println(reportTie?F(" (empate elegivel)"):F(""));}
+}
+void bootSweep(){
+  // Teste visual: A, B, C, todos, apagado. Roda uma vez (cerca de 1,5 s).
+  for(byte i=0;i&lt;3;i++){showRoute(i);delay(BOOT_STEP_MS);}
+  for(byte i=0;i&lt;3;i++)digitalWrite(LED_PIN[i],HIGH);
+  delay(BOOT_STEP_MS*2);
+  showRoute(-1);
+}
+void updateStatus(unsigned long now){
+  bool anyFault=false;
+  for(byte i=0;i&lt;3;i++)if(channels[i].fault)anyFault=true;
+  unsigned long period=anyFault?FAULT_BLINK_MS:HEART_MS;
+  digitalWrite(STATUS_PIN,((now/period)&amp;1UL)?HIGH:LOW);
+  if(!active){
+    // Aguardando PRONTO: os 3 LEDs de rota piscam juntos. So enquanto inativo.
+    bool on=((now/WAIT_BLINK_MS)&amp;1UL)!=0;
+    for(byte i=0;i&lt;3;i++)digitalWrite(LED_PIN[i],on?HIGH:LOW);
+  }
+}
+void setup(){
+  Serial.begin(9600);
+  pinMode(STATUS_PIN,OUTPUT);digitalWrite(STATUS_PIN,LOW);
+  for(byte i=0;i&lt;3;i++){
+    channels[i].state=UNKNOWN_ZONE;channels[i].candidate=UNKNOWN_ZONE;
+    channels[i].candidateSamples=0;channels[i].invalidSamples=0;channels[i].validSamples=0;
+    channels[i].armed=false;channels[i].ready=false;channels[i].fault=false;
+    channels[i].tainted=true;channels[i].count=0;
+    pinMode(TRIG[i],OUTPUT);digitalWrite(TRIG[i],LOW);pinMode(ECHO[i],INPUT);
+    pinMode(LED_PIN[i],OUTPUT);digitalWrite(LED_PIN[i],LOW);
+  }
+  bootSweep();
+  Serial.println(F("Bussola autonoma (LEDs D9/D10/D11, status D13):3canais, entrada&lt;=9cm, saida&gt;=12cm,2amostras."));
+  Serial.println(F("Inicializacao:LEDs piscando juntos = deixe TODAS rotas livres a14cm."));
+  Serial.println(F("Semeco e INVALIDO;LEDs apagados nao garantem ausencia de pessoas."));
+}
+void loop(){
+  unsigned long now=millis();
+  updateStatus(now);
+  if(closeWindow(now))outputReport();
+  now=millis(); // Report pode bloquear no Serial: renovar antes do gate.
+  if(triggered&amp;&amp;(unsigned long)(now-lastTrigger)&lt;TRIGGER_GAP_MS)return;
+  measureRoute(nextRoute);now=millis();
+  if(closeWindow(now))outputReport();
+  bool wasActive=active;
+  bool wasReady=channels[nextRoute].ready;
+  bool wasFault=channels[nextRoute].fault;
+  unsigned long countBefore=channels[nextRoute].count;
+  observeRoute(nextRoute,measuredValid,measuredCm,now);
+  if(channels[nextRoute].count&gt;countBefore){
+    if(MODO_MAQUETE)showRoute(nextRoute);
+    Serial.print(F("EVENTO;"));Serial.print(now);Serial.print(';');
+    Serial.print((char)('A'+nextRoute));Serial.print(';');Serial.println(channels[nextRoute].count);
+  }
+  if(!measuredValid){Serial.print((char)('A'+nextRoute));Serial.println(F(":leitura INVALIDA(timeout/fora de faixa)"));}
+  if(!wasFault&amp;&amp;channels[nextRoute].fault){Serial.print((char)('A'+nextRoute));Serial.println(F(":FALHA persistente;recuperar com leituras livres validas"));}
+  if(!wasReady&amp;&amp;channels[nextRoute].ready){Serial.print((char)('A'+nextRoute));Serial.println(F(":pronto;janela afetada continua invalida ate fechar"));}
+  if(!wasActive&amp;&amp;active)Serial.println(MODO_MAQUETE?F("PRONTO:modo maquete, LED segue cada passagem"):F("PRONTO:janela comum10s iniciada"));
+  if(!wasActive&amp;&amp;active)showRoute(-1); // fim do pisca de espera: neutro ate a 1a janela fechar
+  nextRoute=(nextRoute+1)%3;
+}
+</code></pre>
+<!-- /sketch -->
+      </div>
+    </div>
+    <nav class="sketch-links" aria-label="Arquivos de Sem motor e sem computador · para o evento">
+      <a class="secondary" href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/B-sem-motor-sem-computador.ino" download>Baixar .ino <span aria-hidden="true">↓</span></a>
+      <a class="secondary" href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/index.html">Mapa e guia da prática <span aria-hidden="true">↗</span></a>
+      <a class="secondary" href="https://www.tinkercad.com/things/hmuALp1Ltpg/editel">Abrir Tinkercad <span aria-hidden="true">↗</span></a>
     </nav>
   </article>
 </section>

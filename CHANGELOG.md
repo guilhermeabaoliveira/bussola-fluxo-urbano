@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Revisão de 07/12/2026
+
+- Duas montagens adicionais em `arduino-ide/BussolaSemMotor/`: três sensores com LEDs no lugar do servo (A=D9, B=D10, C=D11) e a mesma montagem rodando sem computador (power bank ou pilhas).
+- Cada uma no padrão das práticas existentes: sketch .ino, guia, PDF de código e montagem, vista de montagem, mapa de ligações, captura do Tinkercad, link do circuito e lista de materiais.
+- Circuitos montados em cópias no Tinkercad, compilados e simulados com `MODO_MAQUETE`; o circuito de 18/11 e a montagem com servo foram preservados.
+- Seções novas no portal e no README, com código copiável sincronizado pelo `atualizar-codigo-na-documentacao.py`.
+
 ## Revisão de 02/12/2026
 
 - Acesso direto às montagens Arduino no portal, na apresentação e no README.
