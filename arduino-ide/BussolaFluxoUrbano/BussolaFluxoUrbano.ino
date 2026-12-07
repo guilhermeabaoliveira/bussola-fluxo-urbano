@@ -9,6 +9,11 @@ const byte LED_PIN=10;
 const bool USE_LED=false;
 const int ANGLE[3]={40,90,140};
 const int NEUTRAL_ANGLE=15;
+// MODO_MAQUETE true: o indicador vai para a rota NO MOMENTO em que cada passagem e contada
+// (demonstracao na bancada: passou a placa, o ponteiro muda). A janela de 10 s continua
+// contando e imprimindo o relatorio na Serial, mas nao move o indicador.
+// false: comportamento da escala real - o indicador so muda quando a janela de 10 s fecha.
+const bool MODO_MAQUETE=true;
 const unsigned long TRIGGER_GAP_MS=61UL;
 const unsigned long ECHO_TIMEOUT_US=25000UL;
 const unsigned long MIN_ECHO_US=116UL;
@@ -131,8 +136,10 @@ void measureRoute(byte index){
   measuredCm=measuredValid?(unsigned int)(duration/58UL):0;
 }
 void outputReport(){
-  pointer.write(reportWinner<0?NEUTRAL_ANGLE:ANGLE[reportWinner]);
-  if(USE_LED)digitalWrite(LED_PIN,reportWinner<0?LOW:HIGH);
+  if(!MODO_MAQUETE){
+    pointer.write(reportWinner<0?NEUTRAL_ANGLE:ANGLE[reportWinner]);
+    if(USE_LED)digitalWrite(LED_PIN,reportWinner<0?LOW:HIGH);
+  }
   for(byte i=0;i<3;i++){
     Serial.print((char)('A'+i));Serial.print('=');Serial.print(reportCount[i]);
     if(!reportUsable[i])Serial.print(F(" [INVALIDA]"));Serial.print(' ');
@@ -170,13 +177,14 @@ void loop(){
   unsigned long countBefore=channels[nextRoute].count;
   observeRoute(nextRoute,measuredValid,measuredCm,now);
   if(channels[nextRoute].count>countBefore){
+    if(MODO_MAQUETE){pointer.write(ANGLE[nextRoute]);if(USE_LED)digitalWrite(LED_PIN,HIGH);}
     Serial.print(F("EVENTO;"));Serial.print(now);Serial.print(';');
     Serial.print((char)('A'+nextRoute));Serial.print(';');Serial.println(channels[nextRoute].count);
   }
   if(!measuredValid){Serial.print((char)('A'+nextRoute));Serial.println(F(":leitura INVALIDA(timeout/fora de faixa)"));}
   if(!wasFault&&channels[nextRoute].fault){Serial.print((char)('A'+nextRoute));Serial.println(F(":FALHA persistente;recuperar com leituras livres validas"));}
   if(!wasReady&&channels[nextRoute].ready){Serial.print((char)('A'+nextRoute));Serial.println(F(":pronto;janela afetada continua invalida ate fechar"));}
-  if(!wasActive&&active)Serial.println(F("PRONTO:janela comum10s iniciada"));
+  if(!wasActive&&active)Serial.println(MODO_MAQUETE?F("PRONTO:modo maquete, ponteiro segue cada passagem"):F("PRONTO:janela comum10s iniciada"));
   nextRoute=(nextRoute+1)%3;
 }
 

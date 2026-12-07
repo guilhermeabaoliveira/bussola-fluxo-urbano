@@ -11,7 +11,11 @@ Abra `BussolaFluxoUrbano.ino` na Arduino IDE. O PDF acompanha o código completo
 
 Os sensores usam 5 V da UNO. O servo usa fonte regulada externa de 5 V com GND em comum com a UNO e positivos separados. O LED opcional de D10 está desativado.
 
-Abra o Monitor Serial a 9600 baud e inicie com as três rotas livres. Depois de PRONTO, faça uma passagem na rota A e confira a contagem e o ponteiro ao fechar a janela de 10 s. Em seguida, verifique alvo mantido, empate e perda de eco conforme a auditoria.
+Abra o Monitor Serial a 9600 baud e inicie com as três rotas livres. Depois de PRONTO, faça uma passagem na rota A: o ponteiro vai para A assim que a passagem é contada (`EVENTO;...;A;1` na Serial). Passe por B e por C e veja o ponteiro seguir cada passagem.
+
+**Modo maquete (padrão):** com `MODO_MAQUETE=true`, cada passagem contada leva o indicador para aquela rota na hora, cerca de 0,4 s depois de a placa chegar ao sensor. A janela de 10 s continua contando e imprimindo o relatório na Serial, mas não move o indicador. Com `false`, vale a regra da escala real: o indicador só muda quando a janela de 10 s fecha.
+
+ Em seguida, verifique alvo mantido, empate e perda de eco conforme a auditoria.
 
 **Versão histórica preservada:** [circuito original](https://www.tinkercad.com/things/5qg1s6vhT8l/editel), com perfil 15/22 cm. Para o perfil compacto 9/12 cm, use a montagem conferida na revisão de 18/11 abaixo.
 
