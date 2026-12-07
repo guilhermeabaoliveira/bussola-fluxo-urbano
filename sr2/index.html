@@ -177,6 +177,16 @@ pre b{color:var(--A);font-weight:400}
   #credit{display:none}
 }
 @media (prefers-reduced-motion:reduce){.plate,#veil,#fill{transition:none}}
+/* janela muito baixa (deck incorporado no Google Sites pelo celular, ~375×211): só o título sobre a cena; o conteúdo completo abre em tela cheia */
+@media (max-height:300px),(max-width:520px) and (max-height:460px){
+  .slide{padding:8px 10px 40px}
+  #line{bottom:6px;height:28px}
+  #stops button{width:12px;height:12px;border-width:2px}
+  .slide .plate,.slide[data-pos] .plate{align-self:end;justify-self:start;width:auto;max-width:78%;max-height:none;padding:7px 10px;overflow:hidden}
+  .plate h1{font-size:19px;margin:0}
+  .plate h2{font-size:16px;margin:0}
+  .plate > :not(h1):not(h2):not(.topo):not(.sens-topo):not(.pecas-topo):not(.fim-top),.topo .faixa,.sens-topo .tag,.pecas-topo figure,.fim-top .lead{display:none}
+}
 </style>
 </head>
 <body>
