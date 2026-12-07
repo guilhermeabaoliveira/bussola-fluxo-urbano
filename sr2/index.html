@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bússola SR2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: palco de 8 minutos, estilo TED, pouca palavra por tela, a cena fala
+   IDEA sinalização de pedestre à noite: placas de papel fosco presas ao mundo 3D noturno da praça
+   PICTURE a cena 3D em escala real (Praça General San Martin, Recife; referência: Street View, como no SR1) em tela cheia; cada slide é um plano de câmera dela
+   COLOUR noite #0b0f10, placa #f2efe6, tinta #131617; rotas A #3ed68c, B #58c4f6, C #b992ff
+   TYPE Archivo largo 800 nos títulos + Archivo 400/600 no texto
+   LAYOUT cena em tela cheia; placa ancorada num canto que muda por slide; linha de estações no rodapé; no celular a placa ocupa a base */
+:root{color-scheme:dark;--night:#0b0f10;--paper:#f2efe6;--ink:#131617;--mute:#5b605f;--rule:#d6d1c4;--A:#3ed68c;--B:#58c4f6;--C:#b992ff;--amber:#e0a458}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--paper);font:15.5px/1.45 "Archivo",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#veil{position:fixed;inset:0;background:var(--night);opacity:1;pointer-events:none;transition:opacity .38s ease}
+#load{position:fixed;left:max(4vw,16px);bottom:96px;font:600 15px "Archivo";color:#9aa3a1;transition:opacity .4s}
+.slide{position:fixed;inset:0;pointer-events:none;display:grid;padding:max(3.2vw,16px) max(3.6vw,16px) 104px}
+.plate{pointer-events:auto;align-self:end;justify-self:start;background:var(--paper);color:var(--ink);border-radius:3px;padding:clamp(14px,1.6vw,26px);max-width:min(470px,100%);
+  box-shadow:0 1px 0 rgba(0,0,0,.25);opacity:0;transform:translateY(14px);transition:opacity .32s ease,transform .32s ease}
+.slide.on .plate{opacity:1;transform:none}
+.slide[data-pos=tl] .plate{align-self:start}
+.slide[data-pos=tr] .plate{align-self:start;justify-self:end}
+.slide[data-pos=br] .plate{justify-self:end}
+.slide[data-pos=c] .plate{align-self:center;justify-self:center}
+.plate.wide{max-width:min(1180px,100%)}
+/* Faixas: a placa fica numa lateral (l/r) ou embaixo (b) e a camera desloca a cena para o espaco livre */
+.slide[data-pos=l] .plate,.slide[data-pos=r] .plate{align-self:center;width:clamp(300px,30vw,440px);max-width:none;max-height:100%;overflow:auto}
+.slide[data-pos=l] h2,.slide[data-pos=r] h2{font-size:clamp(22px,2.1vw,30px)}
+.slide[data-larga] .plate{width:clamp(380px,40vw,560px)}
+.slide[data-pos=r] .plate{justify-self:end}
+.slide[data-pos=b] .plate{justify-self:stretch;max-width:none}
+body[data-pos=r] #credit{right:auto;left:max(3.6vw,16px);text-align:left}
+body.limpo .plate{opacity:0!important;pointer-events:none}
+.slide[data-pos=l] .cols,.slide[data-pos=r] .cols{grid-template-columns:minmax(0,1fr);gap:14px}
+.slide[data-pos=l] .matrix small{display:none}
+.slide[data-pos=l] .matrix th,.slide[data-pos=l] .matrix td{padding:8px 6px;font-size:14px}
+.slide[data-pos=l] .matrix td:first-child{white-space:nowrap}
+.slide[data-pos=r] .big{font-size:clamp(28px,2.6vw,40px)}
+.slide[data-pos=r] pre{font-size:11.5px;padding:8px 10px}
+.slide[data-pos=r] .cols h3{font-size:15.5px}
+.slide[data-pos=r] .cols li,.slide[data-pos=l] li{font-size:14px}
+.plate.mid{max-width:min(860px,100%)}
+h1,h2{font-family:"Archivo";font-stretch:125%;font-weight:800;letter-spacing:-.02em;line-height:1.02;margin:0 0 .35em}
+h1{font-size:clamp(30px,4.2vw,62px)}
+h2{font-size:clamp(22px,2.5vw,38px)}
+.plate p{margin:.4em 0 0;max-width:62ch}
+.lead{font-size:clamp(15px,1.2vw,18px)}
+.src{font-size:12px;color:var(--mute);margin-top:14px!important}
+.tag{display:inline-block;font:700 13px "Archivo";padding:3px 9px;border-radius:99px;background:var(--ink);color:var(--paper);margin:0 6px 6px 0;white-space:nowrap}
+.tag.ok{background:#1f6b48}.tag.est{background:#2d5d78}.tag.pro{background:#6a4fa0}
+.k{white-space:nowrap}
+.fim-top{display:block}
+.fim-top h1{margin:0;font-size:clamp(28px,2.9vw,42px)}
+.fim .lead{font-size:14px}
+.fim .contatos{gap:0 16px;margin-top:12px}
+.fim .contatos b{font-size:13.5px}
+.fim .contatos a{font-size:12px}
+.fim .meta{font-size:12.5px;margin-top:10px}
+.contatos{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 28px}
+.contatos li{display:flex;flex-direction:column;border-top:1px solid var(--rule);padding:6px 0 4px;min-width:0}
+.contatos b{font-size:clamp(14px,1.15vw,18px);font-weight:700}
+.contatos a{font-size:clamp(12.5px,.95vw,15px);color:var(--mute);text-decoration:none;overflow-wrap:anywhere}
+.contatos a:hover{color:var(--ink);text-decoration:underline}
+.qr-mini{display:flex;align-items:center;gap:12px;margin-top:12px;color:var(--mute);text-decoration:none;font-size:13.5px;line-height:1.35}
+.qr-mini .qr{flex:none;width:84px;height:auto;background:#fff;padding:6px;border-radius:3px;box-sizing:content-box}
+.qr-mini b{color:var(--ink);font-weight:700}
+.fim-qr{display:flex;flex-direction:row;align-items:center;gap:14px;margin-top:14px;color:var(--ink);text-decoration:none;text-align:left;font-size:14px;line-height:1.35}
+.fim-qr .qr{flex:none;width:clamp(150px,13vw,200px);height:auto;background:#fff;padding:10px;border-radius:3px;box-sizing:content-box}
+.fim-qr b{overflow-wrap:anywhere;font-weight:600;color:var(--mute)}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 26px;margin-top:14px;font-size:clamp(15px,1.25vw,19px);font-weight:600}
+.names span{border-top:1px solid var(--rule);padding-top:6px}
+.meta{margin-top:16px;font-size:15px;color:var(--mute)}
+.routes{display:flex;gap:18px;margin-top:16px;flex-wrap:wrap}
+.r{display:flex;align-items:baseline;gap:8px;font-weight:700}
+.r i{width:14px;height:14px;border-radius:50%;display:inline-block;transform:translateY(1px)}
+.r b{font:800 34px "Archivo";font-stretch:110%;font-variant-numeric:tabular-nums}
+.matrix{width:100%;border-collapse:collapse;margin-top:10px;font-size:clamp(13px,1.05vw,16px)}
+.matrix th,.matrix td{padding:9px 10px;border-top:1px solid var(--rule);text-align:center}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+.matrix thead th{border-top:0;font-weight:700;vertical-align:bottom}
+.matrix thead th small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.matrix .us{background:#e3efe6}
+.pecas{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px;line-height:1.25}
+.slide[data-stop="Peças"] .plate{width:clamp(420px,52vw,740px)}
+.slide[data-stop="Peças"] .src{display:none}
+.slide[data-stop="Peças"] h2{margin-bottom:2px}
+.pecas th,.pecas td{padding:4px 8px;border-top:1px solid var(--rule);text-align:left;vertical-align:top}
+.pecas thead th{border-top:0;font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.pecas .p{text-align:right;white-space:nowrap}
+.pecas td:first-child{width:42%}
+.pecas small{display:block;color:var(--mute);font-size:13px}
+.pecas td small.i{display:inline;margin-left:4px}
+.pecas tfoot td{border-top:2px solid var(--ink);font-weight:700}
+.pecas tfoot small{font-weight:400;margin-bottom:2px}
+@media (max-height:680px){.pecas{font-size:12.5px}.pecas th,.pecas td{padding:3px 5px}.pecas small{font-size:10.5px}.slide[data-stop="Peças"] h2{font-size:22px}}
+.pecas-topo{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.pecas-topo figure{margin:0;flex:none;text-align:center;font-size:12px;color:var(--mute)}
+.pecas-topo img{display:block;width:clamp(110px,10.5vw,150px);height:auto;border:1px solid var(--rule)}
+.esc{margin:8px 0 0;font-size:16px;line-height:1.35}
+.yes{color:#1f6b48;font-weight:800}.no{color:#a2a6a3}.part{color:#8a6a2e;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,40px);margin-top:8px}
+.cols h3,.five h3{font:800 18px "Archivo";font-stretch:112%;margin:0 0 6px}
+.cols ul,.five ul,.lim{margin:6px 0 0;padding-left:18px}
+.cols li,.five li,.lim li{margin:3px 0}
+pre{background:var(--ink);color:#d9e2df;font:13px/1.45 ui-monospace,Consolas,monospace;padding:12px 14px;border-radius:3px;margin:10px 0 0;overflow-x:auto}
+pre b{color:var(--A);font-weight:400}
+.big{font:800 clamp(34px,4vw,60px)/1 "Archivo";font-stretch:115%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.matur .topo{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr);gap:8px 20px;align-items:center}
+.matur .topo h2{margin:0}
+.matur .faixa{display:contents}
+.matur .faixa>div{padding:6px 10px;background:#e6e1d3;border-radius:3px}
+.matur .ev{margin:2px 0 6px;font-size:14.5px;line-height:1.35}
+.matur .five{margin-top:8px;gap:12px}
+.matur .five>div{padding-top:6px;font-size:15px}
+.matur .src{display:none}
+.slide[data-pos=b] .plate.matur{justify-self:center;width:min(1120px,100%);padding:clamp(12px,1.2vw,20px)}
+.matur .prox{margin-top:4px;padding-top:4px}
+.matur .prox span{display:none}
+.matur .ev{margin:0 0 4px}
+.matur .five>div .tag{margin-bottom:2px}
+.matur .faixa p{margin:2px 0 0;font-size:15px;line-height:1.35}
+.rot{font:700 12px "Archivo";letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.matur .five h3 i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;margin-right:7px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:12px;vertical-align:2px}
+.prox{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--rule);font-size:15px;line-height:1.35}
+.prox span{display:block;font:700 11.5px "Archivo";text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.prox b{display:block;margin-top:3px;font-weight:700}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:10px}
+.five>div{border-top:3px solid var(--ink);padding-top:10px;font-size:15px}
+.five ul{padding-left:16px}
+.sw{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.sw button{font:700 15px "Archivo";padding:10px 16px;min-height:44px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.sw button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.sw button:focus-visible{outline:3px solid var(--B);outline-offset:2px}
+.live{display:flex;gap:28px;margin-top:14px;flex-wrap:wrap}
+.live div{font-size:14px;color:var(--mute)}
+.live b{display:block;font:800 44px "Archivo";font-stretch:110%;color:var(--ink);font-variant-numeric:tabular-nums}
+/* linha de estações */
+#line{position:fixed;left:max(3.6vw,16px);right:max(3.6vw,16px);bottom:26px;height:46px;display:flex;align-items:center}
+#line::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:#4a5452;border-radius:2px}
+#fill{position:absolute;left:0;top:50%;height:4px;margin-top:-2px;background:var(--A);border-radius:2px;transition:width .5s ease}
+#stops{position:relative;display:flex;justify-content:space-between;width:100%}
+#stops button{width:22px;height:22px;border-radius:50%;border:4px solid #66706e;background:#9aa3a1;padding:0;cursor:pointer;position:relative}
+#stops button.past{border-color:var(--A)}
+#stops button.cur{border-color:var(--A);background:var(--paper);transform:scale(1.25)}
+#stops button span{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 13px "Archivo";color:var(--paper);opacity:0;transition:opacity .2s;pointer-events:none}
+#stops button.cur span,#stops button:hover span{opacity:1}
+#stops button:focus-visible{outline:3px solid var(--B);outline-offset:3px}
+#notes{position:fixed;left:0;right:0;bottom:0;background:#141a1b;color:#e9ece8;padding:18px max(4vw,16px) 84px;font-size:17px;transform:translateY(105%);transition:transform .3s}
+#notes.on{transform:none}
+#credit{position:fixed;right:max(3.6vw,16px);top:14px;font-size:13px;color:#8d9694;max-width:52ch;text-align:right}
+@media (max-width:820px){
+  .slide{padding:12px 12px 88px}
+  .slide .plate,.slide[data-pos] .plate{align-self:end;justify-self:stretch;width:auto;max-width:100%;max-height:62vh;overflow:auto;display:block}
+  .five{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .matur .topo{grid-template-columns:minmax(0,1fr)}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .names{grid-template-columns:minmax(0,1fr)}
+  .fim-qr .qr{width:96px}
+  .contatos{grid-template-columns:minmax(0,1fr)}
+  #stops button span{display:none}
+  #credit{display:none}
+}
+@media (prefers-reduced-motion:reduce){.plate,#veil,#fill{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Cena 3D noturna em escala real da Bússola de Fluxo Urbano"></canvas>
+<div id="veil"></div>
+<p id="load">Carregando a cena 3D…</p>
+<p id="credit"></p>
+
+<section class="slide" data-sc="praca" data-mode="ped" data-t="0" data-pos="bl" data-stop="Gancho"
+  data-notes="Pedro · 25 s. Deixe a cena andar em silêncio por 3 segundos. “São 23h na Praça General San Martin. Você chega nessa esquina e tem três caminhos. Qual deles tem gente passando agora? Não tem como saber.”">
+  <div class="plate"><h1>23h. Três caminhos.</h1><p class="lead">Qual deles tem gente passando agora?</p>
+    <a class="qr-mini" href="https://sites.google.com/cesar.school/projetos-1-grupo-12/" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" class="qr" role="img" aria-label="QR code: acompanhar no celular pelo site do projeto"><path class="qrline" stroke="#131617" d="M0 0.5h7m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3m2 0h2m1 0h7m-33 1h1m5 0h1m2 0h3m3 0h2m1 0h1m3 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m2 0h7m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m3 0h3m1 0h3m1 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h5m3 0h1m3 0h2m-22 1h1m1 0h5m2 0h1m3 0h1m3 0h1m4 0h1m3 0h5m-31 1h2m1 0h1m3 0h1m3 0h1m1 0h1m2 0h4m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m-31 1h1m3 0h5m1 0h6m2 0h1m7 0h1m1 0h2m-32 1h4m3 0h1m3 0h3m6 0h3m5 0h5m-33 1h1m2 0h1m2 0h2m1 0h2m3 0h2m1 0h2m1 0h1m4 0h1m2 0h2m-30 1h1m1 0h2m1 0h1m1 0h2m4 0h1m1 0h1m1 0h5m1 0h1m1 0h2m4 0h2m-31 1h1m3 0h1m1 0h1m2 0h2m2 0h1m1 0h1m4 0h1m2 0h2m1 0h1m1 0h2m-32 1h1m4 0h1m1 0h3m1 0h2m2 0h1m3 0h1m1 0h2m2 0h2m1 0h3m-28 1h4m1 0h2m2 0h2m1 0h3m4 0h1m1 0h2m1 0h2m3 0h1m-33 1h3m1 0h2m1 0h2m2 0h2m1 0h1m1 0h5m2 0h1m1 0h3m1 0h2m1 0h1m-32 1h3m2 0h1m1 0h2m3 0h1m1 0h2m4 0h2m1 0h1m2 0h2m1 0h2m-32 1h2m6 0h3m2 0h1m1 0h2m3 0h3m3 0h7m-33 1h1m1 0h1m2 0h3m1 0h2m1 0h2m1 0h1m1 0h4m3 0h2m1 0h3m-30 1h4m3 0h2m1 0h2m3 0h1m1 0h1m1 0h2m1 0h2m2 0h2m1 0h1m2 0h1m-33 1h1m3 0h1m1 0h1m1 0h3m3 0h3m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-32 1h1m2 0h1m3 0h4m3 0h1m1 0h1m2 0h8m1 0h3m1 0h1m-33 1h1m1 0h5m3 0h3m1 0h1m2 0h2m3 0h7m3 0h1m-25 1h2m4 0h1m1 0h1m1 0h4m1 0h2m3 0h1m1 0h3m-33 1h7m3 0h2m1 0h4m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m3 0h1m4 0h6m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m1 0h2m1 0h2m5 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h3m6 0h1m1 0h2m2 0h3m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h1m2 0h1m1 0h1m3 0h2m1 0h1m-30 1h1m5 0h1m2 0h1m1 0h1m1 0h1m6 0h3m2 0h2m1 0h3m-31 1h7m1 0h2m1 0h1m3 0h1m1 0h1m1 0h1m2 0h6m3 0h1"/></svg><span><b>Acompanhe no celular</b><br>site do projeto, com a maquete em 3D</span></a></div>
+</section>
+
+<section class="slide" data-sc="praca" data-mode="alto" data-t="12" data-pos="tr" data-stop="Necessidade"
+  data-notes="Pedro · 40 s. Pesquisa de campo: fomos às ruas do Recife por volta das 23h. “A luz pública mostra o chão. Ela não mostra se alguém passou por ali há pouco. E é isso que a gente se pergunta antes de escolher um caminho à noite.” Não dizer que o produto previne crimes.">
+  <div class="plate"><h2>A luz mostra o chão. Não mostra se tem gente.</h2>
+    <p class="lead">Na pesquisa de campo, às 23h, as ruas do Recife tinham postes acesos e nenhuma pista de movimento. Quem anda a pé escolhe o caminho no escuro.</p>
+    <p class="src">Recorte do projeto: espaços públicos com vulnerabilidade noturna, entre 18h e 5h.</p></div>
+</section>
+
+<section class="slide" data-sc="praca" data-mode="ped" data-t="22" data-pos="bl" data-stop="Problema"
+  data-notes="Pedro · 30 s. A câmera olha para as rotas A e C. “O problema não é falta de luz, é falta de informação no ponto de decisão. Sem celular, sem app, sem cadastro: o que existe ali, na esquina, para te dizer onde há movimento?”">
+  <div class="plate"><h2>O problema está na esquina.</h2>
+    <p class="lead">No ponto de decisão não há nada que diga onde existe movimento a pé. Nem para quem está sem celular, sem internet ou sem aplicativo.</p></div>
+</section>
+
+<section class="slide" data-sc="praca" data-mode="radar" data-t="9" data-pos="l" data-larga data-stop="Soluções"
+  data-notes="Guilherme · 45 s. “Olhamos o que já existe. O Totem Compass também funciona sem internet, então isso sozinho não é diferencial. O que só a Bússola reúne é: coletiva, no espaço público, sem pareamento e sem identificar ninguém.” Leitura do grupo no Figma em 18/10; preços e descrições dos concorrentes não verificados.">
+  <div class="plate"><h2>O que já existe</h2>
+    <table class="matrix">
+      <thead><tr><th>Critério</th><th>Ivy<small>rotas de entrega</small></th><th>Totem Compass<small>amigos pareados</small></th><th>Guarddy<small>app</small></th><th class="us">Bússola<small>fluxo por rota</small></th></tr></thead>
+      <tbody>
+        <tr><td>Sem internet ou celular</td><td class="no">não</td><td class="yes">sim</td><td class="no">não</td><td class="us yes">sim</td></tr>
+        <tr><td>Orienta na hora</td><td class="part">empresa</td><td class="yes">sim</td><td class="no">não</td><td class="us yes">sim</td></tr>
+        <tr><td>Sem pareamento ou app</td><td class="no">não</td><td class="no">não</td><td class="no">não</td><td class="us yes">sim</td></tr>
+        <tr><td>Feito para o pedestre</td><td class="no">não</td><td class="yes">sim</td><td class="yes">sim</td><td class="us yes">sim</td></tr>
+        <tr><td>Não identifica pessoas</td><td class="no">não</td><td class="no">não</td><td class="no">não</td><td class="us yes">sim</td></tr>
+      </tbody></table>
+    <p class="src">Benchmark do grupo no Figma (18/10/2026). Comparar com três produtos não prova novidade mundial.</p></div>
+</section>
+
+<section class="slide" data-sc="praca" data-mode="totem" data-t="6" data-pos="l" data-stop="Bússola"
+  data-notes="Pedro · 45 s. “Essa é a Bússola de Fluxo Urbano. A agulha aponta para a rota com mais passagens recentes de pedestres. Ninguém é filmado, ninguém é identificado: cada sensor só conta quantas pessoas passaram.”">
+  <div class="plate"><h2>A agulha aponta para onde as pessoas passaram.</h2>
+    <p class="lead">Um sensor em cada rota conta passagens. O totem mostra qual teve mais movimento nos últimos minutos.</p>
+    <div class="routes" id="cnt"><span class="r"><i style="background:var(--A)"></i>A <b>0</b></span><span class="r"><i style="background:var(--B)"></i>B <b>0</b></span><span class="r"><i style="background:var(--C)"></i>C <b>0</b></span></div>
+    <p class="src">Contagem simulada na cena. Sem câmera, sem cadastro, sem aplicativo.</p></div>
+</section>
+
+<section class="slide" data-sc="praca" data-mode="sensor" data-t="13" data-pos="tl" data-stop="Sem câmera"
+  data-notes="Guilherme · 50 s. “É assim que o sensor da escala real enxerga: não há imagem, só pontos de reflexão. O radar mede distância, velocidade e ângulo de cada ponto. Quando os pontos andam juntos, viram um rastro dentro da zona da rota. Pela altura e pelo movimento das pernas, a classificação separa pessoa de não-pessoa: o cachorro passa e não conta.” Visualização conceitual; radar mmWave em estudo, classificação a validar em campo.">
+  <div class="plate"><h2>O sensor vê pontos, não rostos.</h2>
+    <p class="lead">Cada reflexão vira um ponto com distância, velocidade e ângulo. A cor é a velocidade: azul se aproxima, âmbar se afasta. Depois de 2 s de rastro, a classificação diz se é pessoa.</p>
+    <div class="live"><div><b id="sp">0</b>pessoas contadas</div><div><b id="si">0</b>não-pessoa ignorada</div></div>
+    <p class="src">Simulação ilustrativa da demo Human vs. Non-Human Classification (Texas Instruments, IWRL6432). Fabricante: cerca de 95% de acurácia média nos cenários dele. Ainda não testado por nós.</p></div>
+</section>
+
+<section class="slide" data-sc="praca" data-mode="radar" data-t="1" data-pos="r" data-stop="Escopo"
+  data-notes="Guilherme · 50 s. “Na maquete, demonstramos a cadeia completa com o que cabe numa bancada: três ultrassônicos, um Arduino UNO e um ponteiro. Passou a placa, o ponteiro vira na hora; a janela de 10 s fica para a rua, onde passa muita gente. Na rua, o ultrassom não serve, porque mede distância e não sabe o que é uma pessoa. Por isso o estudo para a escala real aponta para radar mmWave, ainda não decidido.”">
+  <div class="plate"><h2>Da maquete à rua</h2>
+    <div class="cols">
+      <div><span class="tag ok">Demonstrado na maquete</span><h3>3 ultrassônicos HC-SR04 + Arduino UNO</h3>
+        <ul><li>Passou a placa, o ponteiro vira para a rota</li><li>Entrada a 9 cm, saída a 12 cm</li><li>Sem motor: 3 LEDs num power bank</li></ul>
+        <pre>const byte TRIG[3]={<b>2,4,6</b>};
+const int  ANGLE[3]={<b>40,90,140</b>};
+const bool MODO_MAQUETE=<b>true</b>;</pre></div>
+      <div><span class="tag est">Em estudo para a rua</span><h3>Radar mmWave de 60 GHz, sem câmera</h3>
+        <ul><li>Distância, velocidade e ângulo, no escuro</li><li>Pessoa / não-pessoa no próprio chip</li><li>Decide pela contagem de cada janela de 10 s</li><li>Candidato: TI IWRL6432, a validar</li></ul></div>
+    </div></div>
+</section>
+
+<section class="slide" data-sc="praca" data-mode="sensor" data-t="6" data-pos="br" data-stop="Na rua"
+  data-notes="Guilherme · 40 s. “Na maquete, os anteparos de MDF já separam as três rotas. Este é o estudo para a rua: um radar Doppler por rota lê o movimento no escuro, separa pessoa de carro e de animal e conta só gente. As contagens de cada noite formam um mapa de calor das rotas de pedestres e mostram os pontos desertos. Espalhadas pela cidade, as bússolas trocam contagens em rede, e cada uma orienta as suas vias.” Radar em estudo; a classificação pessoa / não-pessoa ainda precisa ser validada em campo, e a forma de comunicação entre totens ainda não foi definida. Perguntas difíceis e respostas curtas: outputs/pesquisa-sr2-doppler/PERGUNTAS.md.">
+  <div class="plate"><span class="tag est">Escala real · em estudo</span><h2>Na rua, o sensor conta só pessoas.</h2>
+    <ul class="lim lead"><li>Radar Doppler: lê o movimento no escuro, sem câmera</li><li>Separa pessoa de carro e de animal; só pessoa entra na conta</li><li>Cada noite vira um mapa de calor das rotas: onde há gente, onde está deserto</li><li>Bússolas em rede pela cidade: os sensores trocam contagens e cada totem orienta as suas vias</li></ul>
+    <p class="src">Na maquete, os anteparos de MDF já separam as rotas. Radar estudado: TI IWRL6432, demo de classificação pessoa / não-pessoa.</p></div>
+</section>
+
+<section class="slide" data-sc="praca" data-mode="planta" data-t="20" data-pos="r" data-larga data-stop="Peças"
+  data-notes="Guilherme · 40 s. “Esta é a maquete por dentro. Três ultrassônicos, um em cada rota, ligados ao Arduino: A nos pinos 2 e 3, B no 4 e 5, C no 6 e 7. O ponteiro é um servo no pino 9, com fonte própria de 5 V e terra comum; na versão sem motor, três LEDs nos pinos 9, 10 e 11. Além do kit, gastamos R$ 30,70 sem motor ou R$ 84,50 com o servo.” Fontes: lista-de-materiais.csv das variantes A e B e orcamento.md da bancada; HC-SR04 e jumpers cotados em 18/10/2026, LEDs e power bank em 06/12/2026, sem frete. Os preços vieram de páginas de loja e índice de busca, não do carrinho. Na rua: placa de avaliação IWRL6432BOOST, US$ 193,75 na DigiKey (05/12/2026); o módulo do totem, a caixa, a energia e a comunicação entre totens ainda não foram cotados. MDF dos anteparos: 2 chapas 60 × 40, R$ 15,98 (Shopee), à parte.">
+  <div class="plate"><div class="pecas-topo"><h2>Do que a maquete é feita</h2><figure><img src="assets/colagem-base.webp" alt="Base impressa da maquete, vista de cima: as rotas A, B e C sobre o piso de pedra"></figure></div>
+    <table class="pecas">
+      <thead><tr><th>Peça</th><th>Liga em</th><th class="p">Preço</th></tr></thead>
+      <tbody>
+        <tr><td>Arduino UNO + protoboard<small>kit da disciplina</small></td><td>USB: computador ou power bank</td><td class="p">kit</td></tr>
+        <tr><td>3 sensores HC-SR04<small>1 do kit + 2 comprados</small></td><td>TRIG/ECHO: A 2·3 · B 4·5 · C 6·7<br>5 V e GND do UNO</td><td class="p">2 × R$ 9,40<small>MakerHero</small></td></tr>
+        <tr><td>Com motor: servo SG90<small>ponteiro, do kit</small></td><td>sinal no pino 9; 5 V da fonte, GND comum</td><td class="p">kit</td></tr>
+        <tr><td>Fonte 5 V 5 A + plug P4<small>só na versão com motor</small></td><td>+ e − do servo</td><td class="p">R$ 53,80<small>RoboCore</small></td></tr>
+        <tr><td>Sem motor: 3 LEDs + 300 Ω<small>no lugar do servo, do kit</small></td><td>pinos 9, 10 e 11</td><td class="p">kit</td></tr>
+        <tr><td>40 jumpers macho-fêmea</td><td>todas as ligações</td><td class="p">R$ 11,90<small>Casa do Resistor</small></td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="3">Eletrônica além do kit: R$ 30,70 sem motor · R$ 84,50 com servo</td></tr></tfoot>
+    </table>
+    <p class="esc"><span class="tag est">Na rua</span> Radar IWRL6432: <b>US$ 193,75</b> por rota (placa de avaliação). Módulo do totem, caixa, energia e rede entre totens: em estudo.</p>
+    <p class="src">Listas de materiais das variantes A e B e orçamento da bancada (18/10 e 06/12/2026), sem frete. MDF dos anteparos: 2 chapas, R$ 15,98, à parte. Radar: DigiKey, 05/12/2026.</p></div>
+</section>
+
+<section class="slide" data-sc="praca" data-mode="alto" data-t="4" data-pos="b" data-shift="0,.25" data-stop="Maturidade"
+  data-notes="Guilherme · 60 s. Este slide é para os stakeholders: diga os 5 pontos pelo nome. Comece pela faixa: “O problema é um só: na esquina, à noite, ninguém sabe qual caminho tem gente passando agora. E o custo a gente conhece: R$ 30,70 de peças na maquete e US$ 193,75 de radar por rota na rua.” Depois, ponto a ponto, o que o protótipo já mostra e quanto custa. “Somos um time que ouve: a crítica do sensor virou estudo.” O custo da unidade de rua completa ainda não foi cotado; não invente valor. Fontes, se perguntarem: listas de materiais da maquete (06/12/2026) e radar IWRL6432BOOST na DigiKey (05/12/2026); uma esquina = 3 rotas × US$ 193,75 = US$ 581,25, sem frete, caixa, energia ou instalação. Tecla H esconde as placas para mostrar só a cena.">
+  <div class="plate matur">
+    <div class="topo"><h2>5 pontos de maturidade</h2>
+      <div class="faixa">
+        <div><span class="rot">Problema que resolve</span><p>À noite, na esquina, ninguém sabe qual caminho tem gente passando agora.</p></div>
+        <div><span class="rot">Consciência de custo</span><p><b>R$ 30,70</b> maquete · <b>R$ 84,50</b> com servo · <b>US$ 193,75</b> de sensor por rota na rua · unidade completa <b>a cotar</b></p></div>
+      </div></div>
+    <div class="five">
+      <div><h3><i>1</i>Time</h3><p class="ev">8 pessoas de Computação e Design; a crítica do sensor virou estudo</p><span class="tag ok">demonstrado</span>
+        <p class="prox"><span>No protótipo</span>montagem, código e simulação do grupo<b>R$ 30,70 em peças</b></p></div>
+      <div><h3><i>2</i>Problema</h3><p class="ev">Campo às 23h no Recife; quem anda a pé à noite</p><span class="tag est">pesquisa de campo</span>
+        <p class="prox"><span>No protótipo</span>três rotas numa esquina, uma resposta<b>sem app, sem cadastro</b></p></div>
+      <div><h3><i>3</i>Tecnologia</h3><p class="ev">3 sensores contam passagens; o ponteiro vira a cada uma</p><span class="tag ok">funcionando</span>
+        <p class="prox"><span>No protótipo</span>com servo, ou 3 LEDs no power bank<b>R$ 84,50 com servo</b></p></div>
+      <div><h3><i>4</i>Usuário</h3><p class="ev">Quem caminha à noite e escolhe a rota na hora</p><span class="tag est">em validação</span>
+        <p class="prox"><span>Na rua</span>uma esquina, três rotas, três radares<b>US$ 581,25 em radares</b></p></div>
+      <div><h3><i>5</i>Escala</h3><p class="ev">Bússolas em rede e mapa de calor das rotas noturnas</p><span class="tag pro">proposta</span>
+        <p class="prox"><span>Na rua</span>cada esquina: 3 radares + totem<b>totem a cotar</b></p></div>
+    </div>
+    <p class="src">Custos: listas de materiais (06/12/2026) e radar IWRL6432BOOST na DigiKey (05/12/2026); 3 rotas × US$ 193,75 = US$ 581,25. Sem frete, caixa, energia ou instalação.</p></div>
+</section>
+
+<section class="slide" data-sc="praca" data-mode="contra" data-t="8" data-pos="bl" data-stop="Protótipo"
+  data-notes="Guilherme · 35 s. Mostre a maquete na mesa enquanto fala. “Isto não é uma promessa: é um protótipo funcionando. Passe a placa por uma rota e o ponteiro vira para ela na hora. Na rua, a lógica é a mesma, com radar no lugar do ultrassom, e as bússolas espalhadas pela cidade formam uma rede.” Se houver tempo, faça a demonstração ao vivo: uma passagem em cada rota.">
+  <div class="plate"><h2>Um protótipo que já funciona.</h2>
+    <p class="lead">Passe a placa por uma rota e o ponteiro vira para ela na hora. Na rua, a mesma lógica com radar, em rede pela cidade.</p>
+    <p class="src">Maquete 60 × 40 cm, três sensores, Arduino UNO. Código e montagem no site do projeto.</p></div>
+</section>
+
+<section class="slide" data-sc="praca" data-mode="alto" data-t="26" data-pos="r" data-stop="Grupo 12"
+  data-notes="Pedro · 25 s. Deixe a câmera seguir pela rota escolhida. “Somos o Grupo 12: oito pessoas de Ciência da Computação e Design. Todo o processo, a maquete e os códigos estão no nosso site; é só apontar a câmera para o QR. Obrigado.” Deixe o slide parado durante as perguntas.">
+  <div class="plate fim">
+    <div class="fim-top"><div><h1>Obrigado.</h1><p class="lead">Bússola de Fluxo Urbano · Grupo 12</p></div>
+      </div>
+    <ul class="contatos"><li><b>Guilherme Alcântara</b><a href="mailto:gabao@cesar.school">gabao@cesar.school</a></li><li><b>Pedro Henrique Veloso</b><a href="mailto:phfv2@cesar.school">phfv2@cesar.school</a></li><li><b>Maria Alice Alcantara</b><a href="mailto:mara@cesar.school">mara@cesar.school</a></li><li><b>Enzo Leal Cavalcanti</b><a href="mailto:elc@cesar.school">elc@cesar.school</a></li><li><b>Samuel Bernardi Sá</b><a href="mailto:sbs@cesar.school">sbs@cesar.school</a></li><li><b>Mateus Dias Dino</b><a href="mailto:mdd@cesar.school">mdd@cesar.school</a></li><li><b>João Guilherme Gomes</b><a href="mailto:jgsg@cesar.school">jgsg@cesar.school</a></li><li><b>João Victor Maranhão</b><a href="mailto:jvtam@cesar.school">jvtam@cesar.school</a></li></ul>
+    <a class="fim-qr" href="https://sites.google.com/cesar.school/projetos-1-grupo-12/" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" class="qr" role="img" aria-label="QR code do site do projeto no Google Sites"><path class="qrline" stroke="#131617" d="M0 0.5h7m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3m2 0h2m1 0h7m-33 1h1m5 0h1m2 0h3m3 0h2m1 0h1m3 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m2 0h7m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m3 0h3m1 0h3m1 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h5m3 0h1m3 0h2m-22 1h1m1 0h5m2 0h1m3 0h1m3 0h1m4 0h1m3 0h5m-31 1h2m1 0h1m3 0h1m3 0h1m1 0h1m2 0h4m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m-31 1h1m3 0h5m1 0h6m2 0h1m7 0h1m1 0h2m-32 1h4m3 0h1m3 0h3m6 0h3m5 0h5m-33 1h1m2 0h1m2 0h2m1 0h2m3 0h2m1 0h2m1 0h1m4 0h1m2 0h2m-30 1h1m1 0h2m1 0h1m1 0h2m4 0h1m1 0h1m1 0h5m1 0h1m1 0h2m4 0h2m-31 1h1m3 0h1m1 0h1m2 0h2m2 0h1m1 0h1m4 0h1m2 0h2m1 0h1m1 0h2m-32 1h1m4 0h1m1 0h3m1 0h2m2 0h1m3 0h1m1 0h2m2 0h2m1 0h3m-28 1h4m1 0h2m2 0h2m1 0h3m4 0h1m1 0h2m1 0h2m3 0h1m-33 1h3m1 0h2m1 0h2m2 0h2m1 0h1m1 0h5m2 0h1m1 0h3m1 0h2m1 0h1m-32 1h3m2 0h1m1 0h2m3 0h1m1 0h2m4 0h2m1 0h1m2 0h2m1 0h2m-32 1h2m6 0h3m2 0h1m1 0h2m3 0h3m3 0h7m-33 1h1m1 0h1m2 0h3m1 0h2m1 0h2m1 0h1m1 0h4m3 0h2m1 0h3m-30 1h4m3 0h2m1 0h2m3 0h1m1 0h1m1 0h2m1 0h2m2 0h2m1 0h1m2 0h1m-33 1h1m3 0h1m1 0h1m1 0h3m3 0h3m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-32 1h1m2 0h1m3 0h4m3 0h1m1 0h1m2 0h8m1 0h3m1 0h1m-33 1h1m1 0h5m3 0h3m1 0h1m2 0h2m3 0h7m3 0h1m-25 1h2m4 0h1m1 0h1m1 0h4m1 0h2m3 0h1m1 0h3m-33 1h7m3 0h2m1 0h4m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m3 0h1m4 0h6m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m1 0h2m1 0h2m5 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h3m6 0h1m1 0h2m2 0h3m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h1m2 0h1m1 0h1m3 0h2m1 0h1m-30 1h1m5 0h1m2 0h1m1 0h1m1 0h1m6 0h3m2 0h2m1 0h3m-31 1h7m1 0h2m1 0h1m3 0h1m1 0h1m1 0h1m2 0h6m3 0h1"/></svg><span><b style="color:var(--ink);font-size:16px">Site do projeto</b><br>processo, maquete e códigos, no Google Sites</span></a>
+    <p class="meta">CESAR School · Projetos I · 2026.2</p></div>
+</section>
+
+<nav id="line" aria-label="Slides"><div id="fill"></div><div id="stops"></div></nav>
+<aside id="notes" aria-live="polite"></aside>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+{
+  const slides = [...document.querySelectorAll('.slide')], stops = document.getElementById('stops'), veil = document.getElementById('veil');
+  const notes = document.getElementById('notes'), fill = document.getElementById('fill'), credit = document.getElementById('credit');
+  let i = 0, scene = null, busy = false;
+  stops.innerHTML = slides.map((s, k) => `<button type="button" aria-label="${k + 1}. ${s.dataset.stop}"><span>${s.dataset.stop}</span></button>`).join('');
+  const btns = [...stops.children];
+  btns.forEach((b, k) => b.onclick = () => go(k));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function shotOf(s) { return [s.dataset.sc, s.dataset.mode, s.dataset.t].join('|'); }
+  const SHIFT = { l: [.16, 0], r: [-.16, 0], tl: [.08, 0], bl: [.08, 0], tr: [-.08, 0], br: [-.08, 0], b: [0, .16], c: [0, 0] };
+  function shiftOf(s) { if (innerWidth < 820 || innerWidth < innerHeight) return [0, .12]; if (s.dataset.shift) return s.dataset.shift.split(',').map(Number); return SHIFT[s.dataset.pos] || [0, 0]; }
+  function apply(s) { document.body.dataset.pos = s.dataset.pos; if (!scene) return; scene.setScenario(s.dataset.sc); scene.setMode(s.dataset.mode); scene.seek(+s.dataset.t || 0); scene.setShift?.(...shiftOf(s), true); credit.textContent = scene.credit;
+    s.querySelectorAll('[data-go]').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === s.dataset.sc)); }
+  async function go(k, first) {
+    if (busy || k < 0 || k >= slides.length || (k === i && !first)) return; busy = true;
+    const prev = slides[i], next = slides[k], cut = first || shotOf(prev) !== shotOf(next);
+    prev.classList.remove('on');
+    if (cut && !first) { veil.style.opacity = 1; await wait(380); }
+    i = k; apply(next);
+    if (cut) { await wait(60); veil.style.opacity = 0; }
+    next.classList.add('on');
+    btns.forEach((b, n) => { b.classList.toggle('cur', n === i); b.classList.toggle('past', n < i); });
+    fill.style.width = (i / (slides.length - 1) * 100) + '%';
+    notes.innerHTML = next.dataset.notes || ''; busy = false;
+  }
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(i + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
+    else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('on');
+    else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('limpo');
+    else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  let tx = null;
+  addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+  addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) go(i + (d < 0 ? 1 : -1)); tx = null; });
+  document.getElementById('c').addEventListener('click', () => go(i + 1));
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { const s = slides[i]; s.dataset.sc = b.dataset.go; veil.style.opacity = 1; await wait(380); apply(s); await wait(60); veil.style.opacity = 0; });
+
+  const cnt = document.querySelectorAll('#cnt b'), sp = document.getElementById('sp'), si = document.getElementById('si');
+  import('./cena.js?v=planos-0712c').then(async ({ createScene }) => {
+    scene = createScene(document.getElementById('c'), { rose: 'assets/rosa.png', scenario: 'praca', mode: 'ped' });
+    scene.onUpdate(d => { cnt.forEach((b, n) => b.textContent = d.counts[n]); sp.textContent = d.sensor.pessoas; si.textContent = d.sensor.ignorados; });
+    await scene.ready; document.getElementById('load').style.opacity = 0; go(0, true);
+  }).catch(e => { document.getElementById('load').textContent = 'A cena 3D não carregou: ' + e.message; go(0, true); veil.style.opacity = 0; });
+}
+</script>
+</body>
+</html>
