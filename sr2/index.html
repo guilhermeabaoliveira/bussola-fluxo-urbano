@@ -100,6 +100,15 @@ h2{font-size:clamp(22px,2.5vw,38px)}
 .pecas tfoot td{border-top:2px solid var(--ink);font-weight:700}
 .pecas tfoot small{font-weight:400;margin-bottom:2px}
 @media (max-height:680px){.pecas{font-size:12.5px}.pecas th,.pecas td{padding:3px 5px}.pecas small{font-size:10.5px}.slide[data-stop="Peças"] h2{font-size:22px}}
+.slide[data-pos=b] .plate.sens{justify-self:center;width:min(1080px,100%);padding:clamp(12px,1.2vw,20px)}
+.sens-topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sens-topo h2{margin:0}
+.sens-topo .tag{margin:0}
+.sens img{display:block;width:100%;height:auto;margin-top:10px;border-radius:3px}
+.sens-rot{display:grid;grid-template-columns:18.2% 13.3% 25.4% 32.9% 10.2%;gap:0;list-style:none;margin:6px 0 0;padding:0;font-size:14px;line-height:1.3;color:var(--mute)}
+.sens-rot li{padding-right:10px}
+.sens-rot b{display:block;color:var(--ink);font-size:15px}
+.sens .src{margin-top:6px}
 .pecas-topo{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .pecas-topo figure{margin:0;flex:none;text-align:center;font-size:12px;color:var(--mute)}
 .pecas-topo img{display:block;width:clamp(110px,10.5vw,150px);height:auto;border:1px solid var(--rule)}
@@ -247,6 +256,20 @@ const bool MODO_MAQUETE=<b>true</b>;</pre></div>
     <p class="src">Na maquete, os anteparos de MDF já separam as rotas. Radar estudado: TI IWRL6432, demo de classificação pessoa / não-pessoa.</p></div>
 </section>
 
+<section class="slide" data-sc="praca" data-mode="radar" data-t="26" data-pos="b" data-shift="0,.22" data-stop="Sensores"
+  data-notes="Guilherme · 30 s. “Quando a gente diz radar, é bom saber qual. Da esquerda para a direita, em escala real: o ultrassom da maquete; um módulo barato que também é chamado de radar Doppler, mas só avisa que algo se mexeu, então não serve; duas placas de avaliação da Texas Instruments, para testar em bancada; e o módulo pequeno que iria dentro do totem.” O radar ainda está em estudo: o mmWave é o mais cotado, não é decisão. O LiDAR (Livox Mid-40) ficou de fora: a própria TI aponta custo e consumo maiores e mais sensibilidade a clima e luz (SWRA841A). Modelos feitos pelo grupo no Blender; medidas dos datasheets (HC-SR04, WMOD), das fotos oficiais da TI (BOOST, AOPEVM) e da Silicon Chip (RCWL-0516); texturas com fotos © Texas Instruments e de S. Dwivedi (CC BY-SA 4.0). Detalhes: outputs/pesquisa-sr2-doppler/SENSORES.md.">
+  <div class="plate sens"><div class="sens-topo"><h2>Qual sensor é qual</h2><span class="tag est">radar em estudo · mmWave mais cotado, não é decisão</span></div>
+    <img src="assets/sensores-escala.webp" alt="Cinco sensores em escala real, lado a lado: HC-SR04, RCWL-0516, IWRL6432BOOST, IWRL6432AOPEVM e o módulo IWRL6432WMOD">
+    <ol class="sens-rot">
+      <li><b>HC-SR04</b>ultrassom, só na maquete</li>
+      <li><b>RCWL-0516</b>não é este: só diz se algo se mexe</li>
+      <li><b>IWRL6432BOOST</b>placa de bancada, US$ 193,75</li>
+      <li><b>IWRL6432AOPEVM</b>bancada, antena no chip</li>
+      <li><b>WMOD</b>iria no totem, em estudo</li>
+    </ol>
+    <p class="src">Escala real. Modelos do grupo no Blender. Medidas: datasheets HandsOn (HC-SR04) e TI SWRS350 (WMOD); placas TI medidas nas fotos oficiais; RCWL-0516 segundo a Silicon Chip. Texturas: fotos © Texas Instruments (BOOST e AOPEVM) e S. Dwivedi, CC BY-SA 4.0 (RCWL-0516).</p></div>
+</section>
+
 <section class="slide" data-sc="praca" data-mode="planta" data-t="20" data-pos="r" data-larga data-stop="Peças"
   data-notes="Guilherme · 40 s. “Esta é a maquete por dentro. Três ultrassônicos, um em cada rota, ligados ao Arduino: A nos pinos 2 e 3, B no 4 e 5, C no 6 e 7. O ponteiro é um servo no pino 9, com fonte própria de 5 V e terra comum; na versão sem motor, três LEDs nos pinos 9, 10 e 11. Além do kit, gastamos R$ 30,70 sem motor ou R$ 84,50 com o servo.” Fontes: lista-de-materiais.csv das variantes A e B e orcamento.md da bancada; HC-SR04 e jumpers cotados em 18/10/2026, LEDs e power bank em 06/12/2026, sem frete. Os preços vieram de páginas de loja e índice de busca, não do carrinho. Na rua: placa de avaliação IWRL6432BOOST, US$ 193,75 na DigiKey (05/12/2026); o módulo do totem, a caixa, a energia e a comunicação entre totens ainda não foram cotados. MDF dos anteparos: 2 chapas 60 × 40, R$ 15,98 (Shopee), à parte.">
   <div class="plate"><div class="pecas-topo"><h2>Do que a maquete é feita</h2><figure><img src="assets/colagem-base.webp" alt="Base impressa da maquete, vista de cima: as rotas A, B e C sobre o piso de pedra"></figure></div>
@@ -254,7 +277,7 @@ const bool MODO_MAQUETE=<b>true</b>;</pre></div>
       <thead><tr><th>Peça</th><th>Liga em</th><th class="p">Preço</th></tr></thead>
       <tbody>
         <tr><td>Arduino UNO + protoboard<small>kit da disciplina</small></td><td>USB: computador ou power bank</td><td class="p">kit</td></tr>
-        <tr><td>3 sensores HC-SR04<small>1 do kit + 2 comprados</small></td><td>TRIG/ECHO: A 2·3 · B 4·5 · C 6·7<br>5 V e GND do UNO</td><td class="p">2 × R$ 9,40<small>MakerHero</small></td></tr>
+        <tr><td>3 sensores HC-SR04<small>1 do kit + 2 comprados</small></td><td><span style="white-space:nowrap">A 2·3 · B 4·5 · C 6·7</span><br>TRIG·ECHO; 5 V e GND do UNO</td><td class="p">2 × R$ 9,40<small>MakerHero</small></td></tr>
         <tr><td>Com motor: servo SG90<small>ponteiro, do kit</small></td><td>sinal no pino 9; 5 V da fonte, GND comum</td><td class="p">kit</td></tr>
         <tr><td>Fonte 5 V 5 A + plug P4<small>só na versão com motor</small></td><td>+ e − do servo</td><td class="p">R$ 53,80<small>RoboCore</small></td></tr>
         <tr><td>Sem motor: 3 LEDs + 300 Ω<small>no lugar do servo, do kit</small></td><td>pinos 9, 10 e 11</td><td class="p">kit</td></tr>
@@ -350,7 +373,7 @@ const bool MODO_MAQUETE=<b>true</b>;</pre></div>
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { const s = slides[i]; s.dataset.sc = b.dataset.go; veil.style.opacity = 1; await wait(380); apply(s); await wait(60); veil.style.opacity = 0; });
 
   const cnt = document.querySelectorAll('#cnt b'), sp = document.getElementById('sp'), si = document.getElementById('si');
-  import('./cena.js?v=planos-0712c').then(async ({ createScene }) => {
+  import('./cena.js?v=planos-0712d').then(async ({ createScene }) => {
     scene = createScene(document.getElementById('c'), { rose: 'assets/rosa.png', scenario: 'praca', mode: 'ped' });
     scene.onUpdate(d => { cnt.forEach((b, n) => b.textContent = d.counts[n]); sp.textContent = d.sensor.pessoas; si.textContent = d.sensor.ignorados; });
     await scene.ready; document.getElementById('load').style.opacity = 0; go(0, true);

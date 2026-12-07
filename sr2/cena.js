@@ -123,7 +123,7 @@ export function createScene(canvas, opts = {}) {
   const ren = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: manual });
   ren.setPixelRatio(Math.min(devicePixelRatio, 1.75)); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.0;
   ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(54, 1, .05, 700);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(54, 1, .9, 700);
   { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
     gr.addColorStop(0, '#010205'); gr.addColorStop(.5, '#04060c'); gr.addColorStop(.8, '#0c0f1a'); gr.addColorStop(1, '#22202a'); g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t; }
