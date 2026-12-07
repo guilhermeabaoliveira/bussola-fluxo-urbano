@@ -1,0 +1,10 @@
+item;quantidade;unitario_brl;subtotal_brl;situacao;loja;url;data_consulta;observacao
+Arduino UNO + protoboard 830 + cabo USB A-B;1;0;0;kit;inventario do kit;outputs/prototipo-funcional/kit-recebido-21-10/inventario-verificado.md;2026-10-21;ja fornecido
+HC-SR04 do kit;1;0;0;kit;inventario do kit;outputs/prototipo-funcional/kit-recebido-21-10/inventario-verificado.md;2026-10-21;presenca fisica declarada
+HC-SR04 extra;2;9.40;18.80;comprar;MakerHero;https://www.makerhero.com/produto/sensor-de-distancia-ultrassonico-hc-sr04/;2026-10-18;preco do orcamento.md; pagina deu 403 ao leitor em 2026-12-06
+LED 5 mm do kit;3;0;0;kit;inventario do kit;outputs/prototipo-funcional/kit-recebido-21-10/inventario-verificado.md;2026-10-21;alternativa ao LED 10 mm
+LED 10 mm alto brilho (opcional);3;0.59;1.77;opcional;MakerHero;https://www.makerhero.com/produto/led-alto-brilho-10mm-vermelho/;2026-12-06;indice de busca, nao conferido na pagina
+Resistor 300 ohm;3;0;0;kit;RoboCore (referencia R$ 0,75 pacote 10);https://www.robocore.net/resistor-potenciometro/resistor-300ohm-pacote-com-10-unidades;2026-12-06;kit tem secao 300 ohm
+Jumpers macho-femea 20 cm (40);1;11.90;11.90;comprar;Casa do Resistor;https://www.casadoresistor.com.br/jumper-macho-x-femea-20cm-40-unidades;2026-10-18;preco do orcamento.md
+Mini protoboard 170 pontos (opcional);1;9.30;9.30;opcional;Magazine Luiza;https://www.magazineluiza.com.br/busca/protoboard+kit/;2026-12-06;indice de busca; dispensavel usando a matriz livre da 830
+SUBTOTAL obrigatorio;;;30.70;;;;;sem MDF, cabo manga, frete; sem fonte 5V 5A (R$ 49,90) e adaptador P4 (R$ 3,90) da versao com servo

@@ -1,0 +1,11 @@
+item;quantidade;unitario_brl;subtotal_brl;situacao;loja;url;data_consulta;observacao
+Itens da variante A;1;30.70;30.70;comprar;varias;../A-sem-motor/lista-de-materiais.csv;2026-12-06;2 HC-SR04 + jumpers macho-femea; LEDs e resistores do kit
+Power bank 5V >=5000 mAh saida USB-A;1;0;0;grupo;proprio do grupo;;2026-12-06;se precisar comprar: generico 10000 mAh ~R$ 65 (ver linha abaixo)
+Power bank 10000 mAh generico (se comprar);1;65.00;65.00;opcional;Magazine Luiza;https://m.magazineluiza.com.br/busca/10000/;2026-12-06;indice de busca, faixa R$ 64,88-68; nao conferido no carrinho
+Cabo USB A-B;1;0;0;kit;inventario do kit;outputs/prototipo-funcional/kit-recebido-21-10/inventario-verificado.md;2026-10-21;avulso 30 cm R$ 9,90 RoboCore https://www.robocore.net/acessorios-arduino/cabo-usb-ab-30cm
+Reserva: suporte 6 pilhas AA;1;12.90;12.90;reserva;RoboCore;https://www.robocore.net/baterias-fontes/suporte-para-6-pilhas-aa;2026-12-06;confirmar se ja tem plug P4
+Reserva: chave gangorra KCD11;1;2.49;2.49;reserva;Shopee via Escorrega o Preco;https://escorregaopreco.com.br/ofertas/shopee/7381841;2026-12-06;kit 10 por R$ 24,90; avulsa ~R$ 6,39; nao conferido na loja
+Reserva: plug P4 macho 5,5x2,1 com borne;1;;;reserva;nao encontrado;;2026-12-06;preco nao confirmado
+Reserva: pilhas AA alcalinas;6;;;reserva;nao cotado;;2026-12-06;
+SUBTOTAL com power bank proprio;;;30.70;;;;;reserva nao somada
+SUBTOTAL comprando power bank;;;95.70;;;;;reserva nao somada

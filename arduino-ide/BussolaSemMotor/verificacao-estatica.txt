@@ -1,0 +1,25 @@
+
+A-sem-motor\A-sem-motor.ino
+  OK   logica de contagem identica ao original
+  OK   constantes/struct identicas ao original
+  OK   sem Servo/pointer/ANGLE
+  OK   {} balanceadas
+  OK   () balanceados
+  OK   [] balanceados
+  OK   prototipos definidos uma vez (9)
+  OK   pinos sem conflito [2, 3, 4, 5, 6, 7, 9, 10, 11]
+  OK   setup() e loop() presentes
+
+B-sem-motor-sem-computador\B-sem-motor-sem-computador.ino
+  OK   logica de contagem identica ao original
+  OK   constantes/struct identicas ao original
+  OK   sem Servo/pointer/ANGLE
+  OK   {} balanceadas
+  OK   () balanceados
+  OK   [] balanceados
+  OK   prototipos definidos uma vez (11)
+  OK   pinos sem conflito [2, 3, 4, 5, 6, 7, 9, 10, 11, 13]
+  OK   setup() e loop() presentes
+
+Resultado: todas as verificacoes estaticas passaram
+Limite: isto NAO e compilacao (avr-gcc/arduino-cli) nem ensaio na bancada.
