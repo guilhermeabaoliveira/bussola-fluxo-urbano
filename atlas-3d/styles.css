@@ -288,3 +288,19 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;max-width:1
 #variant-parts{list-style:none;margin:10px 0 6px;padding:0}
 #variant-parts li{display:grid;grid-template-columns:4.2em 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--rule);font-size:15px;line-height:1.35}
 #variant-parts b{font-weight:700;white-space:nowrap}
+
+
+/* Enquadramento (07/12): nenhuma placa cobre a outra nem corta texto. */
+@media (min-width:901px){
+  #guided-tour{width:min(400px,31vw);max-height:calc(100% - 40px)}
+  #guided-tour h2{font-size:clamp(24px,2.2vw,34px)}
+  .camera-panel{left:calc(max(3.6vw,16px) + min(400px,31vw) + 16px);width:min(640px,calc(100% - 2 * max(3.6vw,16px) - min(400px,31vw) - 16px - 170px))}
+  .stage-wrap.atlas-inspecting .camera-panel{width:calc(100% - 2 * max(3.6vw,16px) - min(400px,31vw) - min(360px,32vw) - 32px)}
+  #load-status{top:76px;bottom:auto;right:max(3.6vw,16px)}
+  .stage-wrap.atlas-inspecting #load-status{visibility:hidden}
+}
+@media (min-width:901px) and (max-width:1100px){
+  #guided-tour{width:min(360px,36vw)}
+  .camera-panel{left:calc(max(3.6vw,16px) + min(360px,36vw) + 16px);width:calc(100% - 2 * max(3.6vw,16px) - min(360px,36vw) - 16px - 170px)}
+  .stage-wrap.atlas-inspecting .camera-panel{width:calc(100% - 2 * max(3.6vw,16px) - min(360px,36vw) - min(340px,40vw) - 32px)}
+}

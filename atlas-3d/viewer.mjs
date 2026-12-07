@@ -238,11 +238,27 @@ function setCameraPreset(name){
   for(const button of cameraButtons)button.setAttribute('aria-pressed',String(button.dataset.view===name));
 }
 function stopCameraMotion(){cameraMotion=null;}
+// Placas sobre a cena (roteiro à esquerda, câmera embaixo): o modelo é enquadrado na área livre.
+function sceneInsets(){
+  const s=stage.getBoundingClientRect();if(innerWidth<=900||!s.width)return{left:0,bottom:0};
+  let left=0,bottom=0;const tour=$('#guided-tour'),cam=$('.camera-panel');
+  const floating=el=>el&&el.offsetParent&&getComputedStyle(el).position==='absolute'&&getComputedStyle(el).visibility!=='hidden';
+  if(floating(tour)){const r=tour.getBoundingClientRect();left=Math.max(0,r.right-s.left+12);}
+  if(floating(cam)){const r=cam.getBoundingClientRect();bottom=Math.max(0,s.bottom-r.top+8);}
+  return{left:Math.min(left,s.width*.45),bottom:Math.min(bottom,s.height*.4)};
+}
+function applyViewOffset(){
+  if(!camera)return;const w=stage.clientWidth,h=stage.clientHeight,{left,bottom}=sceneInsets();
+  if(!left&&!bottom)camera.clearViewOffset();else camera.setViewOffset(w,h,-left/2,bottom/2,w,h);
+  camera.updateProjectionMatrix();
+}
 function assemblyPose(name){
   const target=new THREE.Vector3(.3,.07,-.2);
   const offset=new THREE.Vector3(...(cameraViews[name]??cameraViews.iso)).sub(target);
   const aspect=stage.clientWidth/stage.clientHeight;
-  const distance=offset.length()*Math.max(1,1/aspect);
+  const {left,bottom}=sceneInsets(),w=stage.clientWidth||1,h=stage.clientHeight||1;
+  const fit=Math.min(1.6,Math.max(1,Math.max(w/Math.max(1,w-left),h/Math.max(1,h-bottom))*.74));
+  const distance=offset.length()*Math.max(1,1/aspect)*fit;
   offset.setLength(Math.min(distance,controls.maxDistance));
   return {target,position:offset.add(target)};
 }
@@ -382,7 +398,7 @@ async function initScene(){
   bindTouchControls({host:stage,canvas:renderer.domElement,controls,camera,THREE,onMove:stopCameraMotion,afterMove:cameraReadout});
   scene.add(new THREE.HemisphereLight('#dbeaff','#34445a',2.5));const sun=new THREE.DirectionalLight('#fff2dd',3.5);sun.position.set(1,2,1);scene.add(sun);const fill=new THREE.DirectionalLight('#9ecaff',2);fill.position.set(-1,.4,-1);scene.add(fill);
   const underside=new THREE.DirectionalLight('#e6efff',2.8);underside.position.set(.3,-1,-.2);scene.add(underside);
-  const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(stage);resize();view('iso');
+  const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();applyViewOffset();};const layout=new ResizeObserver(resize);layout.observe(stage);for(const el of [$('#guided-tour'),$('.camera-panel')])if(el)layout.observe(el);resize();view('iso');
   let down;renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});renderer.domElement.addEventListener('pointerup',e=>{if(e.button===0&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5)pointerClick(e);down=null;});
   const loader=new GLTFLoader();let gltf;if(bootstrap?.glbBase64){const b=Uint8Array.from(atob(bootstrap.glbBase64),c=>c.charCodeAt(0));gltf=await loader.parseAsync(b.buffer,'');}else gltf=await loader.loadAsync('./'+modelUrl);
   model=gltf.scene;gltfRef=gltf;$('#guide-start').disabled=false;scene.add(model);model.updateMatrixWorld(true);
@@ -392,8 +408,8 @@ async function initScene(){
   syncDataStatus();
   renderLayers();setVariant(variant,false);updateSimulation(0);$('#guide-start').disabled=false;
   for(const b of document.querySelectorAll('[data-variant]'))b.disabled=false;if($('#colagem'))$('#colagem').disabled=false;
-  // ?colagem=1 abre já com a colagem impressa (link do Google Sites).
-  if($('#colagem')&&new URLSearchParams(location.search).get('colagem')==='1')toggleCollage();
+  // A maquete abre com a colagem impressa, como foi feita; ?colagem=0 abre em MDF liso.
+  if($('#colagem')&&new URLSearchParams(location.search).get('colagem')!=='0')toggleCollage();
 }
 function renderVariant(){
   const v=VARIANTS[variant];
