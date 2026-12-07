@@ -7,7 +7,8 @@ from pathlib import Path
 
 ARDUINO = Path(__file__).resolve().parent
 ROOT = ARDUINO.parent
-SKETCHES = ('TesteHCSR04', 'BussolaFluxoUrbano')
+SKETCHES = ('TesteHCSR04', 'BussolaFluxoUrbano',
+            'BussolaSemMotor/A-sem-motor', 'BussolaSemMotor/B-sem-motor-sem-computador')
 
 
 def replace_code(document, sketch, rendered_code):
@@ -27,7 +28,8 @@ def synchronize(check):
     updated = files.copy()
 
     for sketch in SKETCHES:
-        source = (ARDUINO / sketch / f'{sketch}.ino').read_text(encoding='utf-8')
+        folder, sketch = sketch, sketch.rsplit('/', 1)[-1]
+        source = (ARDUINO / folder / f'{sketch}.ino').read_text(encoding='utf-8').replace('\r\n', '\n')
         markdown = f'```cpp\n{source.removesuffix(chr(10))}\n```'
         html = (
             f'<pre tabindex="0" aria-label="Código do sketch {sketch}">'
