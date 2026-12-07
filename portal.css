@@ -1,100 +1,127 @@
-:root{color-scheme:dark;--bg:#101318;--panel:#181e25;--line:#30363e;--text:#f2efe8;--muted:#b5bbc3;--gold:#dcc18a}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Segoe UI",Arial,sans-serif}a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid var(--gold);outline-offset:5px}h1,h2,h3,p{margin-top:0}.top,main,footer{max-width:1360px;margin:auto;padding-left:5%;padding-right:5%}.top{height:100px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line)}.brand{font-weight:750;letter-spacing:.08em;font-size:15px;display:flex;align-items:center;gap:12px}.brand>span:not(.compass){font-weight:400;font-size:10px;max-width:70px;line-height:1.3}.compass{color:var(--gold);font-size:39px}.tag,.eyebrow,.number{font-size:11px;letter-spacing:.15em;font-weight:650}.tag{color:var(--muted)}.eyebrow{color:var(--gold);margin-bottom:23px}.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center;padding:76px 0 66px}.hero h1{font-size:clamp(47px,5.3vw,78px);line-height:1.02;letter-spacing:-.05em;font-weight:650;margin-bottom:25px}.lead{font-size:18px;max-width:480px;color:var(--muted);line-height:1.65;margin-bottom:30px}.primary{display:inline-flex;align-items:center;justify-content:space-between;gap:36px;background:var(--gold);color:#17191c;border-radius:4px;padding:15px 20px;font-weight:650;transition:background .2s,transform .2s}.primary:hover{background:#efdcaf;transform:translateY(-2px)}.facts{display:flex;gap:26px;margin-top:43px}.facts div{display:grid;gap:4px}.facts strong{font-weight:650;font-size:19px}.facts span{font-size:11px;color:var(--muted)}figure{margin:0;background:#20252c;border:1px solid var(--line);overflow:hidden;border-radius:7px}figure img{width:100%;height:auto;display:block;aspect-ratio:1.2;object-fit:cover}figcaption{padding:13px 18px;color:var(--muted);letter-spacing:.12em;font-size:9px}.section-head{border-top:1px solid var(--line);padding-top:35px;display:flex;align-items:baseline;justify-content:space-between;gap:20px}.section-head h2{font-size:23px;font-weight:600;letter-spacing:-.03em}.section-head p{color:var(--muted);font-size:13px}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:14px 0 70px}.card{border:1px solid var(--line);border-radius:6px;padding:29px 27px;display:flex;flex-direction:column;background:linear-gradient(145deg,#1b2129,#14181f);transition:border-color .2s,transform .2s}.card:hover{border-color:var(--gold);transform:translateY(-4px)}.number{color:var(--gold);font-size:10px;margin-bottom:27px}.card h3{font-size:26px;line-height:1.2;letter-spacing:-.03em;font-weight:550}.card p{font-size:14px;color:var(--muted);flex:1;line-height:1.7}.card-link{font-size:13px;display:flex;justify-content:space-between;margin-top:15px;padding-top:18px;border-top:1px solid var(--line)}.card-link b{color:var(--gold)}.guide{display:grid;grid-template-columns:1fr 1fr;gap:65px;padding:50px 0 60px;border-top:1px solid var(--line)}.guide h2{font-size:38px;letter-spacing:-.04em;font-weight:600;line-height:1.1}.guide p{color:var(--muted);max-width:470px}.guide .eyebrow{font-size:10px}.text-link{color:var(--gold);font-size:14px}.guide ol{list-style:none;margin:0;padding:0}.guide li{display:flex;gap:23px;padding:17px 0;border-bottom:1px solid var(--line)}.guide li>span{color:var(--gold);font-size:13px;padding-top:3px}.guide li p{font-size:14px;margin:5px 0 10px}.guide li strong{font-size:16px}footer{border-top:1px solid var(--line);display:flex;gap:40px;justify-content:space-between;padding-top:24px;padding-bottom:30px;color:var(--muted);font-size:11px}footer>span{white-space:nowrap;letter-spacing:.1em}footer p{max-width:500px;margin:0}.doc{max-width:950px;padding-top:50px;padding-bottom:70px}.doc h1{font-size:45px;letter-spacing:-.04em;line-height:1.1}.doc h2{margin-top:42px;font-weight:600}.doc p,.doc li{color:var(--muted)}.doc li{margin:12px 0}.doc strong{color:var(--text)}.doc a{color:var(--gold);text-decoration:underline}.note{border-left:2px solid var(--gold);padding:12px 20px;background:var(--panel)}@media(max-width:850px){.top{height:82px}.tag{font-size:9px}.hero{gap:24px;padding:45px 0;grid-template-columns:1fr}.hero h1{font-size:58px}.hero figure{max-width:650px}.hero img{aspect-ratio:1.5;object-fit:contain}.cards{grid-template-columns:1fr}.card h3 br{display:none}.guide{grid-template-columns:1fr;gap:20px}.section-head{display:block}.facts{gap:24px}.card{padding:24px}.card .number{margin-bottom:15px}.guide h2{font-size:32px}footer{display:block}footer p{margin-top:15px}.brand{font-size:12px}.brand>span:not(.compass){display:none}.doc h1{font-size:35px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* Portal da Bússola de Fluxo Urbano, na identidade do deck SR2: noite #0b0f10, placas de papel #f2efe6,
+   tinta #131617, rotas A #3ed68c · B #58c4f6 · C #b992ff. Archivo (Omnibus-Type, OFL) em atlas-3d/fonts. */
+@font-face{font-family:"Archivo";font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(atlas-3d/fonts/archivo-latin-wdth-wght.woff2) format("woff2-variations"),url(atlas-3d/fonts/archivo-latin-wdth-wght.woff2) format("woff2")}
+:root{color-scheme:dark;--night:#0b0f10;--paper:#f2efe6;--ink:#131617;--mute:#5b605f;--rule:#d6d1c4;--wash:#e7e3d8;--night-mute:#9aa3a1;--night-line:#2b3335;--A:#3ed68c;--B:#58c4f6;--C:#b992ff;--sans:"Archivo",system-ui,sans-serif;--bg:var(--night);--panel:var(--paper);--text:var(--paper);--gold:var(--A)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--night)}
+body{margin:0;background:var(--night);color:var(--paper);font:400 16px/1.55 var(--sans);font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid var(--B);outline-offset:3px}
+h1,h2,h3{margin-top:0;font-family:var(--sans);font-stretch:125%;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+p{margin-top:0}
+.top,main,footer{max-width:1360px;margin:auto;padding-left:max(3.6vw,16px);padding-right:max(3.6vw,16px)}
 
-.hero-actions,
-.sketch-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+/* Topo */
+.top{min-height:80px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;font:800 20px/1 var(--sans);font-stretch:125%;letter-spacing:-.02em;text-transform:lowercase}
+.brand>span:not(.compass){font:600 13px/1.2 var(--sans);font-stretch:100%;letter-spacing:0;color:var(--night-mute);max-width:120px}
+.compass{position:relative;display:inline-block;width:42px;height:42px;font-size:0;color:transparent;border-radius:50%;box-shadow:inset 0 0 0 1.8px var(--paper)}
+.compass::before{content:"";position:absolute;inset:8px;background:var(--paper);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 35.6 28.4 60 32 35.6 35.6 32 60 28.4 35.6 4 32 28.4 28.4Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 35.6 28.4 60 32 35.6 35.6 32 60 28.4 35.6 4 32 28.4 28.4Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.compass::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;left:6px;top:8px;background:var(--A);box-shadow:12px -6px 0 var(--B),24px 0 0 var(--C)}
+.tag,.eyebrow{font:600 13.5px/1.3 var(--sans);letter-spacing:0;text-transform:lowercase;color:var(--night-mute)}
+.tag::first-letter,.eyebrow::first-letter{text-transform:uppercase}
+.eyebrow{display:block;margin-bottom:14px}
+.number{display:none}
+
+/* Abertura */
+.hero{display:grid;grid-template-columns:1fr 1.12fr;gap:48px;align-items:center;padding:48px 0 60px}
+.hero h1{font-size:clamp(44px,6vw,92px);margin-bottom:22px}
+.lead{font-size:19px;max-width:500px;color:#c9cfcc;line-height:1.55;margin-bottom:26px}
+.hero-actions,.sketch-links{display:flex;flex-wrap:wrap;gap:8px}
+.primary,.secondary,.sketch-toolbar button{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:10px 18px;border-radius:99px;border:1.5px solid var(--night-line);font:700 15px/1.15 var(--sans);transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+.primary{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.primary:hover{background:#fff}
+.secondary{color:var(--paper);font-size:14.5px}
+.secondary:hover{border-color:var(--paper)}
+.facts{display:flex;flex-wrap:wrap;gap:12px 34px;margin-top:38px}
+.facts div{display:grid;gap:2px}
+.facts strong{font:800 clamp(26px,2.4vw,36px)/1 var(--sans);font-stretch:115%;letter-spacing:-.02em;color:var(--paper)}
+.facts div:nth-child(1) strong{color:var(--A)}.facts div:nth-child(2) strong{color:var(--B)}.facts div:nth-child(3) strong{color:var(--C)}
+.facts span{font-size:14px;color:var(--night-mute)}
+figure{margin:0;background:#10161a;border-radius:3px;overflow:hidden}
+figure img{width:100%;height:auto;display:block;aspect-ratio:1.2;object-fit:cover}
+figcaption{padding:10px 14px;color:var(--night-mute);font-size:13.5px;text-transform:lowercase}
+figcaption::first-letter{text-transform:uppercase}
+
+/* Partes do projeto: placas de papel */
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding-top:12px}
+.section-head h2{font-size:clamp(28px,3vw,44px)}
+.section-head p{color:var(--night-mute);font-size:15px;max-width:52ch}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:18px 0 72px}
+.card{display:flex;flex-direction:column;padding:clamp(20px,2vw,30px);background:var(--paper);color:var(--ink);border-radius:3px;border-top:6px solid var(--line,var(--rule));transition:transform .16s ease}
+.card:nth-child(3n+1){--line:var(--A)}.card:nth-child(3n+2){--line:var(--B)}.card:nth-child(3n){--line:var(--C)}
+.card:hover{transform:translateY(-3px)}
+.card h3{font-size:clamp(24px,2.2vw,32px);margin-bottom:12px}
+.card p{font-size:15px;color:var(--mute);flex:1;line-height:1.6}
+.card-link{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);font-weight:700;font-size:14.5px}
+
+/* Montagens Arduino */
+.arduino-mounts{margin-bottom:60px}
+.arduino-mounts,.arduino-practice{scroll-margin-top:20px}
+.arduino-practice{padding:clamp(18px,2.4vw,30px);margin-top:16px;background:var(--paper);color:var(--ink);border-radius:3px}
+.arduino-practice h3{margin-bottom:8px;font-size:clamp(22px,2vw,30px)}
+.arduino-practice p{color:var(--mute)}
+.arduino-practice .secondary{color:var(--ink);border-color:var(--ink)}
+.arduino-practice .secondary:hover{background:var(--wash)}
+.arduino-practice img{width:100%;height:auto;aspect-ratio:auto}
+.arduino-practice figure{background:#fff}
+.arduino-practice figure img{object-fit:contain}
+.arduino-practice figcaption{color:var(--mute)}
+.sketch-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:18px;margin-bottom:18px}
+.sketch-media a{display:block}
+.sketch-media details{margin-top:10px}
+.sketch-media summary{cursor:pointer;padding:6px 0;font-weight:700}
+.sketch-media details a{text-decoration:underline;text-underline-offset:.2em}
+.sketch-code{background:var(--ink);color:#d9e2df;border-radius:3px;min-width:0}
+.sketch-toolbar{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:10px 14px;border-bottom:1px solid #2b3335;font-weight:700;font-size:14px}
+.sketch-toolbar button{cursor:pointer;min-height:36px;padding:6px 14px;background:transparent;color:var(--paper);font-size:13.5px}
+.sketch-toolbar button:hover{border-color:var(--paper)}
+.sketch-toolbar [role="status"]:empty{display:none}
+.sketch-toolbar [role="status"]{color:var(--night-mute);flex-basis:100%}
+.sketch-code pre{margin:0;padding:14px;overflow:auto;max-height:420px}
+.sketch-code code{font:13px/1.55 ui-monospace,Consolas,monospace;color:#d9e2df}
+.arduino-mounts .sketch-media figure{max-width:960px;margin:0 auto}
+.arduino-mounts .sketch-media details img{max-width:960px}
+
+/* Guia */
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:56px;padding:24px 0 60px}
+.guide h2{font-size:clamp(32px,3.6vw,52px)}
+.guide p{color:#c9cfcc;max-width:470px}
+.text-link{color:var(--paper);font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.guide ol{list-style:none;margin:0;padding:clamp(18px,2vw,28px);background:var(--paper);color:var(--ink);border-radius:3px}
+.guide li{display:flex;gap:16px;padding:14px 0;border-top:1px solid var(--rule)}
+.guide li:first-child{border-top:0;padding-top:0}
+.guide li>span{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-weight:800;font-size:13px;color:var(--ink);background:var(--A)}
+.guide li:nth-child(2)>span{background:var(--B)}.guide li:nth-child(3)>span{background:var(--C)}
+.guide li p{font-size:14.5px;margin:4px 0 2px;color:var(--mute)}
+.guide li strong{font-size:17px}
+
+footer{display:flex;gap:40px;justify-content:space-between;padding-top:20px;padding-bottom:30px;color:var(--night-mute);font-size:14px;border-top:1px solid var(--night-line)}
+footer>span{white-space:nowrap;font-weight:700;color:var(--paper)}
+footer p{max-width:520px;margin:0;text-align:right}
+
+/* Documentos de texto */
+.doc{max-width:950px;padding-top:44px;padding-bottom:70px}
+.doc h1{font-size:clamp(32px,4.4vw,52px)}
+.doc h2{margin-top:40px;font-size:clamp(22px,2.2vw,30px)}
+.doc p,.doc li{color:#c9cfcc}
+.doc li{margin:12px 0}
+.doc strong{color:var(--paper)}
+.doc a{color:var(--paper);text-decoration:underline;text-underline-offset:.2em}
+.note{padding:14px 18px;background:var(--paper);color:var(--ink);border-radius:3px}
+.note *{color:var(--ink)!important}
+
+@media(max-width:850px){
+  .top{min-height:70px}
+  .hero{gap:24px;padding:28px 0 44px;grid-template-columns:1fr}
+  .hero h1{font-size:clamp(42px,12vw,64px)}
+  .hero img{aspect-ratio:1.5;object-fit:contain}
+  .cards{grid-template-columns:1fr}
+  .card h3 br{display:none}
+  .guide{grid-template-columns:1fr;gap:20px}
+  .section-head{display:block}
+  footer{display:block}
+  footer p{margin-top:10px;text-align:left}
+  .brand>span:not(.compass){display:none}
 }
-
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--gold);
-  font-size: 14px;
-  font-weight: 650;
-}
-
-.secondary:hover,
-.sketch-toolbar button:hover {
-  border-color: var(--gold);
-  background: var(--panel);
-}
-
-.arduino-mounts { margin-bottom: 60px; }
-.arduino-mounts,
-.arduino-practice { scroll-margin-top: 20px; }
-
-.arduino-practice {
-  border: 1px solid var(--line);
-  padding: clamp(16px, 3vw, 30px);
-  margin-top: 18px;
-  border-radius: 6px;
-  background: var(--panel);
-}
-
-.arduino-practice h3 { margin-bottom: 8px; font-size: 24px; }
-.arduino-practice p { color: var(--muted); }
-.arduino-practice img { width: 100%; height: auto; aspect-ratio: auto; }
-.arduino-practice figure img { object-fit: contain; }
-
-.sketch-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 18px;
-  margin-bottom: 18px;
-}
-
-.sketch-media a { display: block; }
-.sketch-media a:hover { color: var(--gold); }
-.sketch-media details { margin-top: 10px; }
-.sketch-media summary { cursor: pointer; padding: 6px 0; color: var(--gold); }
-
-.sketch-code {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  min-width: 0;
-}
-
-.sketch-toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 12px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-}
-
-.sketch-toolbar button {
-  cursor: pointer;
-  background: transparent;
-  padding: 7px 9px;
-  border-radius: 4px;
-  border: 1px solid var(--line);
-  color: var(--gold);
-  font: inherit;
-}
-
-.sketch-toolbar [role="status"]:empty { display: none; }
-.sketch-toolbar [role="status"] { color: var(--muted); flex-basis: 100%; }
-.sketch-code pre { margin: 0; padding: 14px; overflow: auto; max-height: 390px; }
-.sketch-code code { font: 13px/1.6 Consolas, monospace; }
-.sketch-code :focus-visible,
-.sketch-media :focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-
-@media (max-width: 780px) {
-  .sketch-grid { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* Maintain the full width of each wiring diagram so its pins stay legible. */
-.arduino-mounts .sketch-grid { grid-template-columns: minmax(0, 1fr); }
-.arduino-mounts .sketch-media figure { max-width: 960px; margin: 0 auto; }
-.arduino-mounts .sketch-media details img { max-width: 960px; }
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

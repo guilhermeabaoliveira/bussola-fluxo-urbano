@@ -1,1 +1,197 @@
-<!doctype html><html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maquete 3D · Bússola de Fluxo Urbano</title><link rel="stylesheet" href="styles.css?v=temas-idiomas-motion"></head><body><header><div class="atlas-brand"><svg class="atlas-brand-mark" aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" fill="#182125" stroke="#718287"/><circle cx="24" cy="24" r="17" fill="none" stroke="#3e5055"/><path stroke="#a0b5b3" stroke-width="1.2" d="M24 3.5v5m0 31v5M3.5 24h5m31 0h5"/><path fill="#e0bd86" d="m24 8 3.1 13 12.9 3-13 2.8L24 40l-3.1-13.2L8 24l13-3z"/><path fill="#a7e1d3" d="m24 8 0 16-3-3zM40 24H24l3 3zM24 40V24l3 3z"/><circle cx="24" cy="24" r="2.5" fill="#182125"/></svg><div><span class="eyebrow">GRUPO 12 · PROTÓTIPO FUNCIONAL</span><h1>Bússola de Fluxo Urbano</h1></div></div><p>Modelo 3D da maquete física · Base de 600 × 400 mm<br>Montagem, peças, materiais e funcionamento</p><div class="buttons"><button id="mdf-view" data-online-only type="button" onclick="location.href='../atlas-mdf/index.html?v=atlas-motion'"><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="m2 7 6-3 6 3-6 3-6-3Zm0 3 6 3 6-3"/></svg>Montagem MDF</button><button id="adhesive-view" data-online-only type="button" onclick="location.href='../colagens-personalizadas/?v=atlas-motion'"><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M3 3.5h10v6l-3.5 3H3zM9.5 12.5V9H13M5.2 6.2H11"/></svg>Ver colagens</button><button id="presentation">Modo apresentação</button><div class="atlas-preferences"><button id="theme-toggle" type="button" aria-label="Ativar tema claro" disabled><svg class="atlas-icon theme-sun" aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v2m0 10v2M1 8h2m10 0h2M3 3l1.4 1.4m7.2 7.2L13 13M3 13l1.4-1.4m7.2-7.2L13 3"/></svg><svg class="atlas-icon theme-moon" aria-hidden="true" viewBox="0 0 16 16"><path d="M13.5 10A5.6 5.6 0 0 1 6.1 2.5 5.9 5.9 0 1 0 13.5 10Z"/></svg><span id="theme-label">Claro</span></button><button id="language-toggle" type="button" aria-label="Mudar idioma para inglês" lang="en" disabled>EN</button></div></div></header><main><section class="workspace"><section id="guided-tour" aria-labelledby="guide-heading"><div class="guide-heading"><div><span class="eyebrow">ENTENDA A MONTAGEM FÍSICA</span><h2 id="guide-heading">Como a maquete funciona</h2></div><button id="guide-start" disabled>Explorar a montagem</button></div><div id="guide-content" hidden><nav class="buttons guide-steps" aria-label="Etapas da apresentação"><button data-guide-step="0" aria-label="1 · Proposta"><span class="guide-index" aria-hidden="true">1</span>Proposta</button><button data-guide-step="1" aria-label="2 · Maquete"><span class="guide-index" aria-hidden="true">2</span>Maquete</button><button data-guide-step="2" aria-label="3 · Passagens"><span class="guide-index" aria-hidden="true">3</span>Passagens</button><button data-guide-step="3" aria-label="4 · Por dentro"><span class="guide-index" aria-hidden="true">4</span>Por dentro</button><button data-guide-step="4" aria-label="5 · Explorar peça"><span class="guide-index" aria-hidden="true">5</span>Explorar peça</button></nav><p id="guide-step-status" class="eyebrow"></p><h3 id="guide-title" tabindex="-1"></h3><p id="guide-copy"></p><div class="buttons"><button id="guide-prev">← Anterior</button><button id="guide-next">Próxima →</button><button id="guide-end">Encerrar guia e ver montagem</button></div></div></section><div class="stage-wrap"><div id="stage" aria-label="Modelo 3D interativo da bancada" tabindex="0"></div><p id="load-status" role="status">Carregando modelo 3D local…</p><div id="fallback" hidden>WebGL não está disponível ou o modelo não pôde ser carregado. Os dados de peças e custos continuam acessíveis. Use navegador com WebGL ou consulte os arquivos locais.</div><section id="part-inspector" role="region" aria-labelledby="part-title" hidden></section></div><div class="camera-panel"><p id="camera-readout">Câmera aguardando modelo</p><div class="buttons"><button data-view="iso"><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="m8 2 5 2.8v6.4L8 14l-5-2.8V4.8zM3 4.8l5 3 5-3M8 7.8V14"/></svg>Isométrico</button><button data-view="front"><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 16 16"><rect x="3" y="3.5" width="10" height="9" rx=".7"/><path d="M8 3.5v9"/></svg>Frente</button><button data-view="back"><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 16 16"><rect x="3" y="3.5" width="10" height="9" rx=".7"/><path d="M8 5.5v5" stroke-dasharray="1.3 1.4"/></svg>Trás</button><button data-view="left"><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M13 8H3m4-4L3 8l4 4"/></svg>Esquerda</button><button data-view="right"><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8h10m-4-4 4 4-4 4"/></svg>Direita</button><button data-view="top"><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg>Cima</button><button data-view="bottom"><svg class="atlas-icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 3v10m-4-4 4 4 4-4"/></svg>Baixo</button><button id="zoom-in" aria-label="Aproximar câmera">+</button><button id="zoom-out" aria-label="Afastar câmera">−</button><button id="view-all">Visão geral</button></div><div class="sliders"><label>Órbita 360° <input id="azimuth" type="range" min="-180" max="180" step="1" value="45"></label><label>Elevação <input id="elevation" type="range" min="-89" max="89" step="1" value="30"></label><label>Corte vertical <input id="clip" type="range" min="0" max="100" value="100"></label><label><input id="clip-on" type="checkbox"> Ativar corte</label></div><p class="hint">Arraste com botão esquerdo ou meio: orbitar · botão direito/Shift: deslocar · roda/pinça: zoom · toque: selecionar · setas: órbita · +/−: zoom. Em cima/baixo, use giro para inspecionar a fiação.</p></div><section id="wiring-panel" aria-labelledby="wiring-heading"><h2 id="wiring-heading">Acompanhe as ligações</h2><p class="hint">Abra os chicotes por circuito e siga cada ponta. A vista inferior mostra o percurso sob a base; use as câmeras acima para examinar os conectores.</p><div class="buttons"><button data-circuit="all" aria-pressed="true">Todos os fios</button><button data-circuit="A" aria-pressed="false">Rota A</button><button data-circuit="B" aria-pressed="false">Rota B</button><button data-circuit="C" aria-pressed="false">Rota C</button><button data-circuit="servo" aria-pressed="false">Servo</button><button data-circuit="power" aria-pressed="false">Alimentação</button><button id="wiring-close">Voltar à montagem</button></div><label for="wire-select">Conferir uma ligação</label><select id="wire-select"><option value="">Aguardando catálogo</option></select><p id="wire-readout" class="hint" role="status"></p><details><summary>Origem e destino de cada fio</summary><div id="wire-endpoints"></div></details><p class="hint"><a href="conexoes-conferidas.md">Tabela de ligações e perfis do código</a></p></section><section class="simulation"><h2>Movimentação dos alvos da maquete</h2><div class="buttons"><button id="demo">Demo A1 · B3 · C2</button><button id="play">Pausar</button><button id="reset">Zerar</button><button id="auto">Iniciar auto</button><button data-move="0">Mover alvo A</button><button data-move="1">Mover alvo B</button><button data-move="2">Mover alvo C</button><label><input id="hold" type="checkbox"> Manter alvo presente</label></div><div class="readouts"><p id="state-A">A: livre · 14 cm ideais · 0 eventos</p><p id="state-B">B: livre · 14 cm ideais · 0 eventos</p><p id="state-C">C: livre · 14 cm ideais · 0 eventos</p></div><p id="window-phase" role="status">Coletando passagens — decisão a cada 10 segundos</p><p id="sim-status" role="status">Janela atual 0/0/0 · última: aguardando fechamento</p><p id="sim-clock">Tempo: 0,0 s · janela de 10 s · servo 15°</p><p class="hint">Entrada 9 cm, saída 12 cm; alvo ideal a 8 cm e fundo a 14 cm. Os alvos retornam elevados 80 mm, sem registrar a volta. Esta é uma demonstração lógica com distâncias ideais: não simula acústica, ecos, alimentação, torque ou segurança.</p></section></section><aside><section><h2>Montagem e camadas</h2><div class="buttons"><button id="open-build">Abrir construção</button><button id="restore">Reintegrar tudo</button></div><label><input id="ghost" type="checkbox"> Transparência de inspeção</label><div id="layers"></div></section><section><h2>Peças selecionáveis</h2><input id="filter" aria-label="Filtrar peças" placeholder="Buscar peça"><div id="tree" role="list" aria-label="Árvore de peças"></div></section><section id="details"><h2>Selecione uma peça</h2><p>Clique na cena ou na árvore para examinar função, dimensões, material, montagem e custo de referência.</p></section><section><h2>Orçamento adicional</h2><div id="budget">Carregando catálogo local…</div><p class="hint">Custos compartilhados aparecem uma única vez. Estimativas de referência, sem compra automática; confira frete e materiais excluídos.</p></section><section><h2>Como demonstrar o fluxo</h2><p>O objeto amarelo é um alvo plano rígido de MDF, 100×60×3 mm, com pega — parece um cartão, mas não é eletrônico. Ele representa uma passagem. Na maquete física, uma pessoa do grupo segura a pega e desloca esse alvo manualmente pela via; a animação reproduz essa operação. Na proposta, ele cruza a região de leitura representada na altura de 60 mm, a 80 mm da face do sensor. Cada passagem livre → ocupado conta uma vez; parado não acumula pessoas fictícias.</p><p>O centro do alvo percorre Y = 70 a 275 mm, com a borda inferior a 30 mm acima da base. Retire o alvo para voltar: na animação ele sobe 80 mm antes de retornar. Na bancada, a movimentação é manual; não há motor de transporte.</p><p>O anteparo a 140 mm fornece uma referência de caminho livre. Ele não garante isolamento acústico. Sensores são disparados em sequência e a interferência ainda precisa ser medida na bancada.</p><h2>Conexões elétricas</h2><p>A: TRIG D2 / ECHO D3<br>B: TRIG D4 / ECHO D5<br>C: TRIG D6 / ECHO D7<br>Servo: sinal D9</p><p>HC: 5 V e GND da UNO via protoboard. Servo: fonte regulada externa de 5 V, com GND comum à UNO. Não unir o positivo da fonte externa ao 5 V da UNO. A UNO recebe USB.</p><p>Selecione Chicotes e conexões e use Baixo ou Abrir construção para acompanhar o percurso.</p><p><a href="modelos/bancada-completa.blend" download>Montagem completa em Blender</a> · <a href="atlas-autonomo.html" download>Maquete offline</a></p></section><section><h2>Diagnóstico</h2><p id="diagnostic">GLB: modelos/bancada-completa.glb</p><p class="hint">GLB em metros: 1 unidade = 1 m. Dimensões da UI em mm. O modelo é proposta de montagem, não arquivo de corte nem teste físico aprovado.</p></section></aside></main><script type="module" src="viewer.bundle.js?v=temas-idiomas-motion"></script></body></html>
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquete 3D · Bússola de Fluxo Urbano</title>
+<script>try{if(localStorage.getItem('bussola-atlas-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<link rel="stylesheet" href="styles.css?v=montagens-2026-12-07">
+</head>
+<body class="noite noite-3d">
+<header class="topo">
+  <div class="atlas-brand">
+    <svg class="marca" id="marca-rosa" aria-hidden="true" viewBox="0 0 64 64" data-rota="">
+      <circle class="marca-anel" cx="32" cy="32" r="28"/>
+      <circle class="marca-rota marca-a" cx="10.55" cy="14" r="3"/>
+      <circle class="marca-rota marca-b" cx="32" cy="4" r="3"/>
+      <circle class="marca-rota marca-c" cx="53.45" cy="14" r="3"/>
+      <path class="marca-rosa" d="M32 12 34.4 29.6 52 32 34.4 34.4 32 52 29.6 34.4 12 32 29.6 29.6Z"/>
+      <path class="marca-cheio" d="M32 12 34.4 29.6 32 32ZM52 32 34.4 34.4 32 32ZM32 52 29.6 34.4 32 32ZM12 32 29.6 29.6 32 32Z"/>
+      <g class="marca-agulha"><path d="M32 33V9.5"/><circle cx="32" cy="32" r="3.2"/></g>
+    </svg>
+    <div>
+      <span class="eyebrow">Grupo 12 · protótipo funcional</span>
+      <h1>Bússola de Fluxo Urbano</h1>
+    </div>
+  </div>
+  <nav class="secoes" aria-label="Partes do atlas">
+    <span class="secao" aria-current="page">Atlas 3D</span>
+    <button id="mdf-view" class="secao" data-online-only type="button" onclick="location.href='../atlas-mdf/index.html?v=noite-2026-12'">Montagem MDF</button>
+    <button id="adhesive-view" class="secao" data-online-only type="button" onclick="location.href='../colagens-personalizadas/?v=noite-2026-12'">Colagens</button>
+  </nav>
+  <div class="atlas-preferences buttons">
+    <button id="presentation">Modo apresentação</button>
+    <button id="theme-toggle" type="button" aria-label="Ativar tema claro" disabled><span id="theme-label">Claro</span></button>
+    <button id="language-toggle" type="button" aria-label="Mudar idioma para inglês" lang="en" disabled>EN</button>
+  </div>
+</header>
+<div class="stage-wrap">
+  <div id="stage" aria-label="Modelo 3D interativo da bancada" tabindex="0"></div>
+  <section id="guided-tour" class="placa" aria-labelledby="guide-heading">
+    <span class="eyebrow">Entenda a montagem física</span>
+    <h2 id="guide-heading">Como a maquete funciona</h2>
+    <p class="guide-sub">Modelo 3D da maquete física · Base de 600 × 400 mm<br>Montagem, peças, materiais e funcionamento</p>
+    <p class="rotas-legenda" aria-label="Rotas"><span class="r r-a">Rota A</span><span class="r r-b">Rota B</span><span class="r r-c">Rota C</span><span class="r-nota">MDF 3 mm · maquete didática</span></p>
+    <div class="montagem-escolha">
+      <p class="eyebrow" id="montagem-titulo">Montagem</p>
+      <div class="buttons montagens" role="group" aria-labelledby="montagem-titulo">
+        <button data-variant="servo" aria-pressed="true" disabled>Com servo</button>
+        <button data-variant="um" aria-pressed="false" disabled>Um sensor</button>
+        <button data-variant="ledA" aria-pressed="false" disabled>A · LEDs no USB</button>
+        <button data-variant="ledB" aria-pressed="false" disabled>B · LEDs no power bank</button>
+      </div>
+      <button id="colagem" class="colagem-botao" aria-pressed="false" data-online-only disabled>Colagem impressa</button>
+      <p id="montagem-nota" class="hint"></p>
+    </div>
+    <button id="guide-start" disabled>Explorar a montagem</button>
+    <div id="guide-content" hidden>
+      <nav class="buttons guide-steps" aria-label="Etapas da apresentação">
+        <button data-guide-step="0" aria-label="1 · Proposta"><span class="guide-index" aria-hidden="true">1</span>Proposta</button>
+        <button data-guide-step="1" aria-label="2 · Maquete"><span class="guide-index" aria-hidden="true">2</span>Maquete</button>
+        <button data-guide-step="2" aria-label="3 · Passagens"><span class="guide-index" aria-hidden="true">3</span>Passagens</button>
+        <button data-guide-step="3" aria-label="4 · Por dentro"><span class="guide-index" aria-hidden="true">4</span>Por dentro</button>
+        <button data-guide-step="4" aria-label="5 · Explorar peça"><span class="guide-index" aria-hidden="true">5</span>Explorar peça</button>
+      </nav>
+      <p id="guide-step-status" class="eyebrow"></p>
+      <h3 id="guide-title" tabindex="-1"></h3>
+      <p id="guide-copy"></p>
+      <div class="buttons guide-nav">
+        <button id="guide-prev">← Anterior</button>
+        <button id="guide-next">Próxima →</button>
+        <button id="guide-end">Encerrar guia e ver montagem</button>
+      </div>
+    </div>
+  </section>
+  <div class="camera-panel placa">
+    <p id="camera-readout">Câmera aguardando modelo</p>
+    <div class="buttons view-buttons">
+      <button data-view="iso">Isométrico</button>
+      <button data-view="front">Frente</button>
+      <button data-view="back">Trás</button>
+      <button data-view="left">Esquerda</button>
+      <button data-view="right">Direita</button>
+      <button data-view="top">Cima</button>
+      <button data-view="bottom">Baixo</button>
+      <span class="view-zoom">
+        <button id="zoom-in" aria-label="Aproximar câmera">+</button>
+        <button id="zoom-out" aria-label="Afastar câmera">−</button>
+        <button id="view-all">Visão geral</button>
+      </span>
+    </div>
+    <details class="camera-mais">
+      <summary>Órbita, elevação e corte</summary>
+      <div class="sliders">
+        <label>Órbita 360° <input id="azimuth" type="range" min="-180" max="180" step="1" value="45"></label>
+        <label>Elevação <input id="elevation" type="range" min="-89" max="89" step="1" value="30"></label>
+        <label>Corte vertical <input id="clip" type="range" min="0" max="100" value="100"></label>
+        <label class="check"><input id="clip-on" type="checkbox"> Ativar corte</label>
+      </div>
+      <p class="hint">Arraste com botão esquerdo ou meio: orbitar · botão direito/Shift: deslocar · roda/pinça: zoom · toque: selecionar · setas: órbita · +/−: zoom. Em cima/baixo, use giro para inspecionar a fiação.</p>
+    </details>
+  </div>
+  <p id="load-status" role="status">Carregando modelo 3D local…</p>
+  <div id="fallback" hidden>WebGL não está disponível ou o modelo não pôde ser carregado. Os dados das peças continuam acessíveis. Use navegador com WebGL ou consulte os arquivos locais.</div>
+  <section id="part-inspector" class="placa" role="region" aria-labelledby="part-title" hidden></section>
+</div>
+<main>
+<section class="workspace">
+  <section id="wiring-panel" class="placa" aria-labelledby="wiring-heading">
+    <h2 id="wiring-heading">Acompanhe as ligações</h2>
+    <p class="hint">Abra os chicotes por circuito e siga cada ponta. A vista inferior mostra o percurso sob a base; use as câmeras acima para examinar os conectores.</p>
+    <div class="buttons circuit-buttons">
+      <button data-circuit="all" aria-pressed="true">Todos os fios</button>
+      <button data-circuit="A" aria-pressed="false">Rota A</button>
+      <button data-circuit="B" aria-pressed="false">Rota B</button>
+      <button data-circuit="C" aria-pressed="false">Rota C</button>
+      <button data-circuit="servo" aria-pressed="false">Servo</button>
+      <button data-circuit="power" aria-pressed="false">Alimentação</button>
+      <button id="wiring-close">Voltar à montagem</button>
+    </div>
+    <label for="wire-select">Conferir uma ligação</label>
+    <select id="wire-select"><option value="">Aguardando catálogo</option></select>
+    <p id="wire-readout" class="hint" role="status"></p>
+    <details>
+      <summary>Origem e destino de cada fio</summary>
+      <div id="wire-endpoints"></div>
+    </details>
+    <p class="hint"><a href="conexoes-conferidas.md">Tabela de ligações e perfis do código</a></p>
+  </section>
+  <section class="simulation placa">
+    <h2>Movimentação dos alvos da maquete</h2>
+    <div class="buttons sim-buttons">
+      <button id="demo">Demo A1 · B3 · C2</button>
+      <button id="play">Pausar</button>
+      <button id="reset">Zerar</button>
+      <button id="auto">Iniciar auto</button>
+    </div>
+    <div class="readouts">
+      <div class="lane lane-a"><p id="state-A">A: livre · 14 cm ideais · 0 eventos</p><button data-move="0">Mover alvo A</button></div>
+      <div class="lane lane-b"><p id="state-B">B: livre · 14 cm ideais · 0 eventos</p><button data-move="1">Mover alvo B</button></div>
+      <div class="lane lane-c"><p id="state-C">C: livre · 14 cm ideais · 0 eventos</p><button data-move="2">Mover alvo C</button></div>
+    </div>
+    <label class="check hold"><input id="hold" type="checkbox"> Manter alvo presente</label>
+    <p id="window-phase" role="status">Modo maquete — o ponteiro vai para a rota de cada passagem</p>
+    <p id="sim-status" role="status">Passagens A 0 · B 0 · C 0 · ponteiro: neutro</p>
+    <p id="sim-clock">Tempo: 0,0 s · modo maquete · servo 15°</p>
+    <p class="hint">Entrada 9 cm, saída 12 cm; alvo ideal a 8 cm e fundo a 14 cm. Os alvos retornam elevados 80 mm, sem registrar a volta. Esta é uma demonstração lógica com distâncias ideais: não simula acústica, ecos, alimentação, torque ou segurança.</p>
+  </section>
+</section>
+<aside>
+  <section class="placa ficha-pecas" aria-labelledby="pecas-titulo">
+    <h2 id="pecas-titulo">Peças desta montagem</h2>
+    <ul id="variant-parts"></ul>
+    <p class="hint"><a id="variant-folder" href="../arduino-ide/BussolaFluxoUrbano/">Código, guia e ligações desta montagem</a></p>
+  </section>
+  <section class="placa ficha-camadas">
+    <h2>Montagem e camadas</h2>
+    <div class="buttons">
+      <button id="open-build">Abrir construção</button>
+      <button id="restore">Reintegrar tudo</button>
+    </div>
+    <label class="check"><input id="ghost" type="checkbox"> Transparência de inspeção</label>
+    <div id="layers"></div>
+  </section>
+  <section class="placa ficha-pecas">
+    <h2>Peças selecionáveis</h2>
+    <input id="filter" aria-label="Filtrar peças" placeholder="Buscar peça">
+    <div id="tree" role="list" aria-label="Árvore de peças"></div>
+  </section>
+  <section id="details" class="placa">
+    <h2>Selecione uma peça</h2>
+    <p>Clique na cena ou na árvore para examinar função, dimensões, material e montagem.</p>
+  </section>
+  <section class="placa ficha-demonstrar">
+    <h2>Como demonstrar o fluxo</h2>
+    <p>O objeto amarelo é um alvo plano rígido de MDF, 100×60×3 mm, com pega — parece um cartão, mas não é eletrônico. Ele representa uma passagem. Na maquete física, uma pessoa do grupo segura a pega e desloca esse alvo manualmente pela via; a animação reproduz essa operação. Na proposta, ele cruza a região de leitura representada na altura de 60 mm, a 80 mm da face do sensor. Cada passagem livre → ocupado conta uma vez; parado não acumula pessoas fictícias.</p>
+    <p>O centro do alvo percorre Y = 70 a 275 mm, com a borda inferior a 30 mm acima da base. Retire o alvo para voltar: na animação ele sobe 80 mm antes de retornar. Na bancada, a movimentação é manual; não há motor de transporte.</p>
+    <p>O anteparo a 140 mm fornece uma referência de caminho livre. Ele não garante isolamento acústico. Sensores são disparados em sequência e a interferência ainda precisa ser medida na bancada.</p>
+    <h2>Conexões elétricas</h2>
+    <p class="pinagem">A: TRIG D2 / ECHO D3<br>B: TRIG D4 / ECHO D5<br>C: TRIG D6 / ECHO D7<br>Servo: sinal D9</p>
+    <p>HC: 5 V e GND da UNO via protoboard. Servo: fonte regulada externa de 5 V, com GND comum à UNO. Não unir o positivo da fonte externa ao 5 V da UNO. A UNO recebe USB.</p>
+    <p>Selecione Chicotes e conexões e use Baixo ou Abrir construção para acompanhar o percurso.</p>
+    <p class="arquivos"><a href="modelos/bancada-completa.blend" download>Montagem completa em Blender</a> · <a href="atlas-autonomo.html" download>Maquete offline</a></p>
+  </section>
+  <section class="placa ficha-diagnostico">
+    <h2>Diagnóstico</h2>
+    <p id="diagnostic">GLB: modelos/bancada-completa.glb</p>
+    <p class="hint">GLB em metros: 1 unidade = 1 m. Dimensões da UI em mm. O modelo é proposta de montagem, não arquivo de corte nem teste físico aprovado.</p>
+  </section>
+</aside>
+</main>
+<footer class="rodape">
+  <span>Grupo 12 · Projetos I · 2026.2</span>
+  <p>Modelo didático da montagem. A simulação não substitui os ensaios físicos dos sensores e do mecanismo.</p>
+</footer>
+<script type="module" src="viewer.bundle.js?v=montagens4-2026-12-07"></script>
+</body>
+</html>

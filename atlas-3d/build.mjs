@@ -9,7 +9,10 @@ const data={catalog:JSON.parse(await readFile('catalog.json','utf8')),manifest:J
 const safe=s=>s.replace(/<\/script/gi,'<\\/script');
 let html=await readFile('index.html','utf8');
 html=html.replace(/<button\b[^>]*\bdata-online-only\b[^>]*>[\s\S]*?<\/button>/g,'');
-const inlineStyle='<style>'+await readFile('styles.css','utf8')+'</style>';
+// The offline edition is a single file: the two typefaces travel inside the stylesheet.
+let css=await readFile('styles.css','utf8');
+for(const font of new Set(css.match(/fonts\/[\w.-]+\.woff2/g)??[]))css=css.split(`url(${font})`).join(`url(data:font/woff2;base64,${(await readFile(font)).toString('base64')})`);
+const inlineStyle='<style>'+css+'</style>';
 html=html.replace(/<link rel="stylesheet" href="styles.css[^"]*">/,()=>inlineStyle);
 const inlineScript='<script type="application/json" id="atlas-data">'+safe(JSON.stringify(data))+'</script><script>'+safe(offline.outputFiles[0].text)+'</script>';
 html=html.replace(/<script type="module" src="viewer\.bundle\.js(?:\?[^"]*)?"><\/script>/,()=>inlineScript);

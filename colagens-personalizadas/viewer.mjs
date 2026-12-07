@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { bindPanelMotion, pulsePanel } from "../atlas-motion.mjs";
+import { bindPanelMotion, pulsePanel, bindThemeToggle } from "../atlas-motion.mjs";
 import { createCameraMotion } from "../atlas-camera-motion.mjs";
+import { bindTouchControls } from "../atlas-touch.mjs?v=2026-12-07b";
 
 const byId = id => document.getElementById(id);
 const stage = byId("stage");
@@ -16,13 +17,15 @@ const cameraButtons = [...document.querySelectorAll("[data-view]")];
 const fullscreen = byId("fullscreen");
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color("#000000");
+// Transparent canvas: the cutting mat behind the model is drawn by CSS.
+scene.background = null;
 scene.add(new THREE.HemisphereLight("#fff5e0", "#a4b3c4", 1.65));
 const light = new THREE.DirectionalLight("#fff9ee", 1.65);
 light.position.set(.5, 1, -.8);
 scene.add(light);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.domElement.setAttribute("aria-label", "Maquete interativa da Bússola de Fluxo Urbano");
@@ -36,6 +39,7 @@ controls.maxDistance = 3;
 const cameraMotion = createCameraMotion(camera, controls, preset => {
   for (const button of cameraButtons) button.setAttribute("aria-pressed", String(button.dataset.view === preset));
 });
+bindTouchControls({ host: stage, canvas: renderer.domElement, controls, camera, THREE, onMove: () => cameraMotion.cancel() });
 
 const axes = {
   px: [[0, 0, -1], [0, 1, 0]],
@@ -266,6 +270,9 @@ function selectPart(id) {
     outline.material.dispose();
     outline = null;
   }
+  for (const button of document.querySelectorAll("#contato button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.part === selected?.id));
+  }
   const detail = byId("detail");
   if (!selected) {
     detail.replaceChildren(
@@ -280,13 +287,14 @@ function selectPart(id) {
     ? `Ø${width} mm · abertura Ø${opening} mm`
     : `${width} × ${height} mm`;
   detail.replaceChildren(
+    element("span", code, "code"),
     element("h2", name),
     element("p", measure || size, "size"),
     element("p", note || `Peça ${code} · ${records.length} ${records.length === 1 ? "face visível" : "faces visíveis"} com esta arte.`)
   );
   pulsePanel(detail);
   if (records.length) {
-    outline = new THREE.Box3Helper(boundsFor([records[0]]), "#eec47a");
+    outline = new THREE.Box3Helper(boundsFor([records[0]]), "#fff4dc");
     scene.add(outline);
   }
 }
@@ -415,10 +423,31 @@ async function init() {
       legacyArt.set(node, node.visible);
     }
   }
+  const contactSheet = byId("contato");
   for (const part of parts) {
     if (loadedParts.get(part.id)?.records.length) {
       const option = new Option(`${part.id} · ${part.name}`, part.id);
       partMenu.add(option);
+      // Contact sheet: the printed art itself is the way to choose a decal.
+      if (contactSheet && part.texture) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.part = part.id;
+        button.dataset.group = part.group || "";
+        button.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-label", `${part.id} · ${part.name}`);
+        const image = new Image();
+        image.src = part.texture;
+        image.alt = "";
+        image.loading = "lazy";
+        image.decoding = "async";
+        button.append(image, element("span", part.id));
+        button.addEventListener("click", () => {
+          cameraMotion.cancel();
+          selectPart(part.id);
+        });
+        contactSheet.append(button);
+      }
     }
   }
   for (const control of [finishes, original, partMenu, layers, ...cameraButtons]) control.disabled = false;
@@ -434,6 +463,7 @@ async function init() {
 }
 
 bindPanelMotion(".part, #layers, .context, footer");
+bindThemeToggle();
 init().catch(error => {
   status.textContent = "Não foi possível abrir a maquete. Recarregue a página para tentar de novo.";
   console.error(error);

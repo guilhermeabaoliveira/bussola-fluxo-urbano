@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Prévia 3D do acabamento da maquete da Bússola de Fluxo Urbano, inspirado no Recife Antigo.">
   <title>Colagens personalizadas · Bússola de Fluxo Urbano</title>
   <link rel="icon" type="image/webp" href="assets/T08-G.webp">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="../atlas-secondary.css?v=atlas-visual">
+  <script>try{if(localStorage.getItem('bussola-atlas-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+  <link rel="stylesheet" href="../atlas-secondary.css?v=toque-2026-12-07">
+  <link rel="stylesheet" href="styles.css?v=toque-2026-12-07">
   <script type="importmap">
     {
       "imports": {
@@ -18,66 +19,82 @@
   </script>
 </head>
 <body class="atlas-secondary atlas-colagens-view">
-  <header class="top layout">
-    <a class="brand" href="../index.html"><span aria-hidden="true">✦</span> Bússola de Fluxo Urbano</a>
-    <nav aria-label="Navegação do projeto">
-      <a href="../atlas-mdf/?v=atlas-motion">Montagem MDF</a>
-      <a href="../atlas-3d/?v=temas-idiomas-motion">Atlas 3D</a>
+  <header class="topo">
+    <a class="atlas-brand" href="../index.html" aria-label="Portal da Bússola de Fluxo Urbano">
+      <svg class="marca" aria-hidden="true" viewBox="0 0 64 64">
+        <circle class="marca-anel" cx="32" cy="32" r="28"/>
+        <circle class="marca-rota marca-a" cx="10.55" cy="14" r="3"/>
+        <circle class="marca-rota marca-b" cx="32" cy="4" r="3"/>
+        <circle class="marca-rota marca-c" cx="53.45" cy="14" r="3"/>
+        <path class="marca-rosa" d="M32 12 34.4 29.6 52 32 34.4 34.4 32 52 29.6 34.4 12 32 29.6 29.6Z"/>
+        <path class="marca-cheio" d="M32 12 34.4 29.6 32 32ZM52 32 34.4 34.4 32 32ZM32 52 29.6 34.4 32 32ZM12 32 29.6 29.6 32 32Z"/>
+        <g class="marca-agulha"><path d="M32 33V9.5"/><circle cx="32" cy="32" r="3.2"/></g>
+      </svg>
+      <span><span class="eyebrow">Protótipo funcional · Grupo 12</span><span class="marca-nome">Bússola de Fluxo Urbano</span></span>
+    </a>
+    <nav class="secoes" aria-label="Navegação do projeto">
+      <a class="secao" href="../atlas-3d/?v=noite-2026-12">Atlas 3D</a>
+      <a class="secao" href="../atlas-mdf/?v=noite-2026-12">Montagem MDF</a>
+      <span class="secao" aria-current="page">Colagens</span>
     </nav>
+    <div class="prefs">
+      <button id="theme-toggle" type="button" aria-label="Ativar tema claro">Claro</button>
+      <a class="botao" href="../index.html">Portal</a>
+    </div>
   </header>
-  <main class="layout">
-    <section class="intro" aria-labelledby="title">
-      <div>
-        <p class="eyebrow">Protótipo funcional · Grupo 12</p>
-        <h1 id="title">Colagens personalizadas</h1>
-        <p class="lead">Veja o piso de pedra, os casarios ilustrados e a rosa dos ventos do SR1 aplicados à maquete da Bússola.</p>
-      </div>
+
+  <section class="viewer cena viewport" id="viewport" aria-label="Prévia da maquete">
+    <div id="stage" class="stage"></div>
+    <div class="placa titulo-placa">
+      <h1 id="title">Colagens personalizadas</h1>
+      <p class="lead">Veja o piso de pedra, os casarios ilustrados e a rosa dos ventos do SR1 aplicados à maquete da Bússola.</p>
       <dl class="measure">
-        <dt>Base da maquete</dt>
-        <dd>600 × 400 mm</dd>
-        <dt>Espessura do MDF</dt>
-        <dd>3 mm</dd>
+        <div><dt>Base da maquete</dt><dd>600 × 400 mm</dd></div>
+        <div><dt>Espessura do MDF</dt><dd>3 mm</dd></div>
       </dl>
-    </section>
-    <section class="viewer" aria-label="Prévia da maquete">
-      <div class="viewport" id="viewport">
-        <div class="toolbar" aria-label="Controles do modelo">
-          <div class="switch" role="group" aria-label="Acabamento">
-            <button id="finished" type="button" aria-pressed="true" disabled>Com colagens</button>
-            <button id="original" type="button" aria-pressed="false" disabled>Montagem original</button>
-          </div>
-          <div class="cameras" role="group" aria-label="Câmeras">
-            <button data-view="iso" type="button" disabled>Isométrica</button>
-            <button data-view="top" type="button" disabled>De cima</button>
-            <button data-view="rear" type="button" disabled>Outro lado</button>
-            <button id="fullscreen" type="button" aria-label="Abrir em tela cheia" title="Tela cheia" disabled>⛶</button>
-          </div>
-        </div>
-        <div id="stage" class="stage"></div>
-        <div class="stage-caption">
-          <p id="status" role="status">Carregando a maquete e as colagens…</p>
-          <p class="hint">Arraste com o botão esquerdo ou do meio para girar · Role para ampliar</p>
-        </div>
+    </div>
+    <div class="placa toolbar" aria-label="Controles do modelo">
+      <div class="switch" role="group" aria-label="Acabamento">
+        <button id="finished" type="button" aria-pressed="true" disabled>Com colagens</button>
+        <button id="original" type="button" aria-pressed="false" disabled>Montagem original</button>
       </div>
-      <aside class="details" aria-label="Informações e camadas">
-        <div class="part">
-          <label for="part">Adesivo</label>
-          <select id="part" disabled><option value="">Maquete inteira</option></select>
-          <div id="detail" aria-live="polite">
-            <h2>Acabamento da maquete</h2>
-            <p>Selecione uma peça da lista ou clique na maquete para conferir a face e suas dimensões.</p>
-          </div>
-          <button id="focus" type="button" disabled>Enquadrar peça</button>
+      <div class="cameras" role="group" aria-label="Câmeras">
+        <button data-view="iso" type="button" disabled>Isométrica</button>
+        <button data-view="top" type="button" disabled>De cima</button>
+        <button data-view="rear" type="button" disabled>Outro lado</button>
+        <button id="fullscreen" type="button" aria-label="Abrir em tela cheia" title="Tela cheia" disabled></button>
+      </div>
+      <p class="hint">Arraste com o botão esquerdo ou do meio para girar · Role para ampliar</p>
+    </div>
+    <aside class="placa details" aria-label="Informações e camadas">
+      <div class="part">
+        <label for="part">Adesivo</label>
+        <select id="part" disabled><option value="">Maquete inteira</option></select>
+        <div id="detail" aria-live="polite">
+          <h2>Acabamento da maquete</h2>
+          <p>Selecione uma peça da lista ou clique na maquete para conferir a face e suas dimensões.</p>
         </div>
-        <fieldset id="layers" disabled>
-          <legend>Camadas</legend>
-          <label><input type="checkbox" value="base" checked> Base</label>
-          <label><input type="checkbox" value="routes" checked> Rotas, sensores e alvos</label>
-          <label><input type="checkbox" value="covers" checked> Tampas técnicas</label>
-          <label><input type="checkbox" value="electronics" checked> Cabos e eletrônica</label>
-          <label><input type="checkbox" value="totem" checked> Totem e mostrador</label>
-        </fieldset>
-      </aside>
+        <button id="focus" type="button" disabled>Enquadrar peça</button>
+      </div>
+      <fieldset id="layers" disabled>
+        <legend>Camadas</legend>
+        <label class="check camada-base"><input type="checkbox" value="base" checked> Base</label>
+        <label class="check camada-rotas"><input type="checkbox" value="routes" checked> Rotas, sensores e alvos</label>
+        <label class="check camada-tampas"><input type="checkbox" value="covers" checked> Tampas técnicas</label>
+        <label class="check camada-eletronica"><input type="checkbox" value="electronics" checked> Cabos e eletrônica</label>
+        <label class="check camada-totem"><input type="checkbox" value="totem" checked> Totem e mostrador</label>
+      </fieldset>
+    </aside>
+    <p id="status" role="status">Carregando a maquete e as colagens…</p>
+  </section>
+
+  <main class="layout">
+    <section class="placa contato-folha" aria-labelledby="contato-titulo">
+      <div class="contato-cabeca">
+        <h2 id="contato-titulo">Artes impressas</h2>
+        <p>Cada miniatura é o arquivo de impressão aplicado à face indicada. Toque para localizar o adesivo na maquete.</p>
+      </div>
+      <div id="contato" class="contato" role="group" aria-label="Adesivos da maquete"></div>
     </section>
     <p class="context">As colagens recobrem as faces indicadas. Os alvos e as pegas permanecem sem adesivo. Use a montagem original para comparar o acabamento e o Atlas de MDF para consultar o conjunto estrutural.</p>
     <footer>
@@ -86,7 +103,7 @@
     </footer>
   </main>
   <script type="module">
-    import("./viewer.mjs?v=atlas-visual").catch(() => {
+    import("./viewer.mjs?v=toque-2026-12-07b").catch(() => {
       document.getElementById("status").textContent = "Não foi possível abrir o visualizador 3D. Recarregue a página e confira a conexão.";
     });
   </script>

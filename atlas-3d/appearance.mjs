@@ -1,7 +1,6 @@
 import {bindPanelMotion} from '../atlas-motion.mjs';
 
 const storageKey = 'bussola-atlas-theme';
-const stageColors = {dark: '#000000', light: '#f3f1ec'};
 
 function readTheme() {
   try {
@@ -13,8 +12,30 @@ function readTheme() {
 
 let theme = readTheme();
 
+// The 3D canvas is transparent: the cutting mat behind it is drawn by CSS in both themes.
 export function getThemeBackground() {
-  return stageColors[theme];
+  return null;
+}
+
+// The mark's needle repeats the pointer angle of the simulation (A 40°, B 90°, C 140°, neutral 15°).
+function bindNeedle() {
+  const mark = document.getElementById('marca-rosa');
+  const clock = document.getElementById('sim-clock');
+  if (!mark || !clock) return;
+  const routes = [[40, 'A'], [90, 'B'], [140, 'C']];
+  let last = null;
+  const read = () => {
+    const match = clock.textContent.match(/(?:ponteiro|pointer)\s+(-?\d+(?:[.,]\d+)?)°/i);
+    if (!match) return;
+    const angle = Number(match[1].replace(',', '.'));
+    if (angle === last) return;
+    last = angle;
+    mark.style.setProperty('--agulha', `${angle - 90}deg`);
+    const route = routes.find(([target]) => Math.abs(target - angle) < 4);
+    mark.dataset.rota = route ? route[1] : '';
+  };
+  new MutationObserver(read).observe(clock, {childList: true, characterData: true, subtree: true});
+  read();
 }
 
 export function bindTheme(onChange) {
@@ -49,5 +70,6 @@ export function bindTheme(onChange) {
   document.addEventListener('atlas-language-change', labelThemeAction);
   applyTheme();
   button.disabled = false;
-  bindPanelMotion('.camera-panel, .simulation, aside section');
+  bindNeedle();
+  bindPanelMotion('.camera-panel, .simulation, #wiring-panel, aside section');
 }

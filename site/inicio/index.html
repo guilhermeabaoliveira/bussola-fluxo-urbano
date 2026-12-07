@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Início · SR2 · Bússola de Fluxo Urbano · Grupo 12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* Bloco "Início" do Google Sites do Grupo 12, na identidade do deck SR2:
+   noite #0b0f10, papel #f2efe6, tinta #131617, Archivo larga, rotas A/B/C.
+   As imagens da maquete são quadros do próprio modelo 3D com as colagens impressas
+   (atlas-3d com colagens-personalizadas/pecas.json), não renders de estúdio. */
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{background:#0b0f10;color:#f2efe6;font:400 16px/1.55 Archivo,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1180px;margin:auto;padding:32px 24px 36px}
+.topo{display:flex;align-items:center;gap:14px;margin-bottom:18px;color:#b8bdbb;font-weight:500}
+.topo svg{width:44px;height:44px;flex:none}
+h1,h2{font-stretch:125%;font-weight:800;line-height:1.02;margin:0}
+h1{font-size:clamp(32px,5.2vw,62px)}
+.lead{max-width:680px;margin:12px 0 22px;color:#d9dcd6;font-size:17px}
+.deck{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#131617}
+.deck iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.linha{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:14px 0 0;font-weight:700}
+.pilula{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;background:#f2efe6;color:#131617;text-decoration:none}
+.pilula svg{width:18px;height:18px}
+.linha a:not(.pilula){text-underline-offset:4px}
+a:focus-visible{outline:3px solid #58c4f6;outline-offset:3px}
+
+/* Órbita ligada à rolagem: cada quadro é uma vista real da maquete com colagem. */
+.orbita{position:relative;display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:center;margin:56px 0 8px;min-height:560px}
+.orbita-palco{position:relative;aspect-ratio:8/5;overflow:hidden}
+.orbita-palco img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 62%;will-change:transform}
+.orbita h2{font-size:clamp(26px,3.3vw,40px);margin-bottom:16px}
+.passos{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.passos li{padding:12px 0 12px 16px;border-left:3px solid #2a3032;color:#8f9694;transition:color .3s,border-color .3s}
+.passos li b{display:block;color:inherit;font-stretch:112%}
+.passos li[data-ativo]{color:#f2efe6;border-color:var(--rota,#f2efe6)}
+.passos .a{--rota:#3ed68c}.passos .b{--rota:#58c4f6}.passos .c{--rota:#b992ff}
+.marcas{position:absolute;inset:0;pointer-events:none}
+.marcas i{position:absolute;left:0;width:1px;height:1px}
+.ver{margin-top:18px}
+
+.partes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:40px;background:#2a3032;border-radius:10px;overflow:hidden}
+.parte{display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px;background:#131617;text-decoration:none;min-width:0}
+.parte strong{font-stretch:118%;font-size:20px;line-height:1.1}
+.parte span{color:#b8bdbb;font-size:15px}
+.parte em{margin-top:auto;padding-top:8px;font-style:normal;font-weight:700;color:var(--rota)}
+.parte:hover strong{text-decoration:underline;text-underline-offset:4px}
+.parte.a{--rota:#3ed68c}.parte.b{--rota:#58c4f6}.parte.c{--rota:#b992ff}
+.nota{margin:22px 0 0;color:#9aa19f;font-size:14.5px;max-width:860px}
+@media (max-width:860px){.orbita{grid-template-columns:1fr;gap:18px;min-height:0}.partes{grid-template-columns:1fr}}
+@media (max-width:560px){.wrap{padding:22px 16px 26px}.lead{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.passos li{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="topo">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="#f2efe6" stroke-width="2"/><path d="M24 6 28 24 24 42 20 24Z" fill="#f2efe6"/><path d="M6 24 24 20 42 24 24 28Z" fill="#f2efe6" opacity=".55"/><circle cx="24" cy="5" r="2.6" fill="#3ed68c"/><circle cx="42" cy="13" r="2.6" fill="#58c4f6"/><circle cx="6" cy="13" r="2.6" fill="#b992ff"/></svg>
+    Grupo 12 · Projetos I · CESAR School · Status Report 2
+  </p>
+  <h1>Bússola de Fluxo Urbano</h1>
+  <p class="lead">A apresentação do SR2: a maquete de 600 × 400 mm, três rotas com sensores de ultrassom e um totem que aponta a passagem mais recente. Use as setas ou deslize para trocar de slide.</p>
+
+  <div class="deck">
+    <iframe title="Apresentação do SR2 · Bússola de Fluxo Urbano" src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/" allow="fullscreen"></iframe>
+  </div>
+  <p class="linha">
+    <a class="pilula" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Apresentação em tela cheia</a>
+    <a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/" target="_blank" rel="noopener noreferrer">Repositório do protótipo ↗</a>
+  </p>
+
+  <section class="orbita" aria-labelledby="orbita-titulo">
+    <div class="orbita-palco">
+      <img id="orbita-img" src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f00.webp" width="960" height="600" alt="A maquete com as colagens impressas: base com piso de pedra, três sobrados do Recife Antigo e o totem com a rosa dos ventos.">
+    </div>
+    <div>
+      <h2 id="orbita-titulo">A maquete, com a colagem impressa.</h2>
+      <ol class="passos">
+        <li data-de="0"><b>Base de 600 × 400 mm</b>MDF de 3 mm coberto pelo piso de pedra impresso, com as três passagens marcadas.</li>
+        <li class="a" data-de=".3"><b>Três rotas, três sobrados</b>Cada rota tem um HC-SR04 no suporte e um sobrado do Recife Antigo como anteparo.</li>
+        <li class="b" data-de=".6"><b>O totem aponta</b>A rosa dos ventos mostra a rota da passagem mais recente.</li>
+      </ol>
+      <p class="linha ver"><a class="pilula" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/?colagem=1" target="_blank" rel="noopener noreferrer">Girar a maquete no Atlas 3D ↗</a></p>
+    </div>
+    <div class="marcas" aria-hidden="true"></div>
+  </section>
+
+  <nav class="partes" aria-label="Partes do atlas da maquete">
+    <a class="parte a" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/?colagem=1" target="_blank" rel="noopener noreferrer"><strong>Atlas 3D</strong><span>Função, medidas e ligações de cada peça, nas quatro montagens: com servo, um sensor e as duas sem motor.</span><em>Abrir ↗</em></a>
+    <a class="parte b" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-mdf/" target="_blank" rel="noopener noreferrer"><strong>Montagem MDF</strong><span>As peças de corte em MDF 3 mm, por conjunto, com a vista explodida.</span><em>Abrir ↗</em></a>
+    <a class="parte c" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/colagens-personalizadas/" target="_blank" rel="noopener noreferrer"><strong>Colagens</strong><span>Cada arte impressa, na medida, e onde ela vai na maquete.</span><em>Abrir ↗</em></a>
+  </nav>
+  <p class="nota">A maquete é didática: compara passagens detectadas por rota. A aplicação na escala real pede dimensionamento, instalação e avaliação próprios. O ultrassom mede distância e não identifica pessoas.</p>
+</main>
+<script>
+// A órbita acompanha a rolagem da página. Dentro do Google Sites o bloco é um iframe,
+// que não enxerga a rolagem de fora; marcas invisíveis observadas por
+// IntersectionObserver dizem quanto do bloco já passou pela tela. Assim a rolagem
+// da página nunca é capturada pelo bloco (nada de rolagem presa).
+(() => {
+  const BASE = 'https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/';
+  const N = 24, img = document.getElementById('orbita-img'), section = img.closest('.orbita');
+  const steps = [...section.querySelectorAll('.passos li')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frames = Array.from({ length: N }, (_, i) => BASE + 'f' + String(i).padStart(2, '0') + '.webp');
+  const mark = p => steps.forEach(li => li.toggleAttribute('data-ativo', p >= Number(li.dataset.de)));
+  if (still || !('IntersectionObserver' in window)) { mark(1); return; }
+  frames.forEach(src => { const i = new Image(); i.decoding = 'async'; i.src = src; });
+
+  const marks = section.querySelector('.marcas'), M = 40, seen = new Set();
+  for (let i = 0; i < M; i++) { const m = document.createElement('i'); m.style.top = (i / (M - 1) * 100) + '%'; m.dataset.i = i; marks.append(m); }
+  let target = 0, shown = 0, running = false, current = -1;
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) e.isIntersecting ? seen.add(+e.target.dataset.i) : seen.delete(+e.target.dataset.i);
+    if (seen.size) {
+      const first = Math.min(...seen), last = Math.max(...seen);
+      target = Math.min(1, Math.max(0, (first + last) / 2 / (M - 1)));
+    } else {
+      target = target > .5 ? 1 : 0;
+    }
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }, { threshold: 0 });
+  marks.querySelectorAll('i').forEach(m => io.observe(m));
+  // Para conferir sem rolar (testes): section.irPara(0..1).
+  section.irPara = p => { target = Math.min(1, Math.max(0, p)); if (!running) { running = true; requestAnimationFrame(tick); } };
+
+  function tick() {
+    shown += (target - shown) * .18;
+    if (Math.abs(target - shown) < .002) shown = target;
+    const f = Math.round(shown * (N - 1));
+    if (f !== current) { current = f; img.src = frames[f]; }
+    // Câmera: a órbita vem com uma leve aproximação, como um travelling.
+    img.style.transform = `scale(${1 + shown * .1})`;
+    mark(shown);
+    if (shown !== target) requestAnimationFrame(tick); else running = false;
+  }
+})();
+</script>
+</body>
+</html>

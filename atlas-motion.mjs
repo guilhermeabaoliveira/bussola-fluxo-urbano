@@ -37,6 +37,25 @@ export function pulsePanel(panel) {
     { opacity: 1, transform: 'translateY(0)' }], 220);
 }
 
+// The three sheets share one stored theme. The 3D canvases are transparent over the CSS cutting mat.
+export function bindThemeToggle() {
+  const key = 'bussola-atlas-theme';
+  const root = document.documentElement;
+  const button = document.getElementById('theme-toggle');
+  if (!button) return;
+  const sync = () => {
+    const light = root.dataset.theme !== 'dark';
+    button.textContent = light ? 'Escuro' : 'Claro';
+    button.setAttribute('aria-label', light ? 'Ativar tema escuro' : 'Ativar tema claro');
+  };
+  button.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(key, root.dataset.theme); } catch { /* The choice lasts for this visit. */ }
+    sync();
+  });
+  sync();
+}
+
 reducedMotion.addEventListener?.('change', () => {
   if (reducedMotion.matches) for (const animation of running) animation.cancel();
 });

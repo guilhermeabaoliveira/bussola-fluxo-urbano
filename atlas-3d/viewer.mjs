@@ -4,6 +4,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createModel,advance,setStableBlocked} from '../anatomy/model.mjs';
 import {targetPose} from '../anatomy/mechanism.mjs';
 import {bindTheme,getThemeBackground} from './appearance.mjs';
+import {bindTouchControls} from '../atlas-touch.mjs';
+import {VARIANTS,buildVariantExtras,filterNets} from './variantes.mjs';
+import {loadCollage} from './colagem.mjs';
 import {bindLanguage,t,isEnglish,getLanguage,englishGuideSteps,englishDimensionLabels,englishReason} from './i18n.mjs';
 import {englishCatalog} from './catalog-en.mjs';
 
@@ -15,8 +18,11 @@ const bootstrap=$('#atlas-data')?JSON.parse($('#atlas-data').textContent):null;
 const modelUrl='modelos/bancada-completa.glb';
 let catalog={items:[]},manifest={},renderer,scene,camera,controls,model,selected=null,isolated=null,opened=false;
 let meshCount=0,loadError=null,fullscreenFallback=false,detailedItem=null;
-bindTheme(background=>{if(scene)scene.background.set(background);});
+bindTheme(background=>{if(scene)scene.background=background?new THREE.Color(background):null;});
 let atlasReturnState=null;
+const requestedVariant=new URLSearchParams(location.search).get('montagem');
+let variant=VARIANTS[requestedVariant]?requestedVariant:'servo',extras=null,gltfRef=null,collage=null,collageOn=false,collageLoading=null;
+const variantHiddenNames=new Set(),collageCovered=new Set();
 const groups=new Map(), originalMaterials=new Map(), hiddenGroups=new Set();
 const cameraButtons=[...document.querySelectorAll('[data-view]')];
 const cameraViews={iso:[.86,.53,-.91],front:[.3,.23,-1.05],back:[.3,.23,.65],left:[-.65,.23,-.2],right:[1.25,.23,-.2],top:[.3,1.1,-.1999],bottom:[.3,-.9,-.2001]};
@@ -63,7 +69,7 @@ const shellPattern=/base_MDF|tampa|painel|coluna|caixa|parede|disco|totem_frente
 let ghost=false;
 let wiringFilter='all',wiringNet='';
 const wireBindings=new Map();
-let step=0,playing=true,auto=false,autoAt=0,autoIndex=0,queue=[],stopAt=null,complete=false,state=createModel(10),servoAngle=15,clock=0,lastFrame=0;
+let step=0,playing=true,auto=false,autoAt=0,autoIndex=0,queue=[],stopAt=null,complete=false,state=createModel(10),servoAngle=15,clock=0,lastFrame=0,hits=[],live=null;
 const actors=Array.from({length:3},(_,route)=>({route,elapsed:0,active:false,present:false,y:70,lift:0}));
 for(let i=0;i<3;i++)setStableBlocked(state,i,false);
 
@@ -72,7 +78,7 @@ async function loadData(){
   manifest=bootstrap?.manifest??await fetch('./scene-manifest.json').then(r=>{if(!r.ok)throw Error(t('Manifesto HTTP ','Manifest HTTP ')+r.status);return r.json();});
   renderTree();renderBudget();renderWiring();
 }
-function wiringNets(){return manifest.wiring?.nets??[];}
+function wiringNets(){const base=filterNets(manifest.wiring?.nets??[],variant);return VARIANTS[variant].output==='led'&&extras?base.concat(extras.nets):base;}
 function wireLabel(value){
   return isEnglish()?value.replace(/Protoboard/gi,'Breadboard').replace(/FONTE/g,'SUPPLY'):value;
 }
@@ -115,6 +121,7 @@ function localizedItem(item){
   return isEnglish()?translated(item,englishCatalog.items[item.id]):item;
 }
 function renderBudget(){
+  if(!$('#budget'))return;
   const b=isEnglish()?translated(catalog.budget,englishCatalog.budget):catalog.budget??{};
   const min=b.minimumSubtotal??null,recommended=b.recommendedSubtotal??null;
   const quote=t('a cotar','quote required');
@@ -125,6 +132,7 @@ function renderTree(){
   $('#tree').replaceChildren();
   for(const sourceItem of catalog.items??[]){
     const item=localizedItem(sourceItem);
+    if(VARIANTS[variant].hideGroups.includes(item.id))continue;
     if(query&&!`${item.id} ${sourceItem.title} ${item.title} ${englishCatalog.items[item.id]?.title??''}`.toLocaleLowerCase().includes(query))continue;
     const row=document.createElement('div');row.className='part-row';row.setAttribute('role','listitem');row.dataset.id=item.id;row.setAttribute('aria-current',String(selected===item.id));
     const check=document.createElement('input');check.type='checkbox';check.checked=!hiddenGroups.has(item.id);check.setAttribute('aria-label',t('Mostrar ','Show ')+item.title);check.addEventListener('change',()=>{check.checked?hiddenGroups.delete(item.id):hiddenGroups.add(item.id);applyVisibility();});
@@ -152,7 +160,7 @@ function dimensionValue(value,key=''){
   return String(value);
 }
 function dimensionLabel(key){return t(dimensionLabels[key]??key,englishDimensionLabels[key]??key);}
-function dimensionalRows(value){if(value==null)return `<p class="hint">${t('Dimensões pendentes: medir o componente recebido.','Dimensions pending. Measure the component received.')}</p>`;if(typeof value!=='object'||Array.isArray(value))return `<p>${escape(dimensionValue(value))}</p>`;return `<dl class="atlas-dimensions">${Object.entries(value).map(([key,v])=>`<div><dt>${escape(dimensionLabel(key))}</dt><dd>${escape(dimensionValue(v,key))}</dd></div>`).join('')}</dl>`;}
+function dimensionalRows(value){if(value==null)return `<p class="hint">${t('Dimensões pendentes: medir o componente recebido.','Dimensions pending. Measure the component received.')}</p>`;if(typeof value!=='object'||Array.isArray(value))return `<p>${escape(dimensionValue(value))}</p>`;return `<dl class="atlas-dimensions">${Object.entries(value).map(([key,v])=>{const d=dimensionValue(v,key);return `<div${String(d).length>26?' class="longo"':''}><dt>${escape(dimensionLabel(key))}</dt><dd>${escape(d)}</dd></div>`;}).join('')}</dl>`;}
 function rememberAssembly(){if(atlasReturnState)return;atlasReturnState={opened,isolated,hidden:[...hiddenGroups],camera:camera?.position.clone(),target:controls?.target.clone(),cameraView:cameraPreset?.name,wiringFilter,wiringNet,ghost,clip:$('#clip-on').checked};}
 function select(id){
   if(!getItem(id))return;
@@ -171,10 +179,7 @@ function returnAssembly(){
 function renderDetails(activate=true,id=selected){
   const sourceItem=getItem(id);if(!sourceItem)return;
   detailedItem=id;
-  const item=localizedItem(sourceItem),cost=item.additionalCost??{};
-  const originalAllocation=cost.allocation?catalog.costAllocations?.[cost.allocation]:null;
-  const allocation=isEnglish()?translated(originalAllocation,englishCatalog.costAllocations?.[cost.allocation]):originalAllocation;
-  const costText=cost.subtotal!=null?money(cost.subtotal):allocation?`${t('Custo compartilhado, contado uma vez:','Shared cost, counted once:')} ${describe(allocation)}`:t('Não cotado individualmente — consultar orçamento global.','No individual quote. See the overall budget.');
+  const item=localizedItem(sourceItem);
   const summary=[
     [t('Função','Function'),item.function],
     [t('Por que esta peça é necessária','Why this part is needed'),item.necessity??item.function],
@@ -184,10 +189,10 @@ function renderDetails(activate=true,id=selected){
     ...(item.verification?[[t('Conferência do componente','Component verification'),item.verification]]:[])
   ].map(([title,value])=>`<div class="detail-row"><b>${title}</b><p>${escape(value==null||value===''?t('Informação pendente no catálogo; conferir antes de fabricar.','Catalog information pending. Check before fabrication.'):describe(value))}</p></div>`).join('');
   const measurements=`<div class="detail-row"><b>${t('Dimensões propostas e referências','Proposed dimensions and references')}</b>${dimensionalRows(item.dimensionsMm)}</div>${item.modelDimensionsMm?`<details class="atlas-measures" open><summary>${t('Medidas representadas no modelo (mm)','Dimensions shown in the model (mm)')}</summary>${dimensionalRows(item.modelDimensionsMm)}</details>`:''}${item.reservationEnvelope?`<details class="atlas-measures"><summary>${t('Reserva de montagem — não confundir com medida da peça','Assembly clearance — distinct from component dimensions')}</summary>${dimensionalRows(item.reservationEnvelope)}</details>`:''}`;
-  $('#part-inspector').innerHTML=`<div class="atlas-part-heading"><span class="eyebrow">${t('INSPEÇÃO 3D · PEÇA ISOLADA','3D INSPECTION · ISOLATED COMPONENT')}</span><h2 id="part-title" tabindex="-1">${escape(item.title)}</h2><button id="back-assembly">${t('← Voltar à montagem','← Back to assembly')}</button></div><p class="hint">${t('Gire, aproxime e examine a peça nesta cena. Dimensões são da proposta ou referências do catálogo; medir o exemplar real. Campos pendentes não são medidas confirmadas.','Orbit and zoom in to inspect this part. Dimensions are proposed or taken from the catalog. Measure the actual part. Pending dimensions are still unconfirmed.')}</p>${summary}${measurements}`;
+  $('#part-inspector').innerHTML=`<div class="atlas-part-heading"><span class="eyebrow">${t('Inspeção 3D · peça isolada','3D inspection · isolated component')}</span><h2 id="part-title" tabindex="-1">${escape(item.title)}</h2><button id="back-assembly">${t('← Voltar à montagem','← Back to assembly')}</button></div><p class="hint">${t('Gire, aproxime e examine a peça nesta cena. Dimensões são da proposta ou referências do catálogo; medir o exemplar real. Campos pendentes não são medidas confirmadas.','Orbit and zoom in to inspect this part. Dimensions are proposed or taken from the catalog. Measure the actual part. Pending dimensions are still unconfirmed.')}</p>${summary}${measurements}`;
   $('#back-assembly').onclick=returnAssembly;
   if(activate){$('#part-inspector').hidden=false;$('.stage-wrap').classList.add('atlas-inspecting');$('#part-title').focus({preventScroll:true});}
-  $('#details').innerHTML=`<h2>${escape(item.title)}</h2><p>${t('Vista isolada e descrição abertas junto ao modelo 3D.','The isolated part and its description open next to the 3D model.')}</p><div class="buttons"><button id="focus-part">${t('Aproximar peça','Zoom to part')}</button><button id="un-isolate">${t('Voltar à montagem')}</button></div><details><summary>${t('Custo e arquivos desta peça','Cost and files for this part')}</summary><div class="detail-row"><b>${t('Custo de referência','Estimated cost')}</b><p>${escape(costText)}</p></div><div class="detail-row"><b>${t('Limite da referência','Estimate limitations')}</b><p>${escape(describe(cost.confidence))}</p></div><p><a href="modelos/${escape(item.id)}.blend" download>Blender</a> · <a href="modelos/${escape(item.id)}.glb" download>GLB</a></p></details>`;
+  $('#details').innerHTML=`<h2>${escape(item.title)}</h2><p>${t('Vista isolada e descrição abertas junto ao modelo 3D.','The isolated part and its description open next to the 3D model.')}</p><div class="buttons"><button id="focus-part">${t('Aproximar peça','Zoom to part')}</button><button id="un-isolate">${t('Voltar à montagem')}</button></div><details><summary>${t('Arquivos desta peça','Files for this part')}</summary><p><a href="modelos/${escape(item.id)}.blend" download>Blender</a> · <a href="modelos/${escape(item.id)}.glb" download>GLB</a></p></details>`;
   $('#focus-part').onclick=()=>{focus(groups.get(selected));$('.stage-wrap').scrollIntoView({block:'start',behavior:still.matches?'auto':'smooth'});};$('#un-isolate').onclick=returnAssembly;
 }
 function applyVisibility(){
@@ -196,7 +201,17 @@ function applyVisibility(){
   model.traverse(o=>{if(!o.isMesh)return;let owner=o;while(owner&&!groups.has(owner.name))owner=owner.parent;const selectedGroup=groups.get(isolated);o.visible=!hiddenGroups.has(owner?.name)&&(!opened||!o.userData.shell)&&(!isolated||owner===selectedGroup||isDescendantOf(owner,selectedGroup));});
   model.traverse(o=>{if(!o.isMesh||!o.visible)return;const net=wireBindings.get(o.name);if(net&&!wiringMatches(net))o.visible=false;});
   model.traverse(o=>{if(!o.isMesh)return;const original=originalMaterials.get(o);if(!original)return;const mats=(Array.isArray(original)?original:[original]).map(m=>{const copy=m.clone();if(ghost&&(o.userData.shell||o.parent===groups.get('base')||o.parent===groups.get('totem'))){copy.transparent=true;copy.opacity=.18;copy.depthWrite=false;}return copy;});disposeTransientMaterials(o);o.material=Array.isArray(original)?mats:mats[0];});
+  applyVariantVisibility();
   syncAssemblyLabel();
+}
+function applyVariantVisibility(){
+  const hide=new Set(VARIANTS[variant].hideGroups);
+  model.traverse(o=>{if(!o.isMesh)return;
+    for(let p=o;p&&p!==model;p=p.parent){if(hide.has(p.name)||variantHiddenNames.has(p.name)){o.visible=false;break;}}
+    if(o.userData.coating)o.visible=o.visible&&collageOn;
+    else if(collageOn&&collageCovered.has(o))o.visible=false;
+  });
+  if(extras){if(VARIANTS[variant].output!=='led')extras.ledsGroup.traverse(o=>{if(o.isMesh)o.visible=false;});if(!VARIANTS[variant].powerBank||isolated)extras.powerGroup.traverse(o=>{if(o.isMesh)o.visible=false;});}
 }
 function syncAssemblyLabel(){$('#open-build').textContent=opened?t('Fechar construção','Close assembly'):t('Abrir construção');}
 function isDescendantOf(object,parent){if(!object||!parent)return false;let o=object.parent;while(o){if(o===parent)return true;o=o.parent;}return false;}
@@ -223,10 +238,18 @@ function setCameraPreset(name){
   for(const button of cameraButtons)button.setAttribute('aria-pressed',String(button.dataset.view===name));
 }
 function stopCameraMotion(){cameraMotion=null;}
-function view(name){if(!camera)return;stopCameraMotion();controls.target.set(.3,.07,-.2);camera.position.set(...(cameraViews[name]??cameraViews.iso));camera.up.set(0,1,0);controls.update();if(isolated&&groups.has(isolated))focus(groups.get(isolated),true);setCameraPreset(cameraViews[name]?name:'iso');cameraReadout();}
+function assemblyPose(name){
+  const target=new THREE.Vector3(.3,.07,-.2);
+  const offset=new THREE.Vector3(...(cameraViews[name]??cameraViews.iso)).sub(target);
+  const aspect=stage.clientWidth/stage.clientHeight;
+  const distance=offset.length()*Math.max(1,1/aspect);
+  offset.setLength(Math.min(distance,controls.maxDistance));
+  return {target,position:offset.add(target)};
+}
+function view(name){if(!camera)return;stopCameraMotion();const {target,position}=assemblyPose(name);controls.target.copy(target);camera.position.copy(position);camera.up.set(0,1,0);controls.update();if(isolated&&groups.has(isolated))focus(groups.get(isolated),true);setCameraPreset(cameraViews[name]?name:'iso');cameraReadout();}
 function moveToView(name){
   if(!camera||still.matches){view(name);return;}
-  const target=new THREE.Vector3(.3,.07,-.2),position=new THREE.Vector3(...cameraViews[name]);
+  const {target,position}=assemblyPose(name);
   const group=groups.get(isolated);
   const pose=group?fittedPose(group,position.clone().sub(target).normalize(),stage.clientWidth/stage.clientHeight):null;
   const fromTarget=controls.target.clone();
@@ -259,14 +282,14 @@ function syncSimulationControls(){
   autoButton.textContent=auto?t('Parar auto','Stop auto'):t('Iniciar auto');
   autoButton.setAttribute('aria-pressed',String(auto));
 }
-function begin(route){if(actors[route].active)return;if(complete){complete=false;stopAt=null;playing=true;syncSimulationControls();}const t=actors[route];Object.assign(t,{elapsed:0,active:true,present:false,y:70,lift:0});}
-function reset(){state=createModel(10);for(let i=0;i<3;i++)setStableBlocked(state,i,false);for(const t of actors)Object.assign(t,{elapsed:0,active:false,present:false,y:70,lift:0});clock=0;servoAngle=15;queue=[];stopAt=null;complete=false;updateSimulation(0);}
+function begin(route){if(actors[route].active||!VARIANTS[variant].routes.includes(route))return;if(complete){complete=false;stopAt=null;playing=true;syncSimulationControls();}const t=actors[route];Object.assign(t,{elapsed:0,active:true,present:false,y:70,lift:0});}
+function reset(){state=createModel(10);for(let i=0;i<3;i++)setStableBlocked(state,i,false);for(const t of actors)Object.assign(t,{elapsed:0,active:false,present:false,y:70,lift:0});clock=0;servoAngle=15;hits=[];live=null;queue=[];stopAt=null;complete=false;updateSimulation(0);}
 function demo(){auto=false;reset();playing=true;stopAt=12;queue=[{at:0,r:0},{at:0,r:1},{at:0,r:2},{at:3.65,r:1},{at:3.65,r:2},{at:7.3,r:1}];syncSimulationControls();}
 const guideSteps=[
   {title:'A montagem que o grupo vai construir',copy:'A maquete física reúne uma base de 60 × 40 cm, três células de leitura, alvos manuais, Arduino e um totem com ponteiro. O modelo 3D permite examinar como essas peças se montam. A Bússola compara as passagens registradas em três rotas durante uma janela de 10 segundos. Indica a rota com mais eventos quando há um vencedor. Sem eventos, ou com empate sem indicação anterior elegível, fica neutra. Esse indicador não garante segurança nem identifica pessoas.'},
   {title:'Uma bancada de 600 × 400 mm',copy:'A cena apresenta a proposta da bancada em suas proporções, com medidas em milímetros e modelo 1:1 da montagem. Não é uma reprodução em escala de uma cidade: sensores, alvos e totem permitem demonstrar o mecanismo em mesa.'},
-  {title:'Uma passagem por ciclo do alvo',copy:'O exemplo inicia agora: A recebe 1 passagem, B recebe 3 e C recebe 2. Cada alvo plano representa uma passagem por ciclo; não representa uma pessoa identificada. Após o fechamento aos 10 segundos, o ponteiro indica B a 90°. Aguarde a pausa aos 12 segundos para conferir o resultado antes de avançar. Na montagem física, o alvo é movimentado pela pega: borda inferior a 30 mm, percurso do centro de Y = 70 a 275 mm e retorno elevado 80 mm. O movimento mostrado representa essa operação manual; não existe motor transportando os alvos.'},
-  {title:'Da leitura ao movimento do ponteiro',copy:'A construção está aberta para observar os cabos, a UNO e o servo atrás do mostrador. Os sensores enviam leituras à UNO; ao fechar a janela, o servo move o ponteiro. Gire a montagem ou use a vista de baixo para acompanhar o cabeamento. Ecos, interferência e comportamento elétrico ainda exigem ensaios físicos.'},
+  {title:'Uma passagem por ciclo do alvo',copy:'O exemplo inicia agora: A recebe 1 passagem, B recebe 3 e C recebe 2. Cada alvo plano representa uma passagem por ciclo; não representa uma pessoa identificada. A cada passagem o ponteiro vai para a rota dela; a última é B, então ele termina em B (90°). Aguarde a pausa aos 12 segundos para conferir o resultado antes de avançar. Na montagem física, o alvo é movimentado pela pega: borda inferior a 30 mm, percurso do centro de Y = 70 a 275 mm e retorno elevado 80 mm. O movimento mostrado representa essa operação manual; não existe motor transportando os alvos.'},
+  {title:'Da leitura ao movimento do ponteiro',copy:'A construção está aberta para observar os cabos, a UNO e o servo atrás do mostrador. Os sensores enviam leituras à UNO; a cada passagem registrada, o servo leva o ponteiro para aquela rota. Na escala real, a decisão passa a usar a janela de 10 s. Gire a montagem ou use a vista de baixo para acompanhar o cabeamento. Ecos, interferência e comportamento elétrico ainda exigem ensaios físicos.'},
   {title:'Examine o sensor da rota A',copy:'O sensor A está isolado e enquadrado. Gire e aproxime a peça; a descrição junto ao modelo apresenta sua função, material e medidas de referência. Use “Voltar à montagem” para reintegrá-lo. Você também pode selecionar outras peças na cena ou na árvore.'}
 ];
 let guideIndex=-1,guideTransitions=[];
@@ -289,7 +312,7 @@ function renderGuideText(){
   $('#guide-start').textContent=guideIndex<0?t('Explorar a montagem'):t('Recomeçar exploração','Restart tour');
   if(guideIndex<0)return;
   const entry=(isEnglish()?englishGuideSteps:guideSteps)[guideIndex];
-  $('#guide-step-status').textContent=t(`ETAPA ${guideIndex+1} DE ${guideSteps.length}`,`STEP ${guideIndex+1} OF ${guideSteps.length}`);
+  $('#guide-step-status').textContent=t(`Etapa ${guideIndex+1} de ${guideSteps.length}`,`Step ${guideIndex+1} of ${guideSteps.length}`);
   $('#guide-title').textContent=entry.title;
   $('#guide-copy').textContent=entry.copy;
 }
@@ -319,16 +342,21 @@ document.querySelectorAll('[data-guide-step]').forEach(button=>button.onclick=()
 
 function updateSimulation(dt){
   if(playing){clock=stopAt===null?clock+dt:Math.min(stopAt,clock+dt);advance(state,clock);
-    for(const t of actors){if(!t.active)continue;if($('#hold').checked&&t.present)continue;t.elapsed=Math.min(3.6,t.elapsed+dt);const p=targetPose(t.elapsed);t.y=p.y;t.lift=p.lift;if(p.present!==t.present){setStableBlocked(state,t.route,p.present);t.present=p.present;}if(t.elapsed>=3.6)t.active=false;}
+    for(const t of actors){if(!t.active)continue;if($('#hold').checked&&t.present)continue;t.elapsed=Math.min(3.6,t.elapsed+dt);const p=targetPose(t.elapsed);t.y=p.y;t.lift=p.lift;if(p.present!==t.present){if(setStableBlocked(state,t.route,p.present))hits.push({at:clock,r:t.route});t.present=p.present;}if(t.elapsed>=3.6)t.active=false;}
     while(queue.length&&clock>=queue[0].at)begin(queue.shift().r);
-    if(auto&&clock>=autoAt){const r=[0,1,2,1,2,1][autoIndex++%6];begin(r);autoAt=clock+3.65;}
+    if(auto&&clock>=autoAt){const order=[0,1,2,1,2,1].filter(r=>VARIANTS[variant].routes.includes(r));const r=order[autoIndex++%order.length];begin(r);autoAt=clock+3.65;}
     if(stopAt!==null&&clock>=stopAt){complete=true;stopAt=null;playing=false;syncSimulationControls();}
   }
   for(const actor of actors){const g=groups.get('alvo_'+'ABC'[actor.route]);if(g){g.position.y=actor.lift/1000;g.position.z=-actor.y/1000;}}
   const angle=servoCommand();servoAngle=still.matches?angle:servoAngle+(angle-servoAngle)*(1-Math.exp(-dt/.25));const needle=groups.get('ponteiro');if(needle)needle.rotation.z=THREE.MathUtils.degToRad(servoAngle-90);
+  if(extras){const lit=VARIANTS[variant].output==='led'?live:null;extras.leds.forEach((m,i)=>{const on=lit===i;m.emissiveIntensity=on?2.2:0;m.color.set(m.userData.base).multiplyScalar(on?1:.42);m.opacity=on?1:.92;extras.halos[i].material.opacity=on?.95:0;});}
   renderSimulation();
 }
-const servoCommand=()=>state.winner===null?15:[40,90,140][state.winner];
+// Modo maquete (MODO_MAQUETE=true no firmware): cada passagem contada leva o ponteiro para a rota dela.
+// A janela de 10 s fica para a escala real. Antes da primeira passagem: neutro (15°).
+function recent(){const c=[0,0,0];for(const h of hits)c[h.r]++;return c;}
+function liveWinner(){return hits.length?hits[hits.length-1].r:null;}
+const servoCommand=()=>{live=liveWinner();return live===null?15:[40,90,140][live];};
 function renderSimulation(){
   for(const {route,present,lift,active} of actors){
     const letter='ABC'[route],count=state.counts[route];
@@ -336,32 +364,71 @@ function renderSimulation(){
     const motion=lift>0?t('retorno elevado','raised for return'):active?t('deslizando','sliding'):t('estacionado','parked');
     const events=count===1?t('evento','event'):t('eventos','events');
     $('#state-'+letter).textContent=`${letter}: ${presence} ${t('cm ideais','cm ideal')} · ${count} ${events} · ${motion}`;
-    document.querySelector(`[data-move="${route}"]`).disabled=active;
+    document.querySelector(`[data-move="${route}"]`).disabled=active||!VARIANTS[variant].routes.includes(route);
   }
-  const phase=state.closedAt===null?t('Coletando passagens — ponteiro aguarda fechamento','Counting passages — pointer waits for the window to close'):t('Ponteiro indica a última janela encerrada','Pointer indicates the last closed window');
-  $('#window-phase').textContent=`${phase} · ${t('próxima decisão em','next decision in')} ${Math.max(0,10-(clock-state.start)).toFixed(1)} s`;
-  const last=state.lastCounts?state.lastCounts.join('/'):t('aguardando fechamento','waiting to close');
-  const reason=isEnglish()?englishReason(state.reason):state.reason;
-  const result=`${t('Janela atual','Current window')} ${state.counts.join('/')} · ${t('última:','last:')} ${last} · ${reason}${complete?t(' · Exemplo concluído; resultado mantido.',' · Demo complete. Result retained.'):''}`;
+  const c=recent(),who=live===null?t('neutro','neutral'):t('via ','route ')+'ABC'[live];
+  const output=VARIANTS[variant].output;
+  $('#window-phase').textContent=output==='led'?t('Modo maquete — o LED da rota acende a cada passagem','Bench mode — the route LED lights on every passage'):output==='serial'?t('Teste de um sensor — a leitura aparece no Monitor Serial','Single-sensor test — readings show on the Serial Monitor'):t('Modo maquete — o ponteiro vai para a rota de cada passagem','Bench mode — the pointer moves to the route of every passage');
+  const shown=output==='led'?`${t('LED aceso:','LED lit:')} ${live===null?t('nenhum','none'):'ABC'[live]}`:output==='serial'?t('Monitor Serial a 9600 baud','Serial Monitor at 9600 baud'):`${t('ponteiro:','pointer:')} ${who}`;
+  const result=`${t('Passagens','Passages')} A ${c[0]}${output==='serial'?'':` · B ${c[1]} · C ${c[2]}`} · ${shown}${complete?t(' · Exemplo concluído; resultado mantido.',' · Demo complete. Result retained.'):''}`;
   if($('#sim-status').textContent!==result)$('#sim-status').textContent=result;
   const time=t(clock.toFixed(1).replace('.',','),clock.toFixed(1));
-  $('#sim-clock').textContent=`${t('Tempo:','Time:')} ${time} s · ${t('janela de 10 s','10 s window')} · ${t('comando servo','servo command')} ${servoCommand()}° · ${t('ponteiro','pointer')} ${servoAngle.toFixed(0)}°`;
+  $('#sim-clock').textContent=output==='servo'?`${t('Tempo:','Time:')} ${time} s · ${t('modo maquete','bench mode')} · ${t('comando servo','servo command')} ${servoCommand()}° · ${t('ponteiro','pointer')} ${servoAngle.toFixed(0)}°`:output==='led'?`${t('Tempo:','Time:')} ${time} s · ${t('modo maquete','bench mode')} · D9 ${live===0?'HIGH':'LOW'} · D10 ${live===1?'HIGH':'LOW'} · D11 ${live===2?'HIGH':'LOW'}`:`${t('Tempo:','Time:')} ${time} s · TRIG D2 · ECHO D3 · ${actors[0].present?'8 cm':'14 cm'}`;
 }
 async function initScene(){
-  scene=new THREE.Scene();scene.background=new THREE.Color(getThemeBackground());
-  camera=new THREE.PerspectiveCamera(42,1,.005,15);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;renderer.localClippingEnabled=true;stage.append(renderer.domElement);
+  scene=new THREE.Scene();const themeBackground=getThemeBackground();scene.background=themeBackground?new THREE.Color(themeBackground):null;
+  camera=new THREE.PerspectiveCamera(42,1,.005,15);renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setClearColor(0x000000,0);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;renderer.localClippingEnabled=true;stage.append(renderer.domElement);
   controls=new OrbitControls(camera,renderer.domElement);controls.mouseButtons.MIDDLE=THREE.MOUSE.ROTATE;controls.mouseButtons.RIGHT=THREE.MOUSE.PAN;controls.enableDamping=true;controls.dampingFactor=.09;controls.minDistance=.045;controls.maxDistance=3;controls.minPolarAngle=.001;controls.maxPolarAngle=Math.PI-.001;controls.screenSpacePanning=true;controls.addEventListener('change',cameraReadout);controls.addEventListener('start',stopCameraMotion);
+  bindTouchControls({host:stage,canvas:renderer.domElement,controls,camera,THREE,onMove:stopCameraMotion,afterMove:cameraReadout});
   scene.add(new THREE.HemisphereLight('#dbeaff','#34445a',2.5));const sun=new THREE.DirectionalLight('#fff2dd',3.5);sun.position.set(1,2,1);scene.add(sun);const fill=new THREE.DirectionalLight('#9ecaff',2);fill.position.set(-1,.4,-1);scene.add(fill);
   const underside=new THREE.DirectionalLight('#e6efff',2.8);underside.position.set(.3,-1,-.2);scene.add(underside);
   const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(stage);resize();view('iso');
   let down;renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});renderer.domElement.addEventListener('pointerup',e=>{if(e.button===0&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5)pointerClick(e);down=null;});
   const loader=new GLTFLoader();let gltf;if(bootstrap?.glbBase64){const b=Uint8Array.from(atob(bootstrap.glbBase64),c=>c.charCodeAt(0));gltf=await loader.parseAsync(b.buffer,'');}else gltf=await loader.loadAsync('./'+modelUrl);
-  model=gltf.scene;$('#guide-start').disabled=false;scene.add(model);model.updateMatrixWorld(true);
+  model=gltf.scene;gltfRef=gltf;$('#guide-start').disabled=false;scene.add(model);model.updateMatrixWorld(true);
   for(const id of manifest.groups??catalog.items.map(x=>x.id)){const g=model.getObjectByName(id);if(g)groups.set(id,g);}
+  try{extras=buildVariantExtras(THREE,model,manifest);model.add(extras.ledsGroup,extras.powerGroup);model.updateMatrixWorld(true);}catch(error){console.warn('Montagens sem motor:',error);extras=null;}
   model.traverse(o=>{if(o.isMesh){meshCount++;originalMaterials.set(o,o.material);o.userData.shell=shellPattern.test(o.name)&&isDescendantOf(o,groups.get('totem'));if(/base_MDF|tampa_tecnica|cobertura_tecnica/i.test(o.name))o.userData.shell=true;}});
   syncDataStatus();
-  renderLayers();applyVisibility();updateSimulation(0);$('#guide-start').disabled=false;
+  renderLayers();setVariant(variant,false);updateSimulation(0);$('#guide-start').disabled=false;
+  for(const b of document.querySelectorAll('[data-variant]'))b.disabled=false;if($('#colagem'))$('#colagem').disabled=false;
+  // ?colagem=1 abre já com a colagem impressa (link do Google Sites).
+  if($('#colagem')&&new URLSearchParams(location.search).get('colagem')==='1')toggleCollage();
 }
+function renderVariant(){
+  const v=VARIANTS[variant];
+  document.querySelectorAll('[data-variant]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.variant===variant)));
+  $('#montagem-nota').textContent=t(...v.note);
+  const list=$('#variant-parts');list.replaceChildren();
+  for(const[pt,en,qty]of v.parts){const row=document.createElement('li');const name=document.createElement('span');name.textContent=t(pt,en);const q=document.createElement('b');q.textContent=typeof qty==='number'?`${qty} ×`:t(qty,qty.replace('pacote','pack'));row.append(q,name);list.append(row);}
+  const link=$('#variant-folder');link.href=v.folder;link.textContent=t('Código, guia e ligações desta montagem','Code, guide and wiring for this build');
+  const servoButton=document.querySelector('[data-circuit="servo"]');if(servoButton)servoButton.hidden=v.output!=='servo';
+}
+function setVariant(name,resetSim=true){
+  if(!VARIANTS[name])return;variant=name;
+  variantHiddenNames.clear();const kept=new Set(filterNets(manifest.wiring?.nets??[],variant).map(n=>n.id));
+  for(const net of manifest.wiring?.nets??[])if(!kept.has(net.id))for(const n of net.objectNames??[net.id])variantHiddenNames.add(n);
+  if(isolated&&VARIANTS[name].hideGroups.includes(isolated))returnAssembly();
+  if(wiringFilter==='servo'&&VARIANTS[name].output!=='servo')wiringFilter='all';
+  if(resetSim)reset();
+  renderVariant();renderWiring();renderTree();if(model)applyVisibility();
+  const url=new URL(location.href);if(name==='servo')url.searchParams.delete('montagem');else url.searchParams.set('montagem',name);history.replaceState(history.state,'',url);
+}
+async function toggleCollage(){
+  const button=$('#colagem');
+  if(!collage){
+    if(collageLoading)return;button.disabled=true;button.setAttribute('aria-busy','true');$('#load-status').textContent=t('Aplicando as colagens impressas…','Applying the printed decals…');
+    collageLoading=loadCollage({THREE,gltf:gltfRef,model,renderer,partsUrl:new URL('../colagens-personalizadas/pecas.json',location.href).href});
+    try{collage=await collageLoading;for(const node of collage.covered)node.traverse(o=>{if(o.isMesh)collageCovered.add(o);});}
+    catch(error){collageLoading=null;button.disabled=false;button.removeAttribute('aria-busy');$('#load-status').textContent=t('As colagens não abriram: ','The decals did not load: ')+error.message;return;}
+    button.disabled=false;button.removeAttribute('aria-busy');
+  }
+  collageOn=!collageOn;button.setAttribute('aria-pressed',String(collageOn));
+  $('#load-status').textContent=collageOn?t(`Colagem impressa aplicada · ${collage.applied} de ${collage.expected} faces`,`Printed decals applied · ${collage.applied} of ${collage.expected} faces`):t('Montagem sem colagem','Build without decals');
+  applyVisibility();
+}
+document.querySelectorAll('[data-variant]').forEach(b=>b.addEventListener('click',()=>setVariant(b.dataset.variant)));
+$('#colagem')?.addEventListener('click',toggleCollage);
 function syncDataStatus(){
   if(loadError){
     $('#load-status').textContent=t('Falha ao iniciar 3D: ','Could not start 3D: ')+loadError;
@@ -378,9 +445,10 @@ function syncPresentation(){
   $('#presentation').setAttribute('aria-pressed',String(on));
 }
 function renderLanguage(){
-  const panels=['#budget','#part-inspector','#details'];
+  const panels=['#part-inspector','#details'].filter(selector=>$(selector));
   const expanded=panels.map(selector=>[...$(selector).querySelectorAll('details')].map(details=>details.open));
   if(catalog.items.length){renderTree();renderBudget();}
+  renderVariant();
   if(manifest.wiring)renderWiring();
   if(detailedItem)renderDetails(false,detailedItem);
   for(const [index,selector] of panels.entries()){
