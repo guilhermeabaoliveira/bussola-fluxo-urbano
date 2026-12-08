@@ -233,7 +233,7 @@ export function createScene(canvas, opts = {}) {
   function inst(name, list, o = {}) { const M = MODELS?.[name]; if (!M || !list.length) return [];
     return M.parts.map(p => { const mat = o.off && p.mat.emissiveIntensity > 0 ? Object.assign(p.mat.clone(), { emissiveIntensity: 0 }) : p.mat;
       const im = new THREE.InstancedMesh(p.geo, mat, list.length); im.userData.shared = true;
-      list.forEach((t, i) => { _q.setFromEuler(_e.set(0, t.ry || 0, 0)); const sc = t.s || 1; _m.compose(V(t.x, t.y || 0, t.z), _q, V(sc, sc, sc)); im.setMatrixAt(i, _m.clone().multiply(p.mtx)); });
+      list.forEach((t, i) => { _q.setFromEuler(_e.set(0, t.ry || 0, 0)); const sc = t.s || 1; _m.compose(V(t.x, t.y || 0, t.z), _q, V(t.sx ?? sc, t.sy ?? sc, t.sz ?? sc)); im.setMatrixAt(i, _m.clone().multiply(p.mtx)); });
       im.castShadow = o.shadow !== false; im.receiveShadow = true; im.frustumCulled = false; (o.into || world).add(im);
       if (/^Leaf/.test(p.mat.name) && !foliage.includes(p.mat)) foliage.push(p.mat); return im; }); }
   const nearRoute = (p, d) => routes.some(r => { for (let i = 0; i < r.length - 1; i++) { const [ax, az] = r[i], [bx, bz] = r[i + 1], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - az) * dz) / L)); if (Math.hypot(p[0] - ax - t * dx, p[1] - az - t * dz) < d) return true; } return false; });
@@ -383,15 +383,31 @@ export function createScene(canvas, opts = {}) {
     // Street View (entorno da San Martin): casas e lojas térreas coladas na calçada, platibanda reta, portas de enrolar, toldos de zinco, barrado escuro, cores saturadas e gastas
     const FAC = [0xd9b955, 0x8cb596, 0xd6ccb4, 0xdc9fb0, 0x98bcd2, 0xc4bdb0, 0x6f9f68, 0xd38a58, 0xe2ddd2, 0xb9c76a];
     const metal = [], HOUSE_GLB = ['casa_nordeste', 'sobrado', 'sobrado', 'bodega', 'casa_varanda', 'casa_nordeste'], hl = {};
-    const LOT1 = ['casa_nordeste', 'casa_nordeste', 'bodega', 'casa_varanda'], LOT2 = ['sobrado'];
-    for (const lo of s.lots || []) { if (!MODELS) break; const n = Math.max(1, Math.round(lo.w / 8.6)), wi = lo.w / n, fx = Math.cos(lo.rot), fz = -Math.sin(lo.rot), nv = V(Math.sin(lo.rot), 0, Math.cos(lo.rot));
-      for (let k = 0; k < n; k++) { const nm = pick(lo.pav >= 2 ? LOT2 : LOT1), M = MODELS[nm], sc = Math.min(1.05, (wi - .15) / M.size.x), off = (k + .5) * wi - lo.w / 2;
-        const c = V(lo.m[0] + fx * off, 0, lo.m[1] + fz * off).addScaledVector(nv, -M.size.z * sc / 2 + .2); (hl[nm] ||= []).push({ x: c.x, z: c.z, ry: lo.rot, s: sc }); } }
+    // Fachadas ilustrativas; o contorno e a altura das paredes continuam vindo do ESIG.
+    for (const lo of s.lots || []) { if (!MODELS) break;
+      const n = Math.max(1, Math.round(lo.w / 8.6)), wi = lo.w / n, fx = Math.cos(lo.rot), fz = -Math.sin(lo.rot), nv = V(Math.sin(lo.rot), 0, Math.cos(lo.rot));
+      for (let k = 0; k < n; k++) {
+        const nm = lo.pav >= 2 ? 'sobrado' : /MISTO|COMERCIAL|LOJA/.test(lo.tipo || '') ? 'bodega' : lo.depth > 14 ? 'casa_varanda' : 'casa_nordeste';
+        const M = MODELS[nm]; if (!M) continue;
+        const sx = Math.min(1.05, (wi - .15) / M.size.x), sz = Math.min(sx, Math.max(2, lo.depth - .4) / M.size.z), off = (k + .5) * wi - lo.w / 2;
+        const c = V(lo.m[0] + fx * off, 0, lo.m[1] + fz * off).addScaledVector(nv, -M.size.z * sz / 2 + .2);
+        const footprint = (s.bldgs || []).find(b => insidePolygon([c.x, c.z], b.pts));
+        // Evita sobreposição sem alongar portas e janelas; prevalece o volume cadastral.
+        if (footprint && footprint.h + .16 >= M.size.y * sx * .76) continue;
+        const sy = sx;
+        (hl[nm] ||= []).push({ x: c.x, z: c.z, ry: lo.rot, sx, sy, sz });
+      }
+    }
     if (s.bldgs) { const walls = [], tops = [];
-      for (const b of s.bldgs) { const sh = new THREE.Shape(b.pts.map(([x, z]) => new THREE.Vector2(x, z)));
-        walls.push(tint(new THREE.ExtrudeGeometry(sh, { depth: b.h, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, b.h, 0), pick(FAC)));
-        tops.push(tint(new THREE.ShapeGeometry(sh).rotateX(Math.PI / 2).translate(0, b.h + .03, 0), pick([0x9a4e36, 0xa8573b, 0x8d6a5a, 0x7c7f86, 0xb7633f]))); }
-      world.add(merged(walls, flatMat(), [true, true])); world.add(merged(tops, flatMat({ side: THREE.DoubleSide }))); }
+      for (const b of s.bldgs) {
+        // x,-z seguido de -90 graus preserva o footprint e deixa a face superior voltada para cima.
+        const sh = new THREE.Shape(b.pts.map(([x, z]) => new THREE.Vector2(x, -z)));
+        walls.push(tint(new THREE.ExtrudeGeometry(sh, { depth: b.h, bevelEnabled: false }).rotateX(-Math.PI / 2), pick(FAC)));
+        tops.push(tint(new THREE.ExtrudeGeometry(sh, { depth: .16, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, b.h, 0), 0x827d72));
+      }
+      if (walls.length) world.add(merged(walls, flatMat(), [true, true]));
+      if (tops.length) world.add(merged(tops, flatMat(), [true, true]));
+    }
     for (const hs of s.houses || []) { const [hx, hz] = hs.p, hry = hs.rot + (hs.side > 0 ? Math.PI / 2 : -Math.PI / 2);
       if (s.lots) continue;
       if (MODELS && Math.hypot(hx - J.x, hz - J.z) < 95) { const nm = pick(HOUSE_GLB), M = MODELS[nm], sc = Math.min(1, 8.4 / M.size.x), n = V(Math.sin(hry), 0, Math.cos(hry));
@@ -487,7 +503,8 @@ export function createScene(canvas, opts = {}) {
     // Estações medidas ao longo de cada percurso, não uma distância comum aos três ramos.
     sensors = routes.map((r, i) => {
       const firstBend = Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]);
-      const station = isPark ? s.sensorD : i === 1 ? 28 : firstBend + 3;
+      const secondSegment = Math.hypot(r[2][0] - r[1][0], r[2][1] - r[1][1]);
+      const station = isPark ? s.sensorD : firstBend + secondSegment + (i === 1 ? 6 : 3);
       const { p, d } = along(r, station), lateral = V(-d.z, 0, d.x);
       const candidates = [-1, 1].map(side => {
         const q = p.clone().addScaledVector(lateral, side * 3.2);
@@ -576,8 +593,8 @@ export function createScene(canvas, opts = {}) {
     const center = sensors.reduce((sum, s) => sum.add(s.base), V()).multiplyScalar(1 / Math.max(1, sensors.length)).setY(1.8);
     const lateral = sensors.map(s => s.base.clone().sub(center).dot(right));
     const forward = sensors.map(s => s.base.clone().sub(center).dot(fwd));
-    const width = Math.max(...lateral) - Math.min(...lateral) + 12, depth = Math.max(...forward) - Math.min(...forward) + 10;
-    const tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), freeWidth = cam.aspect > 1.2 ? .60 : .84;
+    const width = Math.max(...lateral) - Math.min(...lateral) + 30, depth = Math.max(...forward) - Math.min(...forward) + 10;
+    const tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), freeWidth = cam.aspect > 1.2 ? .48 : .70;
     const distance = Math.max(50, width / (2 * tan * cam.aspect * freeWidth), depth / (2 * tan * .62));
     const drift = Math.sin((t - seekT) * .1) * .3;
     return [center.clone().addScaledVector(fwd, -distance * .82).addScaledVector(right, drift).setY(center.y + distance * .57), center];
@@ -610,7 +627,7 @@ export function createScene(canvas, opts = {}) {
     const k = Math.min(1, dt * 3.5); shift[0] += (shiftT[0] - shift[0]) * k; shift[1] += (shiftT[1] - shift[1]) * k;
     const w = ren.domElement.width, h = ren.domElement.height;
     if (Math.abs(shift[0]) < 1e-4 && Math.abs(shift[1]) < 1e-4) { if (cam.view && cam.view.enabled) cam.clearViewOffset(); }
-    else cam.setViewOffset(w, h, -shift[0] * w, shift[1] * h, w, h);
+    else cam.setViewOffset(w, h, -(mode === 'zonas' && cam.aspect <= 1.2 ? 0 : shift[0]) * w, shift[1] * h, w, h);
   }
   function tick(dt, now, draw = true) {
     applyShift(dt);
@@ -632,7 +649,8 @@ export function createScene(canvas, opts = {}) {
       for (const e of tracks) if (e.r === i && e.t <= loopT && e.t > loopT - dt) s.pt = 0;
       s.pt += dt; const k = Math.min(1, s.pt / .9); s.pulse.scale.setScalar(.3 + k * 2.6); s.pulse.material.opacity = (1 - k) * .9; });
     sv += ((mode === 'sensor' ? 1 : 0) - sv) * Math.min(1, dt * 3);
-    ren.toneMappingExposure = 1 - sv * .5; if (sv > .01) { scene.fog.density = THREE.MathUtils.lerp(scene.fog.density, .07, sv); hemi.intensity *= 1 - sv * .8; }
+    if (mode === 'zonas') hemi.intensity += 1.1;
+    ren.toneMappingExposure = (mode === 'zonas' ? 1.35 : 1) - sv * .5; if (sv > .01) { scene.fog.density = THREE.MathUtils.lerp(scene.fog.density, .07, sv); hemi.intensity *= 1 - sv * .8; }
     svRoot.visible = svPts.visible = sv > .02; svPts.material.opacity = sv;
     // cachorro atravessando a rota em foco no sentido contrário (o ultrassom contaria; a classificação do radar ignora)
     const S = sensors[focus], objs = [];

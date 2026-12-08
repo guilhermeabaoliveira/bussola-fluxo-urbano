@@ -316,7 +316,7 @@ const bool MODO_MAQUETE=<b>true</b>;</pre><p class="lead">Sensor → Arduino →
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { const s = slides[i]; s.dataset.sc = b.dataset.go; veil.style.opacity = 1; await wait(380); apply(s); await wait(60); veil.style.opacity = 0; });
 
   const cnt = document.querySelectorAll('#cnt b'), sp = document.getElementById('sp'), si = document.getElementById('si');
-  import('./cena.js?v=pitch-zonas-0712f').then(async ({ createScene }) => {
+  import('./cena.js?v=sanmartin-coberturas-0712j').then(async ({ createScene }) => {
     scene = createScene(document.getElementById('c'), { rose: 'assets/rosa.png', scenario: 'praca', mode: 'ped' });
     scene.onUpdate(d => { cnt.forEach((b, n) => b.textContent = d.counts[n]); sp.textContent = d.sensor.pessoas; si.textContent = d.sensor.ignorados; });
     await scene.ready; scene.advance(0, true); await go(0, true); document.getElementById('load').style.opacity = 0; document.body.dataset.scene = 'ready';
