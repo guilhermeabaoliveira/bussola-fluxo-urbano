@@ -15,7 +15,7 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const describe=v=>v==null?t('A conferir','To be confirmed'):typeof v==='object'?Array.isArray(v)?v.map(describe).join(' × '):Object.entries(v).map(([k,x])=>`${k}: ${describe(x)}`).join(' · '):String(v);
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const bootstrap=$('#atlas-data')?JSON.parse($('#atlas-data').textContent):null;
-const modelUrl='modelos/bancada-completa.glb';
+const modelUrl='modelos/bancada-completa.glb?v=rosa-padrao-2026-12-07';
 let catalog={items:[]},manifest={},renderer,scene,camera,controls,model,selected=null,isolated=null,opened=false;
 let meshCount=0,loadError=null,fullscreenFallback=false,detailedItem=null;
 bindTheme(background=>{if(scene)scene.background=background?new THREE.Color(background):null;});
@@ -207,6 +207,7 @@ function applyVisibility(){
 function applyVariantVisibility(){
   const hide=new Set(VARIANTS[variant].hideGroups);
   model.traverse(o=>{if(!o.isMesh)return;
+    if(/^(rosa_faceta_|via_impresso_)/.test(o.name)){o.visible=false;return;}
     for(let p=o;p&&p!==model;p=p.parent){if(hide.has(p.name)||variantHiddenNames.has(p.name)){o.visible=false;break;}}
     if(o.userData.coating)o.visible=o.visible&&collageOn;
     else if(collageOn&&collageCovered.has(o))o.visible=false;
@@ -393,11 +394,11 @@ function renderSimulation(){
 }
 async function initScene(){
   scene=new THREE.Scene();const themeBackground=getThemeBackground();scene.background=themeBackground?new THREE.Color(themeBackground):null;
-  camera=new THREE.PerspectiveCamera(42,1,.005,15);renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setClearColor(0x000000,0);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;renderer.localClippingEnabled=true;stage.append(renderer.domElement);
+  camera=new THREE.PerspectiveCamera(42,1,.005,15);renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setClearColor(0x000000,0);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.localClippingEnabled=true;stage.append(renderer.domElement);
   controls=new OrbitControls(camera,renderer.domElement);controls.mouseButtons.MIDDLE=THREE.MOUSE.ROTATE;controls.mouseButtons.RIGHT=THREE.MOUSE.PAN;controls.enableDamping=true;controls.dampingFactor=.09;controls.minDistance=.045;controls.maxDistance=3;controls.minPolarAngle=.001;controls.maxPolarAngle=Math.PI-.001;controls.screenSpacePanning=true;controls.addEventListener('change',cameraReadout);controls.addEventListener('start',stopCameraMotion);
   bindTouchControls({host:stage,canvas:renderer.domElement,controls,camera,THREE,onMove:stopCameraMotion,afterMove:cameraReadout});
-  scene.add(new THREE.HemisphereLight('#dbeaff','#34445a',2.5));const sun=new THREE.DirectionalLight('#fff2dd',3.5);sun.position.set(1,2,1);scene.add(sun);const fill=new THREE.DirectionalLight('#9ecaff',2);fill.position.set(-1,.4,-1);scene.add(fill);
-  const underside=new THREE.DirectionalLight('#e6efff',2.8);underside.position.set(.3,-1,-.2);scene.add(underside);
+  scene.add(new THREE.HemisphereLight('#fff5e0','#627078',1.65));const sun=new THREE.DirectionalLight('#fff9ee',1.65);sun.position.set(1,2,1);scene.add(sun);const fill=new THREE.DirectionalLight('#dce6ef',.65);fill.position.set(-1,.4,-1);scene.add(fill);
+  const underside=new THREE.DirectionalLight('#e6efff',.9);underside.position.set(.3,-1,-.2);scene.add(underside);
   const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();applyViewOffset();};const layout=new ResizeObserver(resize);layout.observe(stage);for(const el of [$('#guided-tour'),$('.camera-panel')])if(el)layout.observe(el);resize();view('iso');
   let down;renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});renderer.domElement.addEventListener('pointerup',e=>{if(e.button===0&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5)pointerClick(e);down=null;});
   const loader=new GLTFLoader();let gltf;if(bootstrap?.glbBase64){const b=Uint8Array.from(atob(bootstrap.glbBase64),c=>c.charCodeAt(0));gltf=await loader.parseAsync(b.buffer,'');}else gltf=await loader.loadAsync('./'+modelUrl);

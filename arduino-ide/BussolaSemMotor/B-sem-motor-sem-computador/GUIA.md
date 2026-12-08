@@ -1,5 +1,9 @@
 # Variante B · sem motor e sem computador (para o evento)
 
+**Diferencial:** três HC-SR04 e três LEDs, com power bank no USB; dispensa computador durante a demonstração. O próprio Arduino executa o programa gravado e sinaliza partida e falhas. Não há IA, câmera ou nuvem nesta montagem.
+
+**Armazenamento:** o sketch fica na memória flash e permanece após desligar. Leituras, contagens e rota atual ficam na RAM e reiniciam quando a placa desliga ou reinicia. Não existe gravação de histórico em EEPROM ou cartão no código atual.
+
 Sketch: `B-sem-motor-sem-computador.ino`. Diagrama: `Vista-de-montagem.svg` e `Mapa-de-ligacoes.svg`. Materiais: `lista-de-materiais.csv`.
 
 A fiação dos sensores e dos LEDs é **idêntica à da variante A** (veja `../A-sem-motor/GUIA.md`, passos 1 a 7). Mudam duas coisas: o programa, que ganha sinais para operar sem Monitor Serial, e a alimentação, que passa a ser um power bank.

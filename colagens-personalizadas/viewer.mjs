@@ -53,10 +53,14 @@ const groupNames = {
   base: /^base$/,
   routes: /^(sensor|anteparo|alvo)_[ABC]$/,
   covers: /^carenagem_/,
-  electronics: /^(arduino|protoboard|cabos|fonte)$/,
+
   totem: /^totem$/,
 };
 
+// Estas duas vistas são de acabamento do MDF. A elétrica pertence ao Atlas técnico.
+const isMdfPiece = name => /^(base_MDF_|reforco_|pega_alvo_|painel_alvo_|painel_fundo_|pe_fundo_|pe_sensor_|suporte_[ABC]$|cobertura_tecnica_|totem_|disco_vertical_)/.test(name);
+const rawMdf = new THREE.MeshStandardMaterial({color: 0xbba27c, roughness: .9});
+let dialCarrier;
 const sizeTolerance = .0001;
 const faceTolerance = .000025;
 const coatingOffset = .000035;
@@ -246,10 +250,12 @@ function setFinish(next) {
   for (const part of loadedParts.values()) {
     for (const { overlay } of part.records) overlay.visible = next;
   }
-  for (const [node, previous] of legacyArt) node.visible = previous && !next;
-  status.textContent = !next ? "Montagem original" : issueCount
+  // Impressões antigas não reaparecem no modo MDF cru.
+  for (const [node] of legacyArt) node.visible = false;
+  if (dialCarrier) dialCarrier.visible = next;
+  status.textContent = !next ? "MDF cru · sem cabos ou componentes elétricos" : issueCount
     ? `${expectedFaces - issueCount} de ${expectedFaces} faces com colagem`
-    : "Acabamento aplicado · modelo original preservado";
+    : "MDF com colagens · sem cabos ou componentes elétricos";
   if (changed) pulsePanel(status);
 }
 
@@ -387,7 +393,7 @@ function wireControls() {
 }
 
 async function init() {
-  const modelRequest = new GLTFLoader().loadAsync("../atlas-3d/modelos/bancada-completa.glb");
+  const modelRequest = new GLTFLoader().loadAsync("../atlas-3d/modelos/bancada-completa.glb?v=rosa-padrao-2026-12-07");
   const moduleUrl = new URL(import.meta.url);
   const partsUrl = new URL(`pecas.json${moduleUrl.search}`, moduleUrl);
   const partsRequest = fetch(partsUrl, {cache: "no-cache"}).then(response => {
@@ -401,8 +407,18 @@ async function init() {
   modelCorners = [];
   model.traverse(node => {
     const index = gltf.parser.associations.get(node)?.nodes;
-    if (index !== undefined) sourceNodes.set(gltf.parser.json.nodes[index].name, node);
+    const sourceName = index !== undefined ? gltf.parser.json.nodes[index].name : node.name;
+    if (index !== undefined) sourceNodes.set(sourceName, node);
     if (node.isMesh) {
+      const structural = isMdfPiece(sourceName);
+      const carrier = sourceName === 'mostrador_impresso_preto';
+      node.visible = structural || carrier;
+      if (!structural && !carrier) return;
+      if (structural) node.material = rawMdf;
+      if (carrier) {
+        dialCarrier = node;
+        node.material = new THREE.MeshBasicMaterial({transparent:true, opacity:0, depthWrite:false});
+      }
       node.geometry.computeBoundingBox();
       for (const point of corners(node.geometry.boundingBox)) modelCorners.push(point.applyMatrix4(node.matrixWorld));
     }

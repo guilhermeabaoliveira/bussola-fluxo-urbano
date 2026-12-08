@@ -78,7 +78,7 @@ export async function loadCollage({ THREE, gltf, model, renderer, partsUrl }) {
     let texture;
     try {
       texture = await loader.loadAsync(new URL(part.texture, partsUrl).href);
-    } catch { failed += part.applies.length; return; }
+    } catch (error) { failed += part.applies.length; console.warn(`Colagem ${part.id}: textura indisponível (${part.texture}): ${error.message}`); return; }
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     // Mesmo material da página das colagens: papel fosco, recorte pelo alfa da arte.

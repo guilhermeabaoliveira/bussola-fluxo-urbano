@@ -48,6 +48,31 @@ function offsetPts(pts, d) { return pts.map((p, i) => { const a = pts[Math.max(0
 function polyNearest(p, pts) { let best = { d: 1e9, q: [0, 0] };
   for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - az) * dz) / L)), q = [ax + t * dx, az + t * dz], d = Math.hypot(p[0] - q[0], p[1] - q[1]);
     if (d < best.d) best = { d, q }; } return best; }
+function insidePolygon(p, polygon) {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const a = polygon[i], b = polygon[j];
+    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+}
+// The same road ribbons draw a 2.3 m sidewalk on either side of the asphalt.
+// Place the whole base in that band; never move the surveyed streets to fit it.
+function sidewalkPlacement(s, junction) {
+  const roads = s.roads || [], candidates = [];
+  for (const road of roads) {
+    const near = polyNearest(junction, road.pts);
+    if (near.d > 18) continue;
+    const dx = junction[0] - near.q[0], dz = junction[1] - near.q[1], distance = Math.hypot(dx, dz);
+    if (distance < .001) continue;
+    const offset = road.w / 2 + 1.15;
+    const p = [near.q[0] + dx / distance * offset, near.q[1] + dz / distance * offset];
+    const clear = Math.min(...roads.map(r => polyNearest(p, r.pts).d - r.w / 2));
+    if (clear >= .65 && clear <= 1.65) candidates.push({ p, clear, d: Math.hypot(p[0] - junction[0], p[1] - junction[1]) });
+  }
+  candidates.sort((a, b) => a.d - b.d);
+  return candidates[0];
+}
 // traços ao longo de uma polilinha (faixas pintadas)
 function dashes(pts, len, gap, w, y, color) { const out = []; let s = 0;
   for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = Math.hypot(bx - ax, bz - az); if (L < .05) continue;
@@ -120,9 +145,11 @@ function makeDog() {
 /* ---------- cena ---------- */
 export function createScene(canvas, opts = {}) {
   const manual = !!opts.manual;
+  const cinematic = manual || opts.quality === 'cinematic';
   const ren = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: manual });
-  ren.setPixelRatio(Math.min(devicePixelRatio, 1.75)); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.0;
+  ren.setPixelRatio(Math.min(devicePixelRatio, cinematic ? 1.75 : 1.25)); ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.0;
   ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap;
+  ren.shadowMap.autoUpdate = cinematic;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(54, 1, .9, 700);
   { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
     gr.addColorStop(0, '#010205'); gr.addColorStop(.5, '#04060c'); gr.addColorStop(.8, '#0c0f1a'); gr.addColorStop(1, '#22202a'); g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
@@ -138,7 +165,7 @@ export function createScene(canvas, opts = {}) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), .85, .55, .72); composer.addPass(bloom); composer.addPass(new OutputPass());
   const hemi = new THREE.HemisphereLight(0x5a6a9a, 0x0a0a10, .16); scene.add(hemi);
   const moon = new THREE.DirectionalLight(0x9fb0e0, .1); moon.castShadow = true;
-  moon.shadow.mapSize.set(manual ? 4096 : 2048, manual ? 4096 : 2048); Object.assign(moon.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 300 }); moon.shadow.bias = -.0005;
+  moon.shadow.mapSize.set(manual ? 4096 : cinematic ? 2048 : 1024, manual ? 4096 : cinematic ? 2048 : 1024); Object.assign(moon.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 300 }); moon.shadow.bias = -.0005;
   scene.add(moon, moon.target);
   const world = new THREE.Group(), dyn = new THREE.Group(); scene.add(world, dyn);
 
@@ -157,13 +184,15 @@ export function createScene(canvas, opts = {}) {
   const pivot = new THREE.Group(); pivot.position.set(0, DY, DZ + .012); pivot.add(needle); totem.add(pivot);
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .05, 16), new THREE.MeshStandardMaterial({ color: 0xc9d0d8, metalness: .9, roughness: .2 })); hub.rotation.x = Math.PI / 2; hub.position.set(0, DY, DZ + .04); totem.add(hub);
   const totemLight = new THREE.PointLight(0xffe2b0, 1.4, 6, 2); totemLight.position.set(0, 1.9, 1.3); totem.add(totemLight);
+  // O mostrador usa as posições fixas da arte do Atlas; ruas têm seus próprios rumos.
+  const dialAngles = [-Math.PI / 2, 0, Math.PI / 2];
   let roseImg = null, routeTh = [-.9, 0, .9];
   function drawDial() { const g = dialC.getContext('2d'), c = 512; g.fillStyle = '#101318'; g.fillRect(0, 0, 1024, 1024);
     g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 3;
     for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, r1 = i % 6 ? 480 : 462; g.beginPath(); g.moveTo(c + Math.sin(a) * r1, c - Math.cos(a) * r1); g.lineTo(c + Math.sin(a) * 498, c - Math.cos(a) * 498); g.stroke(); }
     if (roseImg) g.drawImage(roseImg, c - 350, c - 350, 700, 700);
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 104px "Archivo", sans-serif';
-    ROUTES.forEach((r, i) => { const x = c + Math.sin(routeTh[i]) * 410, y = c - Math.cos(routeTh[i]) * 410; g.fillStyle = '#101318'; g.beginPath(); g.arc(x, y, 62, 0, 7); g.fill(); g.fillStyle = r.css; g.fillText(r.k, x, y + 6); });
+    ROUTES.forEach((r, i) => { const radius = i === 1 ? 337 : 381, x = c + Math.sin(dialAngles[i]) * radius, y = c - Math.cos(dialAngles[i]) * radius; g.fillStyle = '#f5e8d0'; g.fillText(r.k, x, y); });
     dialTex.needsUpdate = true; }
   { const img = new Image(); img.onload = () => { roseImg = img; document.fonts.ready.then(drawDial); }; img.src = opts.rose || 'assets/rosa.png'; }
 
@@ -208,6 +237,37 @@ export function createScene(canvas, opts = {}) {
       im.castShadow = o.shadow !== false; im.receiveShadow = true; im.frustumCulled = false; (o.into || world).add(im);
       if (/^Leaf/.test(p.mat.name) && !foliage.includes(p.mat)) foliage.push(p.mat); return im; }); }
   const nearRoute = (p, d) => routes.some(r => { for (let i = 0; i < r.length - 1; i++) { const [ax, az] = r[i], [bx, bz] = r[i + 1], dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - az) * dz) / L)); if (Math.hypot(p[0] - ax - t * dx, p[1] - az - t * dz) < d) return true; } return false; });
+  function grassDetail(s) {
+    const positions = [];
+    const areas = (s.areas || []).filter(a => a.kind === 'grass' && (!a.circle || s.ground === 'grass'));
+    if (s.ground === 'grass' && s.boundary) areas.push({ pts: s.boundary });
+    for (const area of areas) {
+      const points = area.pts, circle = area.circle;
+      const x0 = circle ? circle[0] - circle[2] : Math.min(...points.map(p => p[0]));
+      const x1 = circle ? circle[0] + circle[2] : Math.max(...points.map(p => p[0]));
+      const z0 = circle ? circle[1] - circle[2] : Math.min(...points.map(p => p[1]));
+      const z1 = circle ? circle[1] + circle[2] : Math.max(...points.map(p => p[1]));
+      for (let x = x0; x < x1 && positions.length < 2200; x += .85) for (let z = z0; z < z1 && positions.length < 2200; z += .85) {
+        const p = [x + rnd() * .7, z + rnd() * .7];
+        if (Math.hypot(p[0] - J.x, p[1] - J.z) > 85 || nearRoute(p, 2.2)) continue;
+        if (circle ? Math.hypot(p[0] - circle[0], p[1] - circle[1]) > circle[2] - .25 : !insidePolygon(p, points)) continue;
+        if ((s.plazas || []).some(([px, pz, radius]) => Math.hypot(p[0] - px, p[1] - pz) < radius + .35)) continue;
+        if ((s.roads || []).some(r => polyNearest(p, r.pts).d < r.w / 2 + .4)) continue;
+        positions.push(p);
+      }
+    }
+    if (!positions.length) return;
+    const vertices = [];
+    for (let blade = 0; blade < 3; blade++) {
+      const a = blade * Math.PI / 3, dx = Math.cos(a) * .07, dz = Math.sin(a) * .07;
+      vertices.push(-dx, 0, -dz, dx, 0, dz, .035, .25 + blade * .035, .02);
+    }
+    const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3)); geometry.computeVertexNormals();
+    const grass = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 1 }), positions.length);
+    const transform = new THREE.Object3D();
+    positions.forEach(([x, z], i) => { transform.position.set(x, s.ground === 'grass' ? .04 : .225, z); transform.rotation.y = rnd() * Math.PI; transform.scale.setScalar(.7 + rnd() * .8); transform.updateMatrix(); grass.setMatrixAt(i, transform.matrix); grass.setColorAt(i, C(pick([0x587534, 0x87994c, 0x668444, 0x98a461]))); });
+    grass.name = 'grama_instanciada'; grass.receiveShadow = true; grass.computeBoundingSphere(); world.add(grass);
+  }
   function build(s) {
     seed = s.name.length * 97; clear(world); clear(dyn); site = s; routes = s.routes; approach = s.approach;
     J = V(approach.at(-1)[0], 0, approach.at(-1)[1]); const a0 = approach.at(-2); fwd = V(J.x - a0[0], 0, J.z - a0[1]).normalize(); right = V(-fwd.z, 0, fwd.x);
@@ -255,6 +315,7 @@ export function createScene(canvas, opts = {}) {
     for (const a of s.areas || []) greens.push(tint(a.circle ? new THREE.CylinderGeometry(a.circle[2], a.circle[2], .22, 48).translate(a.circle[0], .11, a.circle[1])
       : new THREE.ExtrudeGeometry(new THREE.Shape(a.pts.map(([x, z]) => new THREE.Vector2(x, z))), { depth: .22, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, .22, 0), a.circle && !isPark ? 0x5a5143 : 0x2f5a44));
     if (greens.length) world.add(merged(greens, flatMat()));
+    const grassSeed = seed; grassDetail(s); seed = grassSeed;
     const gazebo = !isPark ? (s.gazebo || [3, -12, 1]) : null;
     if (!isPark) { world.add(merged([tint(ribbon(s.routes[1].slice(1, 5), 2.6, .24), 0x8f8576)], flatMat()));
       const isl = s.areas.find(a => a.circle)?.circle || [0, 0, 31];
@@ -367,13 +428,19 @@ export function createScene(canvas, opts = {}) {
     if (s.river) world.add(merged([tint(ribbon(s.river, 60, .01), 0x1c2c4a)], flatMat({ roughness: .15, metalness: .3 })));
     // totem
     routeTh = routes.map(r => { const q = along(r, 8).p.sub(J).normalize(); return THREE.MathUtils.clamp(Math.atan2(q.dot(right), q.dot(fwd)), -1.35, 1.35); });
-    totem.position.copy(J).addScaledVector(fwd, 1.0); totem.rotation.y = Math.atan2(-fwd.x, -fwd.z); drawDial();
+    const pavement = !isPark && sidewalkPlacement(s, [J.x, J.z]);
+    if (pavement) {
+      totem.position.set(pavement.p[0], .016, pavement.p[1]);
+      totem.userData.placement = { surface: 'calcada', asphaltClearance: pavement.clear };
+    } else { totem.position.copy(J).addScaledVector(fwd, 1.0); totem.userData.placement = { surface: isPark ? 'caminho' : 'sem-calcada-identificada' }; }
+    totem.rotation.y = Math.atan2(-fwd.x, -fwd.z); drawDial();
     if (!totem.userData.body && MODELS) { totem.userData.body = true; inst('totem', [{ x: 0, z: 0 }], { into: totem }); }
     // postes
     const lamps = s.lamps.map(l => ({ p: V(l[0], 0, l[1]), off: !!l[2] })).sort((a, b) => a.p.distanceTo(J) - b.p.distanceTo(J));
     // Street View: na San Martin a luz vem de braços em postes de concreto da rede elétrica (~9 m, com fiação);
     // na praça e na Jaqueira, postes baixos (~4 m) com globo branco
     const poles = [], heads = [], concrete = [], wirePts = [], tops = [], posteL = [], globoL = [], globoOff = [];
+    let nearbyLights = 0;
     lamps.forEach((l, i) => { const { x, z } = l.p, util = !isPark && Math.hypot(x, z) > 30;
       let lx = x, lz = z, ly = 4.9;
       if (util) { let best = { d: 1e9, q: [x, z] }; for (const r of s.roads || []) { const n = polyNearest([x, z], r.pts); if (n.d < best.d) best = n; }
@@ -385,7 +452,9 @@ export function createScene(canvas, opts = {}) {
       const led = util ? (i * 7) % 10 < 7 : (i * 3) % 10 < 8, lc = util ? (led ? 0xe8f0ff : 0xffb46a) : (led ? 0xfff0dc : 0xffc58a);
       const sp = new THREE.SpotLight(lc, util ? 75 : 55, util ? 24 : 18, Math.PI * (util ? .36 : .44), .6, 1.7);
       const gl = new THREE.Sprite(glareM(lc)); gl.position.set(lx, ly, lz); gl.scale.set(util ? 3.4 : 2.8, util ? 3.4 : 2.8, 1); world.add(gl); sp.position.set(lx, ly - .05, lz); sp.target.position.set(lx, 0, lz);
-      sp.castShadow = i < 3; if (sp.castShadow) { sp.shadow.mapSize.set(manual ? 2048 : 1024, manual ? 2048 : 1024); sp.shadow.bias = -.001; } world.add(sp, sp.target);
+      sp.castShadow = i < (cinematic ? 3 : 1); if (sp.castShadow) { sp.shadow.mapSize.set(manual ? 2048 : cinematic ? 1024 : 512, manual ? 2048 : cinematic ? 1024 : 512); sp.shadow.bias = -.001; }
+      if (cinematic || nearbyLights < 8) world.add(sp, sp.target);
+      nearbyLights++;
       const cn = new THREE.Mesh(coneG, coneM); cn.scale.setScalar(ly / 4.9); cn.position.set(lx, ly - 2.2 * ly / 4.9, lz); world.add(cn); });
     // fiação: cada poste liga aos dois vizinhos mais próximos, três cabos com catenária
     const seen = new Set();
@@ -442,7 +511,7 @@ export function createScene(canvas, opts = {}) {
   let loopT = 0, cur = -1, nA = Math.PI, nV = 0, radar = 0, mode = opts.mode || 'ped', playing = true, active = true, last = performance.now(), counts = [0, 0, 0];
   const stateAt = t => { const n = [0, 0, 0]; for (const e of tracks) if (e.t <= t && t - e.t <= WINDOW) n[e.r]++; return n; };
   const decide = n => { const mx = Math.max(...n); if (mx === 0) return -1; if (cur >= 0 && n[cur] === mx) return cur; return n.filter(v => v === mx).length > 1 ? cur : n.indexOf(mx); };
-  function reset() { loopT = 0; cur = -1; cur = decide(stateAt(0)); nA = cur < 0 ? Math.PI : routeTh[cur]; nV = 0; }
+  function reset() { loopT = 0; cur = -1; cur = decide(stateAt(0)); nA = cur < 0 ? Math.PI : dialAngles[cur]; nV = 0; }
   function pedCam(t) {
     const th = cur < 0 ? 1 : cur, rt = routes[th], dial = totem.position.clone().setY(DY), stop = polyLen(approach) - 4.4;
     if (t < 7) { const f = sm(t / 7) * .9 + t / 7 * .1, { p } = along(approach, stop * f); return [p.setY(1.62 + Math.sin(t * 7) * .025), J.clone().setY(1.9).lerp(dial, sm(t / 7))]; }
@@ -475,6 +544,11 @@ export function createScene(canvas, opts = {}) {
   const listeners = [];
   // Deslocamento do enquadramento: empurra o assunto da cena para o lado que a placa deixa livre.
   const shift = [0, 0], shiftT = [0, 0];
+  let lastShadowUpdate = -Infinity;
+  function renderFrame(now) {
+    if (!cinematic && now - lastShadowUpdate >= 125) { ren.shadowMap.needsUpdate = true; lastShadowUpdate = now; }
+    if (cinematic) composer.render(); else ren.render(scene, cam);
+  }
   function applyShift(dt) {
     const k = Math.min(1, dt * 3.5); shift[0] += (shiftT[0] - shift[0]) * k; shift[1] += (shiftT[1] - shift[1]) * k;
     const w = ren.domElement.width, h = ren.domElement.height;
@@ -483,13 +557,13 @@ export function createScene(canvas, opts = {}) {
   }
   function tick(dt, now, draw = true) {
     applyShift(dt);
-    if (!site) { if (draw) composer.render(); return; }
+    if (!site) { if (draw) renderFrame(now); return; }
     if (playing) { loopT += dt; if (loopT >= LOOP) reset(); }
     counts = stateAt(loopT); cur = decide(counts);
     radar += ((mode === 'radar' || (mode === 'ped' && loopT > 15.8 && loopT < 19.4) || mode === 'planta' ? 1 : mode === 'alto' ? .55 : mode === 'contra' ? .8 : 0) - radar) * Math.min(1, dt * 3.5);
     scene.fog.density = THREE.MathUtils.lerp(mode === 'radar' || mode === 'alto' || mode === 'planta' ? .012 : .034, .01, radar); hemi.intensity = hemiBase + radar * .75;
     for (const m of foliage) { const o = 1 - radar * .86; m.transparent = o < .995; m.opacity = o; m.depthWrite = o > .6; }
-    const target = cur < 0 ? Math.PI : routeTh[cur]; nV += ((target - nA) * 14 - nV * 4.8) * dt; nA += nV * dt; pivot.rotation.z = -nA;
+    const target = cur < 0 ? Math.PI : dialAngles[cur]; nV += ((target - nA) * 14 - nV * 4.8) * dt; nA += nV * dt; pivot.rotation.z = -nA;
     if (cur >= 0) ringMat.emissive.lerp(C(ROUTES[cur].col), Math.min(1, dt * 3));
     for (const w of walkers) { const s = site.sensorD + (loopT - w.t) * w.v, g = w.p.g;
       if (s < 3 || s > 75) { g.visible = false; continue; } g.visible = true;
@@ -539,7 +613,7 @@ export function createScene(canvas, opts = {}) {
     svStats = { pessoas: walkers.filter(w => w.r === focus && loopT >= w.t).length, ignorados: loopT >= 8.5 + 14 / 1.5 ? 1 : 0 };
     const [p, q] = mode === 'planta' ? plantaCam(loopT) : mode === 'contra' ? contraCam(loopT) : mode === 'alto' ? altoCam(loopT) : mode === 'radar' ? radarCam(loopT) : mode === 'totem' ? totemCam(loopT) : mode === 'sensor' ? sensorCam(loopT) : pedCam(loopT);
     cam.position.copy(p); cam.lookAt(q);
-    if (draw) composer.render();
+    if (draw) renderFrame(now);
     for (const fn of listeners) fn({ counts, cur, loopT, LOOP, radar, sv, sensor: svStats, focus, route: cur < 0 ? null : ROUTES[cur] });
   }
   function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; ren.setSize(w, h, false); composer.setSize(w, h); cam.aspect = w / h; cam.fov = w / h < .8 ? 70 : 54; cam.updateProjectionMatrix(); }
@@ -557,7 +631,7 @@ export function createScene(canvas, opts = {}) {
     setActive(v) { active = v; last = performance.now(); },
     restart() { reset(); }, onUpdate(fn) { listeners.push(fn); },
     setShift(x = 0, y = 0, instant = false) { shiftT[0] = x; shiftT[1] = y; if (instant) { shift[0] = x; shift[1] = y; } },
-    seek(t) { loopT = ((t % LOOP) + LOOP) % LOOP; seekT = loopT; counts = stateAt(loopT); cur = -1; cur = decide(counts); nA = cur < 0 ? Math.PI : routeTh[cur]; nV = 0; sv = mode === 'sensor' ? 1 : 0; radar = mode === 'radar' || mode === 'planta' ? 1 : mode === 'alto' ? .55 : mode === 'contra' ? .8 : 0; },
+    seek(t) { loopT = ((t % LOOP) + LOOP) % LOOP; seekT = loopT; counts = stateAt(loopT); cur = -1; cur = decide(counts); nA = cur < 0 ? Math.PI : dialAngles[cur]; nV = 0; sv = mode === 'sensor' ? 1 : 0; radar = mode === 'radar' || mode === 'planta' ? 1 : mode === 'alto' ? .55 : mode === 'contra' ? .8 : 0; },
     advance(dt, draw = true) { manualNow += dt * 1000; tick(dt, manualNow, draw); },
     setSize(w, h) { ren.setPixelRatio(1); ren.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2); cam.aspect = w / h; cam.fov = 50; cam.updateProjectionMatrix(); },
     get loopT() { return loopT; }, get scenario() { return scenario; }, get mode() { return mode; }, get credit() { return site?.credit || ''; },

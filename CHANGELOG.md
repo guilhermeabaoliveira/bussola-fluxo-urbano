@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## Refino visual e de montagem — 07/12/2026
+
+- Mostrador padronizado com a arte da colagem; posições A à esquerda, B no alto e C à direita no render do SR2, com o ponteiro alinhado ao mostrador.
+- Vistas MDF e MDF com colagens separadas da elétrica, que permanece disponível no Atlas técnico. Geometria e dimensões preservadas.
+- Iluminação do Atlas ajustada para recuperar contraste; cena urbana com totem na calçada, vegetação instanciada e menor custo de renderização ao vivo.
+- Inicialização do SR2 desenha a cena antes de liberar o primeiro slide; falhas apresentam aviso e opção de recarregar.
+- Montagens sem motor apresentam seu diferencial no início, com diagramas vetoriais ampliáveis e capturas originais preservadas. Programa em flash e contagens voláteis em RAM explicitados, sem alterar os sketches.
+- Verificações estáticas e inspeções locais das vistas realizadas. Não representam ensaio físico nem garantia de desempenho no notebook da apresentação.
+
 ## Revisão de 07/12/2026
 
 - Duas montagens adicionais em `arduino-ide/BussolaSemMotor/`: três sensores com LEDs no lugar do servo (A=D9, B=D10, C=D11) e a mesma montagem rodando sem computador (power bank ou pilhas).

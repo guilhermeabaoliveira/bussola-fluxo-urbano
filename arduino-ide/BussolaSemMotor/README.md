@@ -1,5 +1,11 @@
 # Bússola sem motor — variantes A e B
 
+**A · sem motor:** três HC-SR04 e três LEDs; USB do computador para alimentação e diagnóstico Serial. **B · sem motor e sem computador:** a mesma fiação, com power bank no USB e sinalização de partida e falha. Em ambas, quem executa a decisão é o Arduino; a variante B não usa IA, câmera nem nuvem.
+
+**Programa e dados:** o sketch fica gravado na memória flash. As contagens e o estado da rota ficam na RAM e são reiniciados quando a placa desliga ou reinicia. O código atual não salva histórico em EEPROM ou cartão. O computador é necessário para gravar o programa e é opcional para acompanhar o Monitor Serial.
+
+**Montagens ampliáveis:** [desenho vetorial da A](A-sem-motor/Vista-de-montagem.svg) · [desenho vetorial da B](B-sem-motor-sem-computador/Vista-de-montagem.svg). Os SVGs mantêm nitidez no zoom e são esquemas de ligação; não são fotografias ou exportações do Tinkercad. As capturas originais continuam disponíveis nas páginas de cada montagem.
+
 Revisão de 06/12/2026. Duas montagens **adicionais** da maquete de três sensores. A montagem com servo (`../BussolaFluxoUrbano/`), o teste de um sensor (`../TesteHCSR04/`) e os Tinkercads salvos continuam como estavam.
 
 | Pasta | O que é | Indicação | Alimentação |

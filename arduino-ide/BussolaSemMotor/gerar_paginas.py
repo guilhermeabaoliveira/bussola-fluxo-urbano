@@ -56,6 +56,8 @@ def page(v):
         eyebrow = 'Montagem Arduino · sem motor'
         lead = ('Mesmos três HC-SR04 de quatro pinos e mesma contagem da montagem com servo. O ponteiro com motor vira três LEDs, '
                 'um na seta de cada rota, cada um com resistor de 300 Ω. Não precisa de fonte separada.')
+        diferencial = ('<strong>Diferencial:</strong> três sensores + três LEDs, sem motor; alimentação pelo USB do computador. '
+                       'O Arduino faz a leitura e decide qual LED acender. O computador permite gravar o sketch e acompanhar o Monitor Serial; não faz a decisão.')
         tinker = ('Cópia do circuito de três sensores de 18/11, com o servo trocado por LEDs. Compilada e simulada em 06 e 07/12/2026. '
                   'Com <code>MODO_MAQUETE=true</code>, cada passagem acendeu o LED da rota na hora (A, B e C).')
         cap_png = 'Captura do editor Tinkercad, 07/12/2026.'
@@ -74,6 +76,8 @@ def page(v):
         eyebrow = 'Montagem Arduino · para o evento'
         lead = ('Mesma fiação da versão sem motor. O programa fica gravado na placa e roda sozinho: power bank no USB, ou 6 pilhas AA (9 V) '
                 'com chave no conector P4. Sem computador, os LEDs fazem uma varredura ao ligar, piscam até PRONTO, e o LED “L” (D13) mostra se está rodando ou em falha.')
+        diferencial = ('<strong>Diferencial:</strong> três sensores + três LEDs, sem motor e sem computador durante a demonstração. '
+                       'O power bank fornece energia pelo USB; o próprio Arduino executa o programa já gravado. Não há IA, câmera ou conexão com a nuvem nesta montagem.')
         tinker = ('Igual à versão sem motor, com bateria de 9 V → chave → Vin. Compilada e simulada em 06 e 07/12/2026. Com <code>MODO_MAQUETE=true</code>, '
                   'cada passagem acendeu o LED da rota na hora (A, C e B). O Tinkercad não tem power bank e mantém a placa ligada de qualquer jeito: '
                   'a simulação não prova autonomia.')
@@ -98,15 +102,22 @@ def page(v):
         ('Lista de materiais', 'lista-de-materiais.csv', False),
         ('Abrir Tinkercad', f'https://www.tinkercad.com/things/{tk}/editel', False),
     ])
+    memoria = ('<article class="arduino-practice" aria-labelledby="memoria"><h2 id="memoria">O que fica guardado na placa</h2>'
+               '<p>O microcontrolador do Arduino UNO é o “cérebro” desta montagem. O sketch compilado fica na memória flash e continua gravado ao desligar. '
+               'As leituras, contagens e a rota atual ficam na RAM: são reiniciadas quando a placa desliga ou reinicia. '
+               'O código atual não grava histórico em EEPROM, cartão de memória ou internet.</p>'
+               '<p>Na configuração padrão <code>MODO_MAQUETE=true</code>, cada passagem acende o LED da rota detectada. '
+               'A janela de 10 s continua produzindo o relatório Serial; não é um arquivo de histórico. '
+               'Guardar dados após desligar seria uma função adicional, ainda não implementada.</p></article>')
     return f'''<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Bússola · {escape(title.lower() if False else title)}</title><link rel="stylesheet" href="{CSS}">{EXTRA}</head>
 <body class="pratica"><header class="top"><a class="brand" href="{HOME}"><span class="compass" aria-hidden="true">✦</span> BÚSSOLA <span>DE FLUXO URBANO</span></a><span class="tag">GRUPO 12 · MATERIAL DA EQUIPE</span></header>
-<main><section class="section-head"><span class="eyebrow">{escape(eyebrow)}</span><h1>{escape(title)}</h1><p class="lead">{escape(lead)}</p>{ROTAS}</section>
+<main><section class="section-head"><span class="eyebrow">{escape(eyebrow)}</span><h1>{escape(title)}</h1><p class="lead">{diferencial}</p><p class="lead">{escape(lead)}</p>{ROTAS}</section>
 <article class="arduino-practice" aria-labelledby="arquivos"><h2 id="arquivos">Arquivos e simulação</h2><p>{tinker}</p>{nav}
-<figure><a href="Vista-de-montagem.svg"><img src="Vista-de-montagem.svg" alt="{escape(alt_vista)}" width="1440" height="975"></a><figcaption>Vista esquemática em vetor · clique para ampliar.</figcaption></figure>
+<figure><a href="Vista-de-montagem.svg"><img src="Vista-de-montagem.svg" alt="{escape(alt_vista)}" width="1440" height="975"></a><figcaption>Montagem em desenho vetorial (SVG), nítida ao ampliar. Clique para abrir em tamanho livre. Este esquema é distinto da captura do Tinkercad preservada abaixo.</figcaption></figure>
 <details><summary>Ver captura do Tinkercad</summary><figure><a href="Montagem-exportada-Tinkercad.png"><img src="Montagem-exportada-Tinkercad.png" alt="{escape(alt_png)}" loading="lazy"></a><figcaption>{escape(cap_png)}</figcaption></figure>
 <figure><a href="Tinkercad-modo-maquete-A.jpg"><img src="Tinkercad-modo-maquete-A.jpg" alt="Simulação: passagem na rota A acende o LED da direita na hora" loading="lazy"></a><figcaption>Simulação no modo maquete: passagem em A, LED A aceso.</figcaption></figure></details></article>
-{extra_blocks}<article class="arduino-practice" aria-labelledby="contatos"><h2 id="contatos">Mapa de contatos</h2>{contatos}</article>
+{memoria}{extra_blocks}<article class="arduino-practice" aria-labelledby="contatos"><h2 id="contatos">Mapa de contatos</h2>{contatos}</article>
 <article class="arduino-practice" aria-labelledby="estado"><h2 id="estado">Estado dos testes</h2><p>{escape(estado)}</p></article>
 </main><footer><span>GRUPO 12 · PROJETOS I · 2026.2</span><p>Modelo didático da montagem. A simulação não substitui os ensaios físicos dos sensores e do mecanismo.</p></footer></body></html>
 '''

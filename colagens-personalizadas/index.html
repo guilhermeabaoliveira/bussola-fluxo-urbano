@@ -56,7 +56,7 @@
     <div class="placa toolbar" aria-label="Controles do modelo">
       <div class="switch" role="group" aria-label="Acabamento">
         <button id="finished" type="button" aria-pressed="true" disabled>Com colagens</button>
-        <button id="original" type="button" aria-pressed="false" disabled>Montagem original</button>
+        <button id="original" type="button" aria-pressed="false" disabled>MDF cru</button>
       </div>
       <div class="cameras" role="group" aria-label="Câmeras">
         <button data-view="iso" type="button" disabled>Isométrica</button>
@@ -79,9 +79,9 @@
       <fieldset id="layers" disabled>
         <legend>Camadas</legend>
         <label class="check camada-base"><input type="checkbox" value="base" checked> Base</label>
-        <label class="check camada-rotas"><input type="checkbox" value="routes" checked> Rotas, sensores e alvos</label>
+        <label class="check camada-rotas"><input type="checkbox" value="routes" checked> Suportes, anteparos e alvos</label>
         <label class="check camada-tampas"><input type="checkbox" value="covers" checked> Tampas técnicas</label>
-        <label class="check camada-eletronica"><input type="checkbox" value="electronics" checked> Cabos e eletrônica</label>
+        <label class="check camada-eletronica"><input type="checkbox" value="electronics" disabled> Elétrica disponível no Atlas técnico</label>
         <label class="check camada-totem"><input type="checkbox" value="totem" checked> Totem e mostrador</label>
       </fieldset>
     </aside>
@@ -96,14 +96,14 @@
       </div>
       <div id="contato" class="contato" role="group" aria-label="Adesivos da maquete"></div>
     </section>
-    <p class="context">As colagens recobrem as faces indicadas. Os alvos e as pegas permanecem sem adesivo. Use a montagem original para comparar o acabamento e o Atlas de MDF para consultar o conjunto estrutural.</p>
+    <p class="context">Esta vista contém somente o MDF e suas colagens, sem cabos ou eletrônica. As colagens recobrem as faces indicadas. Os alvos e as pegas permanecem sem adesivo. Use MDF cru para comparar o acabamento e o Atlas de MDF para consultar o conjunto estrutural.</p>
     <footer>
       <a href="../index.html">Voltar ao portal</a>
       <a href="Creditos-das-fotos.html">Referências visuais das fachadas</a>
     </footer>
   </main>
   <script type="module">
-    import("./viewer.mjs?v=toque-2026-12-07b").catch(() => {
+    import("./viewer.mjs?v=mdf-only-2026-12-07").catch(() => {
       document.getElementById("status").textContent = "Não foi possível abrir o visualizador 3D. Recarregue a página e confira a conexão.";
     });
   </script>

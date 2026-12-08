@@ -328,7 +328,7 @@
     "group": "Mostrador",
     "opening": 8,
     "detail": "Opção com a face gráfica rígida separada. Ø86 mm nominal, abertura Ø8 mm a conferir.",
-    "texture": "assets/T08-G.webp",
+    "texture": "assets/T08-G.png",
     "applies": [
       {
         "mesh": "mostrador_impresso_preto",

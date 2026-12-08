@@ -1,5 +1,9 @@
 # Variante A · três HC-SR04 e três LEDs (sem motor)
 
+**Diferencial:** sem motor, com três LEDs em D9/D10/D11; energia pelo USB do computador. O Arduino executa as leituras e a decisão. O computador serve para gravar o sketch e acompanhar o Monitor Serial.
+
+**Armazenamento:** o programa permanece na flash após desligar. As contagens e o estado atual ficam na RAM e reiniciam com a placa. Esta versão não salva histórico em EEPROM, cartão ou nuvem e não usa IA.
+
 Sketch: `A-sem-motor.ino`. Diagrama: `Vista-de-montagem.svg` e `Mapa-de-ligacoes.svg`. Materiais: `lista-de-materiais.csv`.
 
 Esta variante troca o ponteiro com servo por três LEDs, um na ponta de cada seta da rosa. A contagem continua igual. No modo maquete (padrão, `MODO_MAQUETE=true`), cada passagem acende na hora o LED daquela rota e apaga os outros. Com `MODO_MAQUETE=false` vale a regra da escala real: ao fechar cada janela de 10 s acende só o LED da rota com mais passagens, e no neutro todos ficam apagados, o equivalente aos 15° do servo.

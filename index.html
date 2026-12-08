@@ -303,16 +303,17 @@ void loop(){
   </article>
   <article class="arduino-practice" id="sem-motor" aria-labelledby="sem-motor-title">
     <h3 id="sem-motor-title">Três sensores sem motor · LEDs no lugar do servo</h3>
-    <p>Mesmos sensores em D2/D3, D4/D5 e D6/D7. O servo vira três LEDs com resistor de 300 Ω: A no D9, B no D10 e C no D11. Sem fonte separada.</p>
+    <p><strong>Diferencial:</strong> três sensores e três LEDs, sem motor; alimentação pelo USB do computador. O Arduino faz a decisão; o computador permite gravar o sketch e acompanhar a Serial. Mesmos sensores em D2/D3, D4/D5 e D6/D7; LEDs com 300 Ω em D9/D10/D11. Sem fonte separada.</p>
+    <p>O programa fica na memória flash. As contagens ficam na RAM e reiniciam ao desligar ou reiniciar a placa. Não há IA nem gravação de histórico nesta versão.</p>
     <div class="sketch-grid">
       <div class="sketch-media">
         <figure>
-          <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-exportada-Tinkercad.png"><img src="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-exportada-Tinkercad.png" alt="Captura do circuito de três HC-SR04 e três LEDs no Tinkercad." loading="lazy"></a>
-          <figcaption>Captura do Tinkercad · clique para ampliar.</figcaption>
+          <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Vista-de-montagem.svg"><img src="arduino-ide/BussolaSemMotor/A-sem-motor/Vista-de-montagem.svg" alt="Desenho vetorial da montagem de três HC-SR04 e três LEDs, com fios organizados por função." width="1440" height="975" loading="lazy"></a>
+          <figcaption>Montagem em desenho vetorial (SVG) · nítida ao ampliar. Não é uma captura do Tinkercad.</figcaption>
         </figure>
         <details>
-          <summary>Ver esquema ampliável</summary>
-          <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Vista-de-montagem.svg"><img src="arduino-ide/BussolaSemMotor/A-sem-motor/Vista-de-montagem.svg" alt="Vista esquemática de três HC-SR04, Arduino UNO na orientação real e três LEDs com resistores. Fios por função, sem cruzamentos." width="1440" height="975" loading="lazy"></a>
+          <summary>Ver captura original do Tinkercad</summary>
+          <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-exportada-Tinkercad.png"><img src="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-exportada-Tinkercad.png" alt="Captura original do circuito de três HC-SR04 e três LEDs no Tinkercad." loading="lazy"></a>
         </details>
         <details>
           <summary>Ver mapa visual das 22 ligações</summary>
@@ -528,16 +529,17 @@ void loop(){
   </article>
   <article class="arduino-practice" id="sem-computador" aria-labelledby="sem-computador-title">
     <h3 id="sem-computador-title">Sem motor e sem computador · para o evento</h3>
-    <p>Mesma fiação da versão sem motor. O programa fica gravado na placa e roda sozinho: power bank no USB, ou 6 pilhas AA (9 V) com chave no P4.</p>
+    <p><strong>Diferencial:</strong> três sensores e três LEDs, sem motor e sem computador durante a demonstração. O power bank fornece energia pelo USB e o próprio Arduino executa o programa. Reserva: 6 pilhas AA (9 V) com chave no P4; usar uma fonte por vez.</p>
+    <p>O “cérebro” é o microcontrolador do Arduino, sem IA, câmera ou nuvem. O programa permanece na flash após desligar; leituras, contagens e rota atual ficam na RAM e reiniciam com a placa. O código atual não salva histórico em EEPROM ou cartão.</p>
     <div class="sketch-grid">
       <div class="sketch-media">
         <figure>
-          <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-exportada-Tinkercad.png"><img src="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-exportada-Tinkercad.png" alt="Captura do circuito sem computador no Tinkercad, com bateria de 9 V e chave no Vin." loading="lazy"></a>
-          <figcaption>Captura do Tinkercad · clique para ampliar.</figcaption>
+          <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Vista-de-montagem.svg"><img src="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Vista-de-montagem.svg" alt="Desenho vetorial da montagem com power bank no USB e reserva de pilhas no P4, com fios por função." width="1440" height="975" loading="lazy"></a>
+          <figcaption>Montagem em desenho vetorial (SVG) · nítida ao ampliar. Não é uma captura do Tinkercad.</figcaption>
         </figure>
         <details>
-          <summary>Ver esquema ampliável</summary>
-          <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Vista-de-montagem.svg"><img src="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Vista-de-montagem.svg" alt="Vista esquemática da montagem sem motor com power bank no USB e reserva de pilhas no P4. Fios por função, sem cruzamentos." width="1440" height="975" loading="lazy"></a>
+          <summary>Ver captura original do Tinkercad</summary>
+          <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-exportada-Tinkercad.png"><img src="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-exportada-Tinkercad.png" alt="Captura original do circuito sem computador no Tinkercad, com bateria de 9 V e chave no Vin." loading="lazy"></a>
         </details>
         <details>
           <summary>Ver mapa visual das 23 ligações</summary>

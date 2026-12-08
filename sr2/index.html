@@ -383,11 +383,22 @@ const bool MODO_MAQUETE=<b>true</b>;</pre></div>
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { const s = slides[i]; s.dataset.sc = b.dataset.go; veil.style.opacity = 1; await wait(380); apply(s); await wait(60); veil.style.opacity = 0; });
 
   const cnt = document.querySelectorAll('#cnt b'), sp = document.getElementById('sp'), si = document.getElementById('si');
-  import('./cena.js?v=planos-0712d').then(async ({ createScene }) => {
+  import('./cena.js?v=mostrador-atlas-0712c').then(async ({ createScene }) => {
     scene = createScene(document.getElementById('c'), { rose: 'assets/rosa.png', scenario: 'praca', mode: 'ped' });
     scene.onUpdate(d => { cnt.forEach((b, n) => b.textContent = d.counts[n]); sp.textContent = d.sensor.pessoas; si.textContent = d.sensor.ignorados; });
-    await scene.ready; document.getElementById('load').style.opacity = 0; go(0, true);
-  }).catch(e => { document.getElementById('load').textContent = 'A cena 3D não carregou: ' + e.message; go(0, true); veil.style.opacity = 0; });
+    await scene.ready; scene.advance(0, true); await go(0, true); document.getElementById('load').style.opacity = 0; document.body.dataset.scene = 'ready';
+  }).catch(e => {
+    document.body.dataset.scene = 'error';
+    const load = document.getElementById('load');
+    load.setAttribute('role', 'alert');
+    load.style.cssText = 'position:fixed;inset:20% 8%;z-index:100;background:#f2efe6;color:#131617;padding:28px;font:600 20px Archivo,system-ui;opacity:1';
+    const title = document.createElement('h2'); title.textContent = 'A apresentação 3D não carregou';
+    const detail = document.createElement('p'); detail.textContent = 'Os slides dependem da cena. Tente carregar novamente; esta tela não é a apresentação completa.';
+    const retry = document.createElement('button'); retry.textContent = 'Tentar novamente'; retry.style.cssText = 'padding:14px 22px;font:inherit;cursor:pointer'; retry.onclick = () => location.reload();
+    const technical = document.createElement('details'), summary = document.createElement('summary'), reason = document.createElement('p'); summary.textContent = 'Detalhe do carregamento'; reason.textContent = e.message; technical.append(summary, reason);
+    load.replaceChildren(title, detail, retry, technical);
+    console.error('Falha ao iniciar apresentação 3D', e);
+  });
 }
 </script>
 </body>
