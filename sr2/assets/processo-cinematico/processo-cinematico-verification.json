@@ -1,0 +1,50 @@
+{
+  "file": "outputs/sr2-deck/assets/processo-cinematico/processo-cinematico-40s.mp4",
+  "bytes": 17301202,
+  "sha256": "1ca0274416d592837f98d0e9305310d0be42862e1ce59e3d4da7afae6735f356",
+  "duration_seconds": 40.0,
+  "decoded_frames": 960,
+  "checks": {
+    "full_decode_pass": true,
+    "codec_h264": true,
+    "pixel_format_yuv420p": true,
+    "resolution_1920x1080": true,
+    "fps_24": true,
+    "frames_960": true,
+    "duration_40_seconds": true,
+    "faststart": true,
+    "six_frames_decoded": true
+  },
+  "atoms": [
+    {
+      "type": "ftyp",
+      "offset": 0,
+      "bytes": 32
+    },
+    {
+      "type": "moov",
+      "offset": 32,
+      "bytes": 12601
+    },
+    {
+      "type": "free",
+      "offset": 12633,
+      "bytes": 8
+    },
+    {
+      "type": "mdat",
+      "offset": 12641,
+      "bytes": 17288561
+    }
+  ],
+  "visual_samples_seconds": [
+    3.0,
+    10.0,
+    17.0,
+    23.0,
+    28.0,
+    39.0
+  ],
+  "audio": "none, live narration",
+  "evidence": "work/motion-cinematico-0812/contact-sheet-final.png"
+}

@@ -11,7 +11,7 @@
       {
         "title": "Resumo",
         "paragraphs": [
-          "A Bússola de Fluxo Urbano traduz uma comparação de passagens em uma indicação física. Na maquete, três sensores ultrassônicos acompanham rotas independentes; o Arduino registra eventos e, ao encerrar uma janela comum de 10 segundos, comanda o ponteiro do totem para a rota com maior contagem.",
+          "Na maquete, MODO_MAQUETE=true faz o ponteiro responder a cada passagem confirmada: A=40°, B=90° e C=140°. Os três sensores registram entradas independentes. A janela comum de 10 segundos mantém as contagens; a escolha pela maior contagem pertence ao modo alternativo, MODO_MAQUETE=false.",
           "Este documento explica o percurso completo da informação: distância, presença, evento, comparação e movimento. A leitura pode ser acompanhada pela blueprint interativa e pelo modelo 3D, que permite girar a montagem, ocultar camadas e isolar seus componentes."
         ]
       },
@@ -45,7 +45,7 @@
         "paragraphs": [
           "<b>Rota:</b> um canal de leitura, identificado por A, B ou C. O sensor não reconhece o nome da via; a correspondência depende da sua posição e das ligações.",
           "<b>Evento:</b> uma entrada confirmada após liberação. Um objeto que permanece diante do sensor continua sendo uma única entrada.",
-          "<b>Janela:</b> intervalo comum de comparação. Enquanto ela está aberta, o ponteiro conserva a indicação anterior. O resultado sempre descreve a última janela concluída."
+          "<b>Janela:</b> intervalo comum de contagem. No modo alternativo, a indicação muda ao fechar 10 segundos. Na maquete atual, cada passagem confirmada move o ponteiro imediatamente."
         ]
       }
     ]
@@ -145,11 +145,11 @@
         "title": "As rotas compartilham o relógio",
         "paragraphs": [
           "Na partida física, o sistema espera as três rotas prontas e livres. A blueprint começa depois dessa preparação ideal. As três contagens pertencem ao mesmo intervalo, evitando comparar períodos diferentes.",
-          "No final do intervalo, o sistema guarda as contagens, escolhe uma indicação e inicia outra janela. Durante a leitura seguinte, o ponteiro mantém o resultado anterior [1]."
+          "No fim do intervalo, o sistema guarda as contagens e inicia outra janela. Só no modo alternativo escolhe a maior contagem; na maquete, o ponteiro já respondeu a cada passagem [1]."
         ]
       },
       {
-        "title": "Leitura comentada de uma janela",
+        "title": "Janela: modo alternativo",
         "rows": [
           [
             "Instante do exemplo",
@@ -200,9 +200,9 @@
         "caption": "Conjunto do totem no modelo 3D e comandos do perfil atual. Os números são posições comandadas ao servo; não são azimutes geográficos."
       },
       {
-        "title": "Regra de escolha",
+        "title": "Escolha no modo alternativo",
         "paragraphs": [
-          "Uma rota com contagem estritamente maior vence. Em caso de empate no maior valor, a indicação anterior só permanece se estiver entre as rotas empatadas. Se não houver uma anterior elegível, a saída é neutra.",
+          "Com MODO_MAQUETE=false, a maior contagem vence ao fechar 10 s. No empate, mantém a anterior apenas se elegível; caso contrário, fica neutro. Com true, cada passagem confirmada leva o ponteiro à rota dela imediatamente.",
           "Uma janela sem eventos também termina neutra. Qualquer leitura inválida torna a janela incompleta: o sistema não escolhe a maior das outras duas rotas como se a terceira tivesse contado zero."
         ]
       },
@@ -320,8 +320,8 @@
         "title": "Roteiro do exemplo A1 · B3 · C2",
         "paragraphs": [
           "<b>1.</b> Na blueprint, selecione “Exemplo A1 · B3 · C2”. Observe as distâncias mudarem, os estados serem confirmados e as contagens crescerem.",
-          "<b>2.</b> Antes de 10 segundos, confira que o ponteiro conserva a indicação anterior. A existência de um líder provisório não antecipa a decisão.",
-          "<b>3.</b> No fechamento, confira A=1, B=3 e C=2. A saída passa para B, com comando de 90°. Os contadores da nova janela voltam a zero.",
+          "<b>2.</b> Na maquete atual, confira a resposta imediata: cada entrada confirmada muda o ponteiro para a rota correspondente, sem esperar 10 segundos.",
+          "<b>3.</b> Confira A=1, B=3 e C=2 no relatório. Só no modo alternativo a maior contagem determina B=90° ao fechar; na maquete, vale a última passagem confirmada.",
           "<b>4.</b> Clique em um bloco para ler sua função. Abra a peça correspondente no Atlas para examinar materiais, dimensões e conexões."
         ]
       },
@@ -334,7 +334,7 @@
         ]
       },
       {
-        "title": "Casos para explorar na blueprint",
+        "title": "Casos do modo alternativo",
         "rows": [
           [
             "Experimento",
@@ -396,7 +396,7 @@
       {
         "title": "Referências e documentos de consulta",
         "paragraphs": [
-          "[1] Grupo 12. Firmware ultrassônico e pinagem da bancada: arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino e docs/montagem.md. Perfil atual 9/12 cm, janela 10 s. Acervo do projeto, edição consultada em 18/11/2026.",
+          "[1] Grupo 12. Firmware ultrassônico e pinagem da bancada: arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino e docs/montagem.md. Perfil 9/12 cm, MODO_MAQUETE=true; janela de contagem 10 s. Acervo do projeto, edição consultada em 18/11/2026.",
           "[2] Grupo 12. Catálogo dimensional do Atlas 3D: catalog.json. Modelos da base, totem, sensores, alvos, anteparos e eletrônica. Edição consultada em 18/11/2026.",
           "[3] Grupo 12. Conexões conferidas e documentação da maquete: conexoes-conferidas.md; apresentação técnica do protótipo. Edição consultada em 18/11/2026.",
           "[4] Grupo 12. Materiais e custos; inventário do kit. Revisão de 21/10/2026, com referências de preço de 18/10/2026. Valores condicionais, sujeitos a atualização.",

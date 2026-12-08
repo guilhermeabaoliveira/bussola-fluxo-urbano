@@ -1,10 +1,10 @@
-import {bindModelFullscreen} from '../atlas-3d/fullscreen.mjs?v=iphone-2026-12-08';
+import {bindModelFullscreen} from '../atlas-3d/fullscreen.mjs?v=fullscreen-0812f';
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { bindPanelMotion, pulsePanel, bindThemeToggle } from "../atlas-motion.mjs";
 import { createCameraMotion } from "../atlas-camera-motion.mjs";
-import { bindTouchControls } from "../atlas-touch.mjs?v=2026-12-07b";
+import { bindTouchControls } from "../atlas-touch.mjs?v=tema-0812g";
 
 const byId = id => document.getElementById(id);
 const stage = byId("stage");
@@ -360,7 +360,7 @@ function wireControls() {
     if (outline) outline.visible = isVisible(selected.records[0].node);
     pulsePanel(layers.querySelector("legend"));
   });
-  bindModelFullscreen({host:byId("viewport"),button:fullscreen,stage,onChange:()=>{cameraMotion.cancel();resize();}});
+  bindModelFullscreen({host:byId("viewport"),button:fullscreen,stage,onChange:()=>{cameraMotion.cancel();resize();requestAnimationFrame(()=>{resize();if(modelBounds)fit(modelBounds,camera.position.clone().sub(controls.target).normalize(),1.14,modelCorners);});}});
 
   const canvas = renderer.domElement;
   for (const type of ["pointerdown", "mousedown", "auxclick"]) {

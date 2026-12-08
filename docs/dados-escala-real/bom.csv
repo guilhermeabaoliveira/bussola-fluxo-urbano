@@ -1,0 +1,14 @@
+﻿Item;Quantidade;Cálculo;Mínimo BRL;Máximo BRL;Natureza;Fonte
+Radar de referência IWRL6432BOOST;3;US$193,75 × dólar cenário 5,00–6,50;2906.25;3778.125;"Preço de catálogo indexado; confirmar checkout";https://www.digikey.com.br/pt/products/detail/texas-instruments/IWRL6432BOOST/21296838
+Controladores ESP32-POE-ISO:3 pontes locais + 1 central;4;€24,95 × euro cenário 5,50–7,00;548.9;698.6;"Preço fabricante; conversão é hipótese";https://www.olimex.com/prices
+Interfaces RS485 isoladas + adaptação 3,3 V;4;Reserva 60–180/un;240;720;"RESERVA DE ENGENHARIA; a cotar";
+Conversores 24 → 5 V e proteção das 4 bordas;4;Reserva 40–100/un;160;400;"RESERVA DE ENGENHARIA; a cotar";
+Caixas dos 3 radares e radomes adequados;3;Reserva 150–400/un;450;1200;"RESERVA DE ENGENHARIA; a cotar";
+Caixa elétrica central IP65/66;1;Reserva 250–650;250;650;"RESERVA DE ENGENHARIA; a cotar";
+NEMA 17 + driver TB6600 de referência;1;69,90+79,90;149.8;149.8;"Referências vendedor; torque/interface ainda a dimensionar";https://www.robocore.net/robotica-automacao
+Indicador: ponteiro leve, mancal, acoplamento, referência/home e suporte;1;Reserva 300–900;300;900;"RESERVA DE ENGENHARIA; a cotar";
+Fonte 24 V e distribuição;1;"Reserva 250–550; classe 60 W a verificar";250;550;"RESERVA DE ENGENHARIA; a cotar";https://www.meanwell.com/Upload/PDF/HDR-60/HDR-60-SPEC.PDF
+DPS/fusíveis/terminais/terra/conectores/prensa-cabos;1;Reserva 300–900;300;900;"RESERVA DE ENGENHARIA; a cotar";
+Cabo sinal 60 m + cabo de energia 60 m;1;60×(7–16)+60×(4–10);660;1560;"RESERVA DE ENGENHARIA; comprimento a levantar";
+Totem/poste/fixação/fabricação/acabamento;1;Reserva 1500–4000;1500;4000;"RESERVA DE ENGENHARIA; sem obra civil extensa";
+Instalação e comissionamento;1;2 pessoas × 8–16 h × R$ 80–150/h;1280;4800;"HIPÓTESE DE MÃO DE OBRA; não cotação";

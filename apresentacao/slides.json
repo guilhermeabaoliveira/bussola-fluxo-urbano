@@ -142,9 +142,9 @@
   },
   {
     "number": 14,
-    "title": "Janela de demonstração de 10 s",
-    "summary": "A comparação acontece no fechamento da janela comum. O exemplo A=1, B=3 e C=2 indica B.",
-    "explanation": "Política do código: maior contagem válida vence. Empate mantém a rota anterior somente se ela também estiver entre os maiores valores. Empate sem anterior elegível, ausência de eventos ou janela incompleta levam ao neutro. O modelo didático model.mjs representa eventos já estáveis, não acústica ou todo o tratamento de falhas.",
+    "title": "Resposta imediata e por janela",
+    "summary": "Na maquete atual, cada passagem confirmada move o ponteiro. No modo alternativo, a janela de 10 s escolhe a maior contagem.",
+    "explanation": "O firmware atual usa MODO_MAQUETE=true: cada entrada confirmada move o indicador para a rota dela, A=40°, B=90° ou C=140°, sem esperar o fechamento. A tabela ilustra contagens A=1, B=3 e C=2; esses totais não informam qual foi a última passagem. Com MODO_MAQUETE=false, a comparação no fechamento de 10 s indica B=90°. Nesse modo alternativo, empate mantém a anterior somente se elegível; sem anterior elegível, sem eventos ou janela incompleta, a saída é neutra a 15°. O modelo é didático e não simula acústica nem comprova a bancada física.",
     "groups": [
       "arduino",
       "servo",

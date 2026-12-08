@@ -1,0 +1,65 @@
+[
+  {
+    "file": "plastered_wall_04_Diffuse_1k.jpg",
+    "bytes": 299230,
+    "sha256": "52d789111bbe93d311c22e49d28b56256593c8f84c75742642403da857a36503",
+    "source": "https://polyhaven.com/a/plastered_wall_04",
+    "license": "CC0"
+  },
+  {
+    "file": "plastered_wall_04_arm_1k.jpg",
+    "bytes": 212525,
+    "sha256": "9ffc6cc7b58f95972361ac887df92fdf3e6d86b96ecadcac17cbc2676cb8617d",
+    "source": "https://polyhaven.com/a/plastered_wall_04",
+    "license": "CC0"
+  },
+  {
+    "file": "plastered_wall_04_nor_gl_1k.jpg",
+    "bytes": 427268,
+    "sha256": "c0a41dc06e33072ec1156d89f3bd4b481a479616791d4e9df6c5ee7b3283db82",
+    "source": "https://polyhaven.com/a/plastered_wall_04",
+    "license": "CC0"
+  },
+  {
+    "file": "roof_tiles_Diffuse_1k.jpg",
+    "bytes": 1105673,
+    "sha256": "1b30c1f0a9d3f761afb1354d95b36990fc670fac5f811889af8cb2ab682c8e66",
+    "source": "https://polyhaven.com/a/roof_tiles",
+    "license": "CC0"
+  },
+  {
+    "file": "roof_tiles_arm_1k.jpg",
+    "bytes": 1079696,
+    "sha256": "74f56737737e477f49c3c281ecc505a4457debb240d605cf50eaa2bfc5953bff",
+    "source": "https://polyhaven.com/a/roof_tiles",
+    "license": "CC0"
+  },
+  {
+    "file": "roof_tiles_nor_gl_1k.jpg",
+    "bytes": 883229,
+    "sha256": "1eb4e911e3d1b38c7c3b06bdecb6fde5f9646dca5498caf67ffa651cb6cb8d8c",
+    "source": "https://polyhaven.com/a/roof_tiles",
+    "license": "CC0"
+  },
+  {
+    "file": "corrugated_iron_02_Diffuse_1k.jpg",
+    "bytes": 568492,
+    "sha256": "7a7b43099d015c1b08ebb175da5965caeae44b86de65a727b3fffa20a7c69a93",
+    "source": "https://polyhaven.com/a/corrugated_iron_02",
+    "license": "CC0"
+  },
+  {
+    "file": "corrugated_iron_02_arm_1k.jpg",
+    "bytes": 904443,
+    "sha256": "da4197f5b3e199ef693082836ca803f9d5cad2b4998a1c1c3dc4ac384f93a890",
+    "source": "https://polyhaven.com/a/corrugated_iron_02",
+    "license": "CC0"
+  },
+  {
+    "file": "corrugated_iron_02_nor_gl_1k.jpg",
+    "bytes": 489773,
+    "sha256": "9743c93668689c36a67e9c4dc8d6a0870fe91202f82dcdaf70ddc330c12f9ecb",
+    "source": "https://polyhaven.com/a/corrugated_iron_02",
+    "license": "CC0"
+  }
+]

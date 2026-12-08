@@ -51,3 +51,22 @@ body{background:#000;color:#f2efe6}
 @media(prefers-reduced-motion:reduce){.load-model,.parte em::before{transition:none!important}.orbita-palco img{will-change:auto}}
 
 .linha a:not(.pilula){display:inline-flex;align-items:center;min-height:44px}
+
+/* Paginas de processo e links usam a mesma superficie do Atlas. */
+.g12{font-family:Archivo,system-ui,sans-serif;color:#f2efe6;line-height:1.65}
+.g12 p,.resource-note{color:#bbc5bf}.g12 :is(h1,h2,h3){line-height:1.18;font-stretch:105%;overflow-wrap:break-word}
+.g12 .resource,.g12 .canvas-preview,.g12 .insight,.g12 .value-card,.g12 .benefit,.g12 .card{background:#141a17;color:#f2efe6;border-color:#39473e;box-shadow:none}
+.g12 .thumb{background:#202a24;border-color:#39473e}.g12 .thumb.brand{background:#141a17}
+.g12 .btn{background:#e8e6db;color:#111715;border-color:#e8e6db;min-height:46px;box-shadow:0 3px 0 #8b988e}
+.g12 .btn:hover{background:#fff;color:#111715;transform:translateY(-2px)}
+.g12 .eyebrow{color:#64d89d}.g12 .rule{background:#64d89d}
+.g12-page-hero{font-family:Archivo,system-ui,sans-serif!important;height:240px!important;background-color:#000!important}
+.g12-page-hero h1{border:0!important;border-radius:0!important;font-size:clamp(32px,5vw,56px)!important;font-stretch:105%}
+.g12-page-footer{font-family:Archivo,system-ui,sans-serif!important;background:#101613!important;color:#b7c1bc!important}
+.g12 .story-row{border-color:#39473e}.g12 .story-copy p{color:#bbc5bf}
+@media(max-width:600px){.g12{padding:28px 18px 36px}.g12-page-hero{height:160px!important}.g12 h1{font-size:32px;line-height:1.15}.g12 h2{font-size:26px}.g12 .resources{gap:16px}}
+@font-face{font-family:Montserrat;src:url(../sr2/assets/fonts/Montserrat-Variable.ttf) format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+
+:root{--sans:Montserrat,system-ui,sans-serif}
+h1,h2,h3{font-stretch:100%;line-height:1.14}
+body,.g12,.g12-page-hero{font-family:Montserrat,system-ui,sans-serif!important}

@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-08",
+  "currency": "BRL",
+  "fxScenarios": {
+    "USD": [
+      5,
+      6.5
+    ],
+    "EUR": [
+      5.5,
+      7
+    ],
+    "note": "Sensitivity assumptions; not observed exchange rates or landed costs"
+  },
+  "pointInstalledExcludingTaxesFreightCertification": [
+    8994.95,
+    20306.53
+  ],
+  "nreDevelopment": [
+    9600,
+    40000
+  ],
+  "networkNre": [
+    2400,
+    12000
+  ],
+  "tenPointsBeforeNre": [
+    89949.5,
+    203065.25
+  ],
+  "tenPointsPlusNreAndNetwork": [
+    101949.5,
+    255065.25
+  ],
+  "rows": [
+    {
+      "item": "Radar de referência IWRL6432BOOST",
+      "quantity": 3,
+      "calculation": "US$193,75 × dólar cenário 5,00–6,50",
+      "minBrl": 2906.25,
+      "maxBrl": 3778.125,
+      "status": "Preço de catálogo indexado; confirmar checkout",
+      "source": "https://www.digikey.com.br/pt/products/detail/texas-instruments/IWRL6432BOOST/21296838"
+    },
+    {
+      "item": "Controladores ESP32-POE-ISO:3 pontes locais + 1 central",
+      "quantity": 4,
+      "calculation": "€24,95 × euro cenário 5,50–7,00",
+      "minBrl": 548.9,
+      "maxBrl": 698.6,
+      "status": "Preço fabricante; conversão é hipótese",
+      "source": "https://www.olimex.com/prices"
+    },
+    {
+      "item": "Interfaces RS485 isoladas + adaptação 3,3 V",
+      "quantity": 4,
+      "calculation": "Reserva 60–180/un",
+      "minBrl": 240,
+      "maxBrl": 720,
+      "status": "RESERVA DE ENGENHARIA; a cotar",
+      "source": ""
+    },
+    {
+      "item": "Conversores 24 → 5 V e proteção das 4 bordas",
+      "quantity": 4,
+      "calculation": "Reserva 40–100/un",
+      "minBrl": 160,
+      "maxBrl": 400,
+      "status": "RESERVA DE ENGENHARIA; a cotar",
+      "source": ""
+    },
+    {
+      "item": "Caixas dos 3 radares e radomes adequados",
+      "quantity": 3,
+      "calculation": "Reserva 150–400/un",
+      "minBrl": 450,
+      "maxBrl": 1200,
+      "status": "RESERVA DE ENGENHARIA; a cotar",
+      "source": ""
+    },
+    {
+      "item": "Caixa elétrica central IP65/66",
+      "quantity": 1,
+      "calculation": "Reserva 250–650",
+      "minBrl": 250,
+      "maxBrl": 650,
+      "status": "RESERVA DE ENGENHARIA; a cotar",
+      "source": ""
+    },
+    {
+      "item": "NEMA 17 + driver TB6600 de referência",
+      "quantity": 1,
+      "calculation": "69,90+79,90",
+      "minBrl": 149.8,
+      "maxBrl": 149.8,
+      "status": "Referências vendedor; torque/interface ainda a dimensionar",
+      "source": "https://www.robocore.net/robotica-automacao"
+    },
+    {
+      "item": "Indicador: ponteiro leve, mancal, acoplamento, referência/home e suporte",
+      "quantity": 1,
+      "calculation": "Reserva 300–900",
+      "minBrl": 300,
+      "maxBrl": 900,
+      "status": "RESERVA DE ENGENHARIA; a cotar",
+      "source": ""
+    },
+    {
+      "item": "Fonte 24 V e distribuição",
+      "quantity": 1,
+      "calculation": "Reserva 250–550; classe 60 W a verificar",
+      "minBrl": 250,
+      "maxBrl": 550,
+      "status": "RESERVA DE ENGENHARIA; a cotar",
+      "source": "https://www.meanwell.com/Upload/PDF/HDR-60/HDR-60-SPEC.PDF"
+    },
+    {
+      "item": "DPS/fusíveis/terminais/terra/conectores/prensa-cabos",
+      "quantity": 1,
+      "calculation": "Reserva 300–900",
+      "minBrl": 300,
+      "maxBrl": 900,
+      "status": "RESERVA DE ENGENHARIA; a cotar",
+      "source": ""
+    },
+    {
+      "item": "Cabo sinal 60 m + cabo de energia 60 m",
+      "quantity": 1,
+      "calculation": "60×(7–16)+60×(4–10)",
+      "minBrl": 660,
+      "maxBrl": 1560,
+      "status": "RESERVA DE ENGENHARIA; comprimento a levantar",
+      "source": ""
+    },
+    {
+      "item": "Totem/poste/fixação/fabricação/acabamento",
+      "quantity": 1,
+      "calculation": "Reserva 1500–4000",
+      "minBrl": 1500,
+      "maxBrl": 4000,
+      "status": "RESERVA DE ENGENHARIA; sem obra civil extensa",
+      "source": ""
+    },
+    {
+      "item": "Instalação e comissionamento",
+      "quantity": 1,
+      "calculation": "2 pessoas × 8–16 h × R$ 80–150/h",
+      "minBrl": 1280,
+      "maxBrl": 4800,
+      "status": "HIPÓTESE DE MÃO DE OBRA; não cotação",
+      "source": ""
+    }
+  ]
+}

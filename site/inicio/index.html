@@ -54,7 +54,7 @@ a:focus-visible{outline:3px solid #58c4f6;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.passos li{transition:none}}
 </style>
 <link rel="stylesheet" href="../design.css?v=0812-final">
-</head>
+<style>.orbita-palco{position:relative!important;top:auto!important}.orbita{min-height:0!important}.passos li{opacity:1!important;transform:none!important}.orbita-palco img{transform:none!important}</style></head>
 <body>
 <main class="wrap">
   <p class="topo">
@@ -65,7 +65,7 @@ a:focus-visible{outline:3px solid #58c4f6;outline-offset:3px}
   <p class="lead">Um indicador físico para quem chega a uma bifurcação: três rotas, sensores de ultrassom e um totem que aponta a passagem mais recente. A maquete funcional de 600 × 400 mm mostra essa proposta em ação.</p>
 
   <div class="deck">
-    <a class="deck-poster" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/" target="_blank" rel="noopener noreferrer"><img src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f00.webp" width="960" height="600" alt="Prévia da maquete com os três caminhos e o totem da Bússola"><span><b>Da passagem à indicação.</b>Abra a apresentação do SR2.</span></a>
+    <a class="deck-poster" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/" target="_blank" rel="noopener noreferrer"><img src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f00.webp?v=0812k" width="960" height="600" alt="Prévia da maquete com os três caminhos e o totem da Bússola"><span><b>Da passagem à indicação.</b>Abra a apresentação do SR2.</span></a>
     <button class="load-model" type="button" data-load-frame disabled aria-controls="deck-live">Carregar apresentação aqui</button>
     <iframe id="deck-live" title="Apresentação do SR2 · Bússola de Fluxo Urbano" data-src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/?v=0812" allow="fullscreen" allowfullscreen hidden></iframe>
   </div>
@@ -76,7 +76,7 @@ a:focus-visible{outline:3px solid #58c4f6;outline-offset:3px}
 
   <section class="orbita" aria-labelledby="orbita-titulo">
     <div class="orbita-palco">
-      <img id="orbita-img" decoding="async" loading="lazy" src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f00.webp" width="960" height="600" alt="A maquete com as colagens impressas: base com piso de pedra, três sobrados do Recife Antigo e o totem com a rosa dos ventos.">
+      <img id="orbita-img" decoding="async" loading="lazy" src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f00.webp?v=0812k" width="960" height="600" alt="A maquete com as colagens impressas: base com piso de pedra, três sobrados do Recife Antigo e o totem com a rosa dos ventos.">
     </div>
     <div>
       <h2 id="orbita-titulo">A maquete, com a colagem impressa.</h2>
@@ -85,59 +85,19 @@ a:focus-visible{outline:3px solid #58c4f6;outline-offset:3px}
         <li class="a" data-de=".3"><b>Três rotas, três sobrados</b>Cada rota tem um HC-SR04 no suporte e um sobrado do Recife Antigo como anteparo.</li>
         <li class="b" data-de=".6"><b>O totem aponta</b>A rosa dos ventos mostra a rota da passagem mais recente.</li>
       </ol>
-      <p class="linha ver"><a class="pilula" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/?colagem=1" target="_blank" rel="noopener noreferrer">Girar a maquete no Atlas 3D ↗</a></p>
+      <p class="linha ver"><a class="pilula" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/?colagem=0" target="_blank" rel="noopener noreferrer">Explorar o Atlas técnico ↗</a></p>
     </div>
-    <div class="marcas" aria-hidden="true"></div>
+
   </section>
 
   <nav class="partes" aria-label="Partes do atlas da maquete">
-    <a class="parte a" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/?colagem=1" target="_blank" rel="noopener noreferrer"><strong>Atlas 3D</strong><span>Função, medidas e ligações de cada peça, nas quatro montagens: com servo, um sensor e as duas sem motor.</span><em>Abrir ↗</em></a>
+    <a class="parte a" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/?colagem=0" target="_blank" rel="noopener noreferrer"><strong>Atlas 3D</strong><span>Função, medidas e ligações de cada peça, nas quatro montagens: com servo, um sensor e as duas sem motor.</span><em>Abrir ↗</em></a>
     <a class="parte b" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-mdf/" target="_blank" rel="noopener noreferrer"><strong>Montagem MDF</strong><span>As peças de corte em MDF 3 mm, por conjunto, com a vista explodida.</span><em>Abrir ↗</em></a>
     <a class="parte c" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/colagens-personalizadas/" target="_blank" rel="noopener noreferrer"><strong>Colagens</strong><span>Cada arte impressa, na medida, e onde ela vai na maquete.</span><em>Abrir ↗</em></a>
   </nav>
   <p class="nota">A maquete é didática: compara passagens detectadas por rota. A aplicação na escala real pede dimensionamento, instalação e avaliação próprios. O ultrassom mede distância e não identifica pessoas.</p>
 </main>
-<script>
-// The existing 24 views follow scroll; only the requested view and a neighbour load.
-(() => {
-  const img=document.getElementById('orbita-img'),section=img.closest('.orbita');
-  const steps=[...section.querySelectorAll('.passos li')],preference=matchMedia('(prefers-reduced-motion: reduce)');
-  const BASE='https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/';
-  const mark=p=>steps.forEach(li=>li.toggleAttribute('data-ativo',p>=Number(li.dataset.de)));
-  const loaded=new Map([[0,img.src]]),pending=new Set();let wanted=0,target=0,shown=0,running=false,visible=false;
-  function requestFrame(f){
-    wanted=f;
-    if(loaded.has(f)){img.src=loaded.get(f);return;}
-    drain();
-  }
-  function load(f){
-    if(loaded.has(f)||pending.has(f)||pending.size>=2)return;
-    pending.add(f);const next=new Image();next.decoding='async';
-    next.onload=()=>{loaded.set(f,next.src);pending.delete(f);if(wanted===f)img.src=next.src;drain();};
-    next.onerror=()=>{pending.delete(f);loaded.set(f,img.src);drain();};
-    next.src=BASE+'f'+String(f).padStart(2,'0')+'.webp';
-  }
-  function drain(){if(preference.matches||!visible)return;if(!loaded.has(wanted)){load(wanted);return;}if(!navigator.connection?.saveData)load(Math.min(23,wanted+1));}
-  function run(){if(!running&&visible&&!preference.matches){running=true;requestAnimationFrame(tick);}}
-  function tick(){
-    if(!visible||preference.matches){running=false;return;}
-    shown+=(target-shown)*.18;if(Math.abs(target-shown)<.002)shown=target;
-    requestFrame(Math.round(shown*23));img.style.transform=`scale(${1+shown*.1})`;mark(shown);
-    if(shown!==target)requestAnimationFrame(tick);else running=false;
-  }
-  mark(0);
-  if(!('IntersectionObserver' in window)||preference.matches){mark(1);return;}
-  const seen=new Set(),marks=section.querySelector('.marcas'),count=40;
-  const io=new IntersectionObserver(entries=>{
-    for(const entry of entries)entry.isIntersecting?seen.add(+entry.target.dataset.i):seen.delete(+entry.target.dataset.i);
-    if(seen.size)target=Math.max(0,Math.min(1,(Math.min(...seen)+Math.max(...seen))/2/(count-1)));
-    else target=target>.5?1:0;run();
-  });
-  for(let i=0;i<count;i++){const m=document.createElement('i');m.style.top=(i/(count-1)*100)+'%';m.dataset.i=i;marks.append(m);io.observe(m);}
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){drain();run();}},{rootMargin:'160px'}).observe(section);
-  preference.addEventListener?.('change',()=>{if(preference.matches){img.style.transform='none';mark(1);}else run();});
-})();
-</script>
+
 <script>
 // Starting a live 3D view is always a deliberate action, never a hidden request.
 document.querySelectorAll('[data-load-frame]').forEach(button=>{

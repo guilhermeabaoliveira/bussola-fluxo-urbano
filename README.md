@@ -17,11 +17,11 @@
 | João Guilherme Sousa Gomes | [@Joao-Guilherme-Sousa-Gomes](https://github.com/Joao-Guilherme-Sousa-Gomes) | [jgsg@cesar.school](mailto:jgsg@cesar.school) |
 | João Victor Teixeira de Albuquerque Maranhão | [@jvtam-tech](https://github.com/jvtam-tech) | [jvtam@cesar.school](mailto:jvtam@cesar.school) |
 
-Uma bússola física torna visível qual das três rotas apresenta mais passagens no intervalo de observação. A maquete de 60 × 40 cm demonstra a cadeia de detecção, contagem, comparação e movimento do ponteiro.
+A Bússola de Fluxo Urbano transforma a leitura de movimento nas vias em uma indicação física. Na maquete de 60 × 40 cm, o modo de demonstração aponta para a rota da passagem confirmada mais recente. O código também oferece um modo alternativo que compara contagens por janela de tempo.
 
 **Firmware em C++ para Arduino UNO** · [Teste com 1 sensor (.ino)](arduino-ide/TesteHCSR04/TesteHCSR04.ino) · [Integração com 3 sensores e servo (.ino)](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Sem motor, com LEDs (.ino)](arduino-ide/BussolaSemMotor/A-sem-motor/A-sem-motor.ino) · [Sem motor e sem computador (.ino)](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/B-sem-motor-sem-computador.ino)
 
-[Explorar a maquete 3D](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/) · [Blueprint interativa](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/blueprint/) · [Explainer](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/explainer/) · [Apresentação](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/apresentacao/) · [Manual](docs/manual.md) · [Montagens e códigos Arduino ↓](#montagem-arduino)
+[Explorar a maquete 3D](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/) · [Blueprint interativa](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/blueprint/) · [Explainer](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/explainer/) · [Apresentação SR2](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/) · [Manual](docs/manual.md) · [Montagens e códigos Arduino ↓](#montagem-arduino)
 
 ![Maquete da Bússola de Fluxo Urbano](assets/maquete-3d.png)
 
@@ -796,3 +796,7 @@ O HC-SR04 mede distância; não classifica pessoas, cães ou outros alvos. Tecno
 
 A visualização usa Three.js e componentes locais. Veja [terceiros](THIRD_PARTY_NOTICES.md). O código e a documentação autoral são disponibilizados sob a [licença MIT](LICENSE). Imagens, fontes e componentes de terceiros mantêm suas próprias licenças, identificadas nos avisos de terceiros.
 
+
+## Implantação em escala real
+
+[Arquitetura e estimativa de implantação urbana](docs/Arquitetura-e-custo-escala-real.md) — sensores, processamento embarcado, energia, comunicação e composição de custos por ponto e em rede.

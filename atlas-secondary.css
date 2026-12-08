@@ -189,3 +189,14 @@ html[data-theme="light"] .atlas-secondary #theme-toggle{--icon:var(--ph-moon)}
 .atlas-mdf-view .cena{--toque-right:calc(max(3.6vw,16px) + min(390px,30vw) + 16px)}
 @media (max-width:1100px){.atlas-mdf-view .cena{--toque-right:calc(max(3.6vw,16px) + min(340px,36vw) + 16px)}}
 @media (max-width:900px){.atlas-mdf-view .cena{--toque-right:16px}}
+
+html:not([data-theme="light"]) .atlas-secondary .placa{--paper:#151a19;--ink:#f2efe6;--mute:#b7c1bc;--rule:#3b4740;--wash:#24332b;--btn-on-bg:#f2efe6;--btn-on-fg:#111715;background:#151a19;color:#f2efe6;border:1px solid #3b4740}
+html:not([data-theme="light"]) .atlas-secondary select{background:#151a19;color:#f2efe6;border-color:#6c7d71;color-scheme:dark}
+.atlas-secondary :is(h1,h2,h3){font-stretch:110%;line-height:1.14;overflow-wrap:break-word}
+@media(max-width:600px){.atlas-secondary :is(button,.botao){min-height:44px;white-space:normal}.atlas-secondary h1{font-size:clamp(28px,8vw,38px)}.atlas-secondary .placa h2{font-size:24px}}
+@font-face{font-family:Montserrat;src:url(sr2/assets/fonts/Montserrat-Variable.ttf) format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+
+:root{--sans:Montserrat,system-ui,sans-serif}
+h1,h2,h3{font-stretch:100%;line-height:1.14}
+
+html:not([data-theme="light"]) .toque-pad{background:#151c18!important;border-color:#425449!important}html:not([data-theme="light"]) .toque-pad button{background:#24322a!important;color:#f2efe6!important;border-color:#53675a!important}

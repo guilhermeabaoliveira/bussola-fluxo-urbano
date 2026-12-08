@@ -4,6 +4,7 @@ export function bindModelFullscreen({host,button,stage,onChange=()=>{}}){
   style.textContent=`
   .atlas-expanded{position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;border-radius:0!important;z-index:10000!important;overflow:hidden!important;isolation:isolate;background:var(--bg,#000)}
   .atlas-expanded #stage{position:absolute!important;inset:calc(60px + env(safe-area-inset-top,0px)) 0 0!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;touch-action:none;overscroll-behavior:none}
+  .atlas-expanded #load-status,.atlas-expanded #status{position:absolute!important;top:calc(64px + env(safe-area-inset-top))!important;left:12px!important;right:12px!important;bottom:auto!important;max-width:100%;font-size:11px;line-height:1.4}
   .atlas-expanded canvas{touch-action:none;overscroll-behavior:none}
   .atlas-fullscreen-actions{position:absolute;z-index:100;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));left:max(10px,env(safe-area-inset-left));display:flex;gap:8px;justify-content:flex-end;pointer-events:none}
   .atlas-fullscreen-actions[hidden]{display:none!important}

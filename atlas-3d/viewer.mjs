@@ -1,11 +1,11 @@
-import {bindModelFullscreen} from './fullscreen.mjs?v=iphone-2026-12-08';
+import {bindModelFullscreen} from './fullscreen.mjs?v=fullscreen-0812f';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createModel,advance,setStableBlocked} from '../anatomy/model.mjs';
 import {targetPose} from '../anatomy/mechanism.mjs';
 import {bindTheme,getThemeBackground} from './appearance.mjs';
-import {bindTouchControls} from '../atlas-touch.mjs';
+import {bindTouchControls} from '../atlas-touch.mjs?v=tema-0812g';
 import {VARIANTS,buildVariantExtras,filterNets} from './variantes.mjs';
 import {loadCollage} from './colagem.mjs';
 import {bindLanguage,t,isEnglish,getLanguage,englishGuideSteps,englishDimensionLabels,englishReason} from './i18n.mjs';
@@ -217,9 +217,17 @@ function fittedPose(object,direction,aspect){
   if(box.isEmpty())return null;
   const target=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
   if(!direction.length())direction.set(1,1,1).normalize();
-  const halfFov=THREE.MathUtils.degToRad(camera.fov/2);
-  const distance=Math.max(size.y,size.x/Math.max(aspect,.2),size.z)*.7/Math.tan(halfFov)+size.length()*.35;
-  return {target,position:target.clone().addScaledVector(direction,Math.max(distance,.08))};
+  direction.normalize();
+  const right=new THREE.Vector3().crossVectors(camera.up,direction).normalize();
+  if(right.lengthSq()<.001)right.set(1,0,0);
+  const up=new THREE.Vector3().crossVectors(direction,right).normalize();
+  const vertical=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),horizontal=vertical*Math.max(aspect,.2);
+  let distance=.08;
+  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+    const corner=new THREE.Vector3(x,y,z).sub(target),depth=corner.dot(direction);
+    distance=Math.max(distance,depth+Math.abs(corner.dot(right))*1.16/horizontal,depth+Math.abs(corner.dot(up))*1.16/vertical);
+  }
+  return {target,position:target.clone().addScaledVector(direction,distance+camera.near*2)};
 }
 function focus(object,layoutReady=false){if(!object||!camera||!controls)return;stopCameraMotion();if(!layoutReady){requestAnimationFrame(()=>focus(object,true));return;}camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();const pose=fittedPose(object,camera.position.clone().sub(controls.target).normalize(),camera.aspect);if(!pose)return;controls.target.copy(pose.target);camera.position.copy(pose.position);controls.update();cameraReadout();requestAnimationFrame(()=>{if(!camera||!controls)return;const aspect=stage.clientWidth/stage.clientHeight;if(Math.abs(aspect-camera.aspect)>.001){camera.aspect=aspect;camera.updateProjectionMatrix();}});}
 function setCameraPreset(name){
@@ -382,23 +390,29 @@ function renderSimulation(){
 }
 async function initScene(){
   scene=new THREE.Scene();const themeBackground=getThemeBackground();scene.background=themeBackground?new THREE.Color(themeBackground):null;
-  camera=new THREE.PerspectiveCamera(42,1,.005,15);renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setClearColor(0x000000,0);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.localClippingEnabled=true;stage.append(renderer.domElement);
+  camera=new THREE.PerspectiveCamera(42,1,.005,15);renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setClearColor(0x000000,0);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.85;renderer.localClippingEnabled=true;stage.append(renderer.domElement);
   controls=new OrbitControls(camera,renderer.domElement);controls.mouseButtons.MIDDLE=THREE.MOUSE.ROTATE;controls.mouseButtons.RIGHT=THREE.MOUSE.PAN;controls.enableDamping=true;controls.dampingFactor=.09;controls.minDistance=.045;controls.maxDistance=3;controls.minPolarAngle=.001;controls.maxPolarAngle=Math.PI-.001;controls.screenSpacePanning=true;controls.addEventListener('change',cameraReadout);controls.addEventListener('start',stopCameraMotion);
   bindTouchControls({host:stage,canvas:renderer.domElement,controls,camera,THREE,onMove:stopCameraMotion,afterMove:cameraReadout});
-  scene.add(new THREE.HemisphereLight('#fff5e0','#627078',1.65));const sun=new THREE.DirectionalLight('#fff9ee',1.65);sun.position.set(1,2,1);scene.add(sun);const fill=new THREE.DirectionalLight('#dce6ef',.65);fill.position.set(-1,.4,-1);scene.add(fill);
-  const underside=new THREE.DirectionalLight('#e6efff',.9);underside.position.set(.3,-1,-.2);scene.add(underside);
+  // Balanced fill keeps the print and MDF readable without clipping their pale tones.
+  // The same illumination is used in both UI themes; changing theme must not recolor the model.
+  scene.add(new THREE.HemisphereLight('#eef3ed','#3c4942',.85));const sun=new THREE.DirectionalLight('#fffaf2',1.1);sun.position.set(1,2,1);scene.add(sun);const fill=new THREE.DirectionalLight('#dce6eb',.35);fill.position.set(-1,.4,-1);scene.add(fill);
+  const underside=new THREE.DirectionalLight('#dfe9e4',.45);underside.position.set(.3,-1,-.2);scene.add(underside);
   const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();applyViewOffset();};const layout=new ResizeObserver(resize);layout.observe(stage);for(const el of [$('#guided-tour'),$('.camera-panel')])if(el)layout.observe(el);resize();view('iso');
   let down;renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});renderer.domElement.addEventListener('pointerup',e=>{if(e.button===0&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5)pointerClick(e);down=null;});
   const loader=new GLTFLoader();let gltf;if(bootstrap?.glbBase64){const b=Uint8Array.from(atob(bootstrap.glbBase64),c=>c.charCodeAt(0));gltf=await loader.parseAsync(b.buffer,'');}else gltf=await loader.loadAsync('./'+modelUrl);
   model=gltf.scene;gltfRef=gltf;$('#guide-start').disabled=false;scene.add(model);model.updateMatrixWorld(true);
   for(const id of manifest.groups??catalog.items.map(x=>x.id)){const g=model.getObjectByName(id);if(g)groups.set(id,g);}
   try{extras=buildVariantExtras(THREE,model,manifest);model.add(extras.ledsGroup,extras.powerGroup);model.updateMatrixWorld(true);}catch(error){console.warn('Montagens sem motor:',error);extras=null;}
-  model.traverse(o=>{if(o.isMesh){meshCount++;originalMaterials.set(o,o.material);o.userData.shell=shellPattern.test(o.name)&&isDescendantOf(o,groups.get('totem'));if(/base_MDF|tampa_tecnica|cobertura_tecnica/i.test(o.name))o.userData.shell=true;}});
+  model.traverse(o=>{if(o.isMesh){
+    // MDF is a matte cut sheet; retain its authored color and all printed textures.
+    for(const material of Array.isArray(o.material)?o.material:[o.material])if(material.name==='mdf'&&material.isMeshStandardMaterial)material.roughness=Math.max(material.roughness,.88);
+    meshCount++;originalMaterials.set(o,o.material);o.userData.shell=shellPattern.test(o.name)&&isDescendantOf(o,groups.get('totem'));if(/base_MDF|tampa_tecnica|cobertura_tecnica/i.test(o.name))o.userData.shell=true;
+  }});
   syncDataStatus();
   renderLayers();setVariant(variant,false);updateSimulation(0);$('#guide-start').disabled=false;
   for(const b of document.querySelectorAll('[data-variant]'))b.disabled=false;if($('#colagem'))$('#colagem').disabled=false;
-  // A maquete abre com a colagem impressa, como foi feita; ?colagem=0 abre em MDF liso.
-  if($('#colagem')&&new URLSearchParams(location.search).get('colagem')!=='0')toggleCollage();
+  // O Atlas tecnico abre sem colagens; acabamento e uma escolha explicita.
+  if($('#colagem')&&new URLSearchParams(location.search).get('colagem')==='1')toggleCollage();
 }
 function renderVariant(){
   const v=VARIANTS[variant];

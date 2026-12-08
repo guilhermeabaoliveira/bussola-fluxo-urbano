@@ -8,6 +8,8 @@ const offline=await build({stdin:{contents:imports+'\n(async()=>{\n'+body+'\n})(
 const data={catalog:JSON.parse(await readFile('catalog.json','utf8')),manifest:JSON.parse(await readFile('scene-manifest.json','utf8')),glbBase64:(await readFile('modelos/bancada-completa.glb')).toString('base64')};
 const safe=s=>s.replace(/<\/script/gi,'<\\/script');
 let html=await readFile('index.html','utf8');
+const brandPng=(await readFile('../colagens-personalizadas/assets/T08-G.png')).toString('base64');
+html=html.replace('src="../colagens-personalizadas/assets/T08-G.png"','src="data:image/png;base64,'+brandPng+'"');
 html=html.replace(/<button\b[^>]*\bdata-online-only\b[^>]*>[\s\S]*?<\/button>/g,'');
 // The offline edition is a single file: the two typefaces travel inside the stylesheet.
 let css=await readFile('styles.css','utf8');

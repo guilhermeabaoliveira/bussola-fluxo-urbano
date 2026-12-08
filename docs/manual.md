@@ -12,7 +12,7 @@ Em “Acompanhe as ligações”, filtre a rota ou alimentação e selecione um 
 
 1. Apresentar o problema e o ponteiro físico como saída da informação.
 2. Mostrar a maquete fechada e as três rotas.
-3. Executar a demonstração controlada de passagens.
+3. Executar a demonstração controlada de passagens. No modo atual (`MODO_MAQUETE=true`), cada passagem confirmada move o indicador para a rota dela. A janela de 10 s registra as contagens; a decisão pela maior contagem fica para o modo alternativo (`false`).
 4. Abrir camadas e explicar um sensor, a UNO e o servo.
 5. Mostrar o trajeto de um sinal e os barramentos de alimentação.
 6. Explicar o que já foi ensaiado e o que pertence à pesquisa em escala real.

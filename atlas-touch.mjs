@@ -32,6 +32,12 @@ const CSS = `
 .toque-gate,.toque-pad button{min-height:0;min-width:0;text-transform:none;letter-spacing:0}
 .toque-gate:hover{background:#e7e3d8;color:#131617}
 .toque-gate[data-on="true"]:hover{background:#000;color:#f2efe6}
+html[data-theme="dark"] .toque-pad{background:#151c18;color:#f2efe6;border:1px solid #425449}
+html[data-theme="dark"] .toque-pad button{background:#24322a;color:#f2efe6}
+html[data-theme="dark"] .toque-pad button:hover{background:#354b3c}
+html[data-theme="dark"] .toque-pad button:focus-visible{outline-color:#c4dfcf}
+html[data-theme="dark"] .toque-gate{background:#24322a;color:#f2efe6;border:1px solid #53675a}
+
 `;
 
 const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;

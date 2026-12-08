@@ -1,0 +1,60 @@
+{
+  "surveyedBuildings": 167,
+  "closedSurveyedRoofs": 167,
+  "modularBuildings": 74,
+  "excludedModuleCandidates": 21,
+  "treeLODs": [
+    {
+      "kind": "needle",
+      "lod": 0,
+      "triangles": 6456
+    },
+    {
+      "kind": "needle",
+      "lod": 1,
+      "triangles": 1712
+    },
+    {
+      "kind": "needle",
+      "lod": 2,
+      "triangles": 384
+    },
+    {
+      "kind": "broad",
+      "lod": 0,
+      "triangles": 6000
+    },
+    {
+      "kind": "broad",
+      "lod": 1,
+      "triangles": 1392
+    },
+    {
+      "kind": "broad",
+      "lod": 2,
+      "triangles": 384
+    },
+    {
+      "kind": "palm",
+      "lod": 0,
+      "triangles": 3192
+    },
+    {
+      "kind": "palm",
+      "lod": 1,
+      "triangles": 1128
+    },
+    {
+      "kind": "palm",
+      "lod": 2,
+      "triangles": 768
+    }
+  ],
+  "finitePositionsNormalsUV": true,
+  "textureMaps": 9,
+  "textureBytes": 5970329,
+  "radarPlacards": 0,
+  "radarCallouts": 0,
+  "people": 6,
+  "notes": "Static geometry execution in Three160; browser rendering still requires coordinator QA."
+}
