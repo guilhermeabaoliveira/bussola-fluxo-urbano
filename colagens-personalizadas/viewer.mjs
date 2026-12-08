@@ -1,3 +1,4 @@
+import {bindModelFullscreen} from '../atlas-3d/fullscreen.mjs?v=iphone-2026-12-08';
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -180,7 +181,7 @@ function projectedFace(node, placement, part) {
       for (const point of points) {
         relative.subVectors(point, center);
         coordinates.push(.5 + relative.dot(u) / width, .5 + relative.dot(v) / height);
-        point.addScaledVector(normal, coatingOffset).applyMatrix4(worldToPiece);
+        point.addScaledVector(normal, part.id.startsWith("T08") ? .0005 : coatingOffset).applyMatrix4(worldToPiece);
         positions.push(point.x, point.y, point.z);
       }
     }
@@ -215,11 +216,7 @@ async function applyPart(part, sourceNodes) {
     console.warn(`Colagem ${part.id}: a textura ${part.texture} não abriu.`);
     return;
   }
-  const material = new THREE.MeshStandardMaterial({
-    map: texture,
-    roughness: .92,
-    alphaTest: .35,
-  });
+  const material = part.id.startsWith('T08') ? new THREE.MeshBasicMaterial({map:texture,alphaTest:.35,toneMapped:false}) : new THREE.MeshStandardMaterial({map:texture,roughness:.92,alphaTest:.35});
 
   for (const placement of part.applies) {
     const node = sourceNodes.get(placement.mesh);
@@ -363,20 +360,7 @@ function wireControls() {
     if (outline) outline.visible = isVisible(selected.records[0].node);
     pulsePanel(layers.querySelector("legend"));
   });
-  fullscreen.addEventListener("click", async () => {
-    cameraMotion.cancel();
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await byId("viewport").requestFullscreen();
-    } catch {
-      status.textContent = "Tela cheia indisponível neste navegador.";
-    }
-  });
-  document.addEventListener("fullscreenchange", () => {
-    cameraMotion.cancel();
-    fullscreen.setAttribute("aria-label", document.fullscreenElement ? "Sair da tela cheia" : "Abrir em tela cheia");
-    resize();
-  });
+  bindModelFullscreen({host:byId("viewport"),button:fullscreen,stage,onChange:()=>{cameraMotion.cancel();resize();}});
 
   const canvas = renderer.domElement;
   for (const type of ["pointerdown", "mousedown", "auxclick"]) {
@@ -467,7 +451,7 @@ async function init() {
     }
   }
   for (const control of [finishes, original, partMenu, layers, ...cameraButtons]) control.disabled = false;
-  fullscreen.disabled = !document.fullscreenEnabled;
+  fullscreen.disabled = false;
   wireControls();
   setFinish(true);
   view("iso");

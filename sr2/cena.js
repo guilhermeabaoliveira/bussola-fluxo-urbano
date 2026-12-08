@@ -103,31 +103,21 @@ const SKIN = [0xf1c7a5, 0xd9a07a, 0xb97850, 0x8d5a3b, 0x5f3b26];
 const HAIR = [0x1b1410, 0x3b2516, 0x6b4423, 0x151515, 0xa0692f];
 const SHIRT = [0x2f6fb3, 0xd8573e, 0x3c9a6b, 0xe3b23c, 0x7a4fb0, 0xe8e2d6, 0x23395b, 0xc94f7c, 0x4f8f9a];
 const PANTS = [0x2b3442, 0x3a2f2a, 0x1f2a3a, 0x50565e, 0x6b5a45];
+let PERSON_ASSET = null;
 function makePerson(child) {
-  const g = new THREE.Group(), mats = [];
-  const M = c => { const m = new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: .85 }); mats.push(m); return m; };
-  const skin = M(pick(SKIN)), shirt = M(pick(SHIRT)), pants = M(pick(PANTS)), hair = M(pick(HAIR)), dark = M(0x15161a), white = M(0xf4f4f4);
-  const legs = [-1, 1].map(s => { const p = new THREE.Group(); p.position.set(s * .1, .9, 0);
-    p.add(new THREE.Mesh(new THREE.CylinderGeometry(.075, .06, .84, 6).translate(0, -.42, 0), pants), new THREE.Mesh(new THREE.BoxGeometry(.12, .07, .22).translate(0, -.86, .04), dark)); g.add(p); return p; });
-  const hips = new THREE.Mesh(new THREE.CylinderGeometry(.17, .16, .16, 7), pants); hips.position.y = .94; g.add(hips);
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(.21, .17, .56, 7), shirt); torso.position.y = 1.29; torso.scale.z = .72; g.add(torso);
-  const arms = [-1, 1].map(s => { const p = new THREE.Group(); p.position.set(s * .25, 1.52, 0); p.rotation.z = s * .07;
-    p.add(new THREE.Mesh(new THREE.CylinderGeometry(.055, .045, .6, 5).translate(0, -.3, 0), shirt), new THREE.Mesh(new THREE.IcosahedronGeometry(.055, 0).translate(0, -.63, 0), skin)); g.add(p); return p; });
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.05, .055, .08, 6), skin); neck.position.y = 1.61; g.add(neck);
-  const head = new THREE.Group(); head.position.y = 1.78; g.add(head);
-  head.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.135, 1), skin));
-  for (const s of [-1, 1]) {
-    const e = new THREE.Mesh(new THREE.BoxGeometry(.034, .04, .02), white); e.position.set(s * .048, .02, .118); head.add(e);
-    const pu = new THREE.Mesh(new THREE.BoxGeometry(.018, .024, .02), dark); pu.position.set(s * .048, .016, .126); head.add(pu);
-    const br = new THREE.Mesh(new THREE.BoxGeometry(.045, .012, .02), hair); br.position.set(s * .05, .058, .12); br.rotation.z = -s * .12; head.add(br); }
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(.02, .05, 4).rotateX(Math.PI / 2), skin); nose.position.set(0, -.01, .135); head.add(nose);
-  const mouth = new THREE.Mesh(new THREE.BoxGeometry(.05, .012, .02), M(0x7a3b32)); mouth.position.set(0, -.058, .118); head.add(mouth);
-  const style = rnd(), cap = new THREE.Mesh(new THREE.IcosahedronGeometry(.145, 1), hair); cap.scale.set(1.02, style < .4 ? .95 : .7, 1.05); cap.position.set(0, .045, -.02); head.add(cap);
-  if (style < .35) { const tail = new THREE.Mesh(new THREE.IcosahedronGeometry(.07, 0), hair); tail.position.set(0, -.02, -.15); head.add(tail); }
-  if (!child && rnd() < .45) { const bag = new THREE.Mesh(new THREE.BoxGeometry(.28, .34, .14), M(pick([0x2a2a2a, 0x7a4b2a, 0x3b4d6b]))); bag.position.set(0, 1.32, -.2); g.add(bag); }
-  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  g.scale.setScalar(child ? .62 : .94 + rnd() * .1);
-  return { g, legs, arms, mats };
+  const g = new THREE.Group(), mats = [], bones = {};
+  const palette = { skin: pick(SKIN), shirt: pick(SHIRT), pants: pick(PANTS), hair: pick(HAIR), shoe: 0x292a2c, sole: 0xa49c88, eye: 0x201b19, lip: 0x803e32, bag: pick([0x3b4d3c, 0x4d3d31, 0x313c50]) };
+  const material = Object.fromEntries(Object.entries(palette).map(([key, color]) => { const m = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: .86 }); mats.push(m); return [key, m]; }));
+  if (PERSON_ASSET) {
+    for (const [key, part] of Object.entries(PERSON_ASSET.parts)) { const bone = new THREE.Group(); bone.position.fromArray(part.pivot); bones[key] = bone; (part.parent ? bones[part.parent] : g).add(bone); }
+    for (const item of PERSON_ASSET.meshes) {
+      if (!item.geometry) { item.geometry = new THREE.BufferGeometry(); item.geometry.setAttribute('position', new THREE.Float32BufferAttribute(item.position, 3)); item.geometry.setAttribute('normal', new THREE.Float32BufferAttribute(item.normal, 3)); }
+      const mesh = new THREE.Mesh(item.geometry, material[item.material]); mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.shared = true; bones[item.part].add(mesh);
+    }
+  }
+  g.scale.setScalar(child ? .72 : .98 + rnd() * .04);
+  const joint = key => bones[key] || new THREE.Group();
+  return { g, legs: [joint('legL'), joint('legR')], knees: [joint('shinL'), joint('shinR')], arms: [joint('armL'), joint('armR')], elbows: [joint('forearmL'), joint('forearmR')], mats };
 }
 
 function makeDog() {
@@ -391,11 +381,11 @@ export function createScene(canvas, opts = {}) {
         const M = MODELS[nm]; if (!M) continue;
         const sx = Math.min(1.05, (wi - .15) / M.size.x), sz = Math.min(sx, Math.max(2, lo.depth - .4) / M.size.z), off = (k + .5) * wi - lo.w / 2;
         const c = V(lo.m[0] + fx * off, 0, lo.m[1] + fz * off).addScaledVector(nv, -M.size.z * sz / 2 + .2);
-        const footprint = (s.bldgs || []).find(b => insidePolygon([c.x, c.z], b.pts));
-        // Evita sobreposição sem alongar portas e janelas; prevalece o volume cadastral.
-        if (footprint && footprint.h + .16 >= M.size.y * sx * .76) continue;
-        const sy = sx;
-        (hl[nm] ||= []).push({ x: c.x, z: c.z, ry: lo.rot, sx, sy, sz });
+        // Não desenhar dois edifícios completos sobre a mesma implantação.
+        const hx = M.size.x * sx / 2, hz = M.size.z * sz / 2;
+        const corners = [[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b]) => [c.x + fx*a*hx + nv.x*b*hz, c.z + fz*a*hx + nv.z*b*hz]);
+        const overlaps = (s.bldgs || []).some(b => insidePolygon([c.x,c.z], b.pts) || corners.some(p => insidePolygon(p,b.pts)) || b.pts.some(p => insidePolygon(p,corners)));
+        if (!overlaps) (hl[nm] ||= []).push({ x: c.x, z: c.z, ry: lo.rot, sx, sy: sx, sz });
       }
     }
     if (s.bldgs) { const walls = [], tops = [];
@@ -404,6 +394,35 @@ export function createScene(canvas, opts = {}) {
         const sh = new THREE.Shape(b.pts.map(([x, z]) => new THREE.Vector2(x, -z)));
         walls.push(tint(new THREE.ExtrudeGeometry(sh, { depth: b.h, bevelEnabled: false }).rotateX(-Math.PI / 2), pick(FAC)));
         tops.push(tint(new THREE.ExtrudeGeometry(sh, { depth: .16, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, b.h, 0), 0x827d72));
+        // Acabamento acompanha o perímetro real; fachadas genéricas, não levantamento individual dos imóveis.
+        const centroid = b.pts.reduce((v,p) => [v[0]+p[0]/b.pts.length,v[1]+p[1]/b.pts.length],[0,0]);
+        const lot = (s.lots || []).reduce((best,lo) => !best || Math.hypot(lo.m[0]-centroid[0],lo.m[1]-centroid[1]) < best.d ? {lo,d:Math.hypot(lo.m[0]-centroid[0],lo.m[1]-centroid[1])} : best, null)?.lo;
+        const floors = Math.max(1, Math.min(4, lot?.pav || Math.round(b.h / 3.2)));
+        for (let j = 0; j < b.pts.length; j++) {
+          const a = b.pts[j], q = b.pts[(j+1)%b.pts.length], len = Math.hypot(q[0]-a[0],q[1]-a[1]); if (len < .4) continue;
+          const x=(a[0]+q[0])/2,z=(a[1]+q[1])/2,ry=Math.atan2(-(q[1]-a[1]),q[0]-a[0]);
+          const edge = (geo,col,arr=body) => arr.push(tint(place(geo,x,0,z,ry),col));
+          edge(new THREE.BoxGeometry(len+.04,.26,.17).translate(0,b.h+.23,0),0xc5bba5,roofs);
+          const road = (s.roads || []).reduce((best,r) => { const n=polyNearest([x,z],r.pts); return !best || n.d < best.d ? n : best; },null);
+          if (!road || road.d > 17 || len < 2.2) continue;
+          const normal=V(Math.sin(ry),0,Math.cos(ry)), side=(road.q[0]-x)*normal.x+(road.q[1]-z)*normal.z >= 0 ? 1 : -1;
+          const face = side*.10, bays=Math.max(1,Math.floor(len/3)), spacing=len/bays;
+          edge(new THREE.BoxGeometry(len,.19,.12).translate(0,.18,face),0x6b6c65);
+          edge(new THREE.BoxGeometry(len,.13,.12).translate(0,Math.min(b.h-.2,2.65),face),0xd5cbb4);
+          for (let k=0;k<bays;k++) {
+            const px=(k+.5)*spacing-len/2, width=Math.min(1.4,spacing-.4);
+            if (k===0) {
+              edge(new THREE.BoxGeometry(Math.min(2.3,spacing-.35),2.12,.12).translate(px,1.18,face),0x505b59,metal);
+              for(let rib=0;rib<8;rib++) edge(new THREE.BoxGeometry(Math.min(2.3,spacing-.35),.025,.035).translate(px,.30+rib*.24,face+side*.075),0x75807a,metal);
+            }
+            for(let floor=k===0?1:0;floor<floors;floor++) {
+              const y=floor*(b.h/floors)+1.55;if(y+.7>b.h)continue;
+              edge(new THREE.BoxGeometry(width+.16,1.48,.11).translate(px,y,face),0xe5ddc9);
+              edge(new THREE.BoxGeometry(width,1.30,.13).translate(px,y,face+side*.02),0x344f50,winDark);
+              edge(new THREE.BoxGeometry(.045,1.31,.15).translate(px,y,face+side*.04),0xa6b4aa,metal);
+            }
+          }
+        }
       }
       if (walls.length) world.add(merged(walls, flatMat(), [true, true]));
       if (tops.length) world.add(merged(tops, flatMat(), [true, true]));
@@ -613,8 +632,8 @@ export function createScene(canvas, opts = {}) {
   const contraCam = t => { dial.getWorldPosition(_dw); dial.getWorldDirection(_dn); _dn.y = 0; _dn.normalize();
     const a = .85 + Math.sin((t - seekT) * .15) * .05, c = Math.cos(a), sn = Math.sin(a), dx = _dn.x * c - _dn.z * sn, dz = _dn.x * sn + _dn.z * c;
     return [V(_dw.x + dx * 7.5, 3.6, _dw.z + dz * 7.5), V(_dw.x, 1.7, _dw.z)]; };
-  const sensorCam = t => { const S = sensors[focus]; if (!S) return radarCam(t); const sway = Math.sin(t * .18) * 1.2;
-    return [S.base.clone().addScaledVector(S.n, 2.6).addScaledVector(S.d, -4.5 + sway).setY(4.2), S.p.clone().addScaledVector(S.d, 1.2).setY(.8)]; };
+  const sensorCam = t => { const S = sensors[focus]; if (!S) return radarCam(t); const sway = Math.sin(t * .18) * .5;
+    return [S.p.clone().addScaledVector(S.n, 12).addScaledVector(S.d, -10 + sway).setY(8), S.p.clone().setY(1)]; };
   const listeners = [];
   // Deslocamento do enquadramento: empurra o assunto da cena para o lado que a placa deixa livre.
   const shift = [0, 0], shiftT = [0, 0];
@@ -640,24 +659,24 @@ export function createScene(canvas, opts = {}) {
     const target = cur < 0 ? Math.PI : dialAngles[cur]; nV += ((target - nA) * 14 - nV * 4.8) * dt; nA += nV * dt; pivot.rotation.z = -nA;
     if (cur >= 0) ringMat.emissive.lerp(C(ROUTES[cur].col), Math.min(1, dt * 3));
     for (const w of walkers) { const s = sensors[w.r].station + (loopT - w.t) * w.v, g = w.p.g;
-      if (s < 3 || s > 75) { g.visible = false; continue; } g.visible = true;
+      if (s < 3 || s > 75 || (mode === 'sensor' && w.r !== focus)) { g.visible = false; continue; } g.visible = true;
       const { p, d } = along(routes[w.r], s); g.position.copy(p).addScaledVector(V(-d.z, 0, d.x), -.7); g.rotation.y = Math.atan2(d.x, d.z);
-      const ph = s * 4.4, sw = Math.sin(ph); w.p.legs[0].rotation.x = sw * .55; w.p.legs[1].rotation.x = -sw * .55; w.p.arms[0].rotation.x = -sw * .45; w.p.arms[1].rotation.x = sw * .45; g.position.y = Math.abs(Math.cos(ph)) * .03;
-      for (const m of w.p.mats) { m.emissive.setHex(ROUTES[w.r].col); m.emissiveIntensity = radar * .6; } }
+      const ph = s * 4.4, sw = Math.sin(ph); w.p.legs[0].rotation.x = sw * .55; w.p.legs[1].rotation.x = -sw * .55; w.p.arms[0].rotation.x = -sw * .45; w.p.arms[1].rotation.x = sw * .45; w.p.knees[0].rotation.x = Math.max(0, -sw) * .6; w.p.knees[1].rotation.x = Math.max(0, sw) * .6; w.p.elbows[0].rotation.x = -.14 - Math.max(0, sw) * .12; w.p.elbows[1].rotation.x = -.14 - Math.max(0, -sw) * .12; g.position.y = Math.abs(Math.cos(ph)) * .03;
+      for (const m of w.p.mats) { m.emissive.setHex(ROUTES[w.r].col); m.emissiveIntensity = radar * .6 + sv * .65; } }
     for (const e of tracks) { const age = loopT - e.t; e.m.material.opacity = age < 0 || age > WINDOW ? 0 : (.1 + radar * .8) * (1 - age / WINDOW * .7); }
     sensors.forEach((s, i) => { s.fanMat.opacity = radar * .16; s.lineMat.opacity = .25 + radar * .55; s.led.visible = (now / 450 + i) % 2 < 1.5;
       for (const e of tracks) if (e.r === i && e.t <= loopT && e.t > loopT - dt) s.pt = 0;
       s.pt += dt; const k = Math.min(1, s.pt / .9); s.pulse.scale.setScalar(.3 + k * 2.6); s.pulse.material.opacity = (1 - k) * .9; });
     sv += ((mode === 'sensor' ? 1 : 0) - sv) * Math.min(1, dt * 3);
     if (mode === 'zonas') hemi.intensity += 1.1;
-    ren.toneMappingExposure = (mode === 'zonas' ? 1.35 : 1) - sv * .5; if (sv > .01) { scene.fog.density = THREE.MathUtils.lerp(scene.fog.density, .07, sv); hemi.intensity *= 1 - sv * .8; }
+    ren.toneMappingExposure = (mode === 'zonas' ? 1.35 : 1) - sv * .05; if (sv > .01) { scene.fog.density = THREE.MathUtils.lerp(scene.fog.density, .025, sv); hemi.intensity = Math.max(.75,hemi.intensity); }
     svRoot.visible = svPts.visible = sv > .02; svPts.material.opacity = sv;
     // cachorro atravessando a rota em foco no sentido contrário (o ultrassom contaria; a classificação do radar ignora)
     const S = sensors[focus], objs = [];
     { const station = S?.station ?? site.sensorD, s0 = station + 14 - (loopT - 8.5) * 1.5; if (S && s0 > station - 16 && s0 < station + 15) { const { p, d } = along(routes[focus], s0);
-        dog.g.visible = sv < .6; dog.g.position.copy(p).addScaledVector(V(-d.z, 0, d.x), .6); dog.g.rotation.y = Math.atan2(-d.x, -d.z);
+        dog.g.visible = true; dog.g.position.copy(p).addScaledVector(V(-d.z, 0, d.x), .6); dog.g.rotation.y = Math.atan2(-d.x, -d.z);
         const ph = s0 * 7; dog.legs.forEach((l, k) => l.rotation.x = Math.sin(ph + (k % 3 ? Math.PI : 0)) * .5); objs.push({ kind: 'animal', pos: dog.g.position.clone(), s: s0, dir: d }); } else dog.g.visible = false; }
-    walkers.forEach((w, wi) => { if (w.r === focus && w.p.g.visible) { const s1 = sensors[w.r].station + (loopT - w.t) * w.v; objs.push({ id: 'w' + wi, kind: 'pessoa', pos: w.p.g.position.clone(), s: s1, v: w.v, dir: along(routes[focus], s1).d }); w.p.g.visible = sv < .6 || !S; } });
+    walkers.forEach((w, wi) => { if (w.r === focus && w.p.g.visible) { const s1 = sensors[w.r].station + (loopT - w.t) * w.v; objs.push({ id: 'w' + wi, kind: 'pessoa', pos: w.p.g.position.clone(), s: s1, v: w.v, dir: along(routes[focus], s1).d }); } });
     if (objs[0]?.kind === 'animal') { objs[0].id = 'dog'; objs[0].v = 1.5; objs[0].dir = objs[0].dir.clone().negate(); }
     // no modo sensor o que é estático some (o radar remove o que tem velocidade zero): só restam zona, grade, pontos e rastros
     world.visible = sv < .5; totem.visible = sv < .5;
@@ -703,8 +722,8 @@ export function createScene(canvas, opts = {}) {
   function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; ren.setSize(w, h, false); composer.setSize(w, h); cam.aspect = w / h; cam.fov = w / h < .8 ? 70 : 54; cam.updateProjectionMatrix(); }
   if (!manual) { new ResizeObserver(resize).observe(canvas); resize(); }
   let sites = null, scenario = opts.scenario || 'jaqueira', manualNow = 0;
-  const ready = Promise.all([fetch(opts.sites || 'sites.json').then(r => r.json()), loadModels(opts.models || 'assets/models/')])
-    .then(([d, m]) => { sites = d; MODELS = m; build(sites[scenario]); reset(); });
+  const ready = Promise.all([fetch(opts.sites || 'sites.json').then(r => r.json()), loadModels(opts.models || 'assets/models/'), fetch(new URL('pedestre.json', new URL(opts.models || 'assets/models/', document.baseURI))).then(r => { if (!r.ok) throw new Error('Modelo do pedestre indisponível'); return r.json(); })])
+    .then(([d, m, person]) => { sites = d; MODELS = m; PERSON_ASSET = person; pool.forEach((old, i) => { scene.remove(old.g); old.mats.forEach(mat => mat.dispose()); const p = makePerson(i === 3); p.g.visible = false; scene.add(p.g); pool[i] = p; }); build(sites[scenario]); reset(); });
   function frame(now) { requestAnimationFrame(frame); if (!active) return; const dt = Math.min(.05, (now - last) / 1000); last = now; tick(dt, now); }
   if (!manual) requestAnimationFrame(frame);
   return {

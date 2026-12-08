@@ -42,7 +42,7 @@ function projectedFace(THREE, node, placement, part) {
       for (const p of points) {
         relative.subVectors(p, center);
         coordinates.push(.5 + relative.dot(u) / width, .5 + relative.dot(v) / height);
-        p.addScaledVector(normal, OFFSET).applyMatrix4(worldToPiece);
+        p.addScaledVector(normal, part.id?.startsWith('T08') ? .0005 : OFFSET).applyMatrix4(worldToPiece);
         positions.push(p.x, p.y, p.z);
       }
     }
@@ -82,7 +82,7 @@ export async function loadCollage({ THREE, gltf, model, renderer, partsUrl }) {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     // Mesmo material da página das colagens: papel fosco, recorte pelo alfa da arte.
-    const material = new THREE.MeshStandardMaterial({ map: texture, roughness: .92, alphaTest: .35 });
+    const material = part.id.startsWith('T08') ? new THREE.MeshBasicMaterial({map:texture,alphaTest:.35,toneMapped:false}) : new THREE.MeshStandardMaterial({ map: texture, roughness: .92, alphaTest: .35 });
     for (const placement of part.applies) {
       const node = nodes.get(placement.mesh);
       try {
@@ -105,4 +105,17 @@ export async function loadCollage({ THREE, gltf, model, renderer, partsUrl }) {
     if ((base && /^(via_(entrada|110|310|510)$|ramal_)/.test(name)) || (dial && /^(via_impresso_|rosa_faceta_)/.test(name))) covered.push(node);
   }
   return { overlays, covered, applied: expected - failed, expected, parts };
+}
+
+// Use the original printed PNG on the existing dial face; no replacement dial geometry.
+export async function applyOriginalDial({THREE,model,gltf,renderer,url}){
+ let carrier=null;
+ model.traverse(node=>{const index=gltf?.parser?.associations?.get(node)?.nodes;const name=index!==undefined?gltf.parser.json.nodes[index].name:node.name;if(name==='mostrador_impresso_preto')carrier=node;});
+ if(!carrier)return null;
+ const texture=await new THREE.TextureLoader().loadAsync(url);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const art=new THREE.Mesh(projectedFace(THREE,carrier,{face:'nz'},{id:'T08-G',width:86,height:86}),new THREE.MeshBasicMaterial({map:texture,alphaTest:.35,toneMapped:false}));
+ art.name='Colagem original T08-G';art.userData.coating=true;
+ carrier.visible=true;carrier.material=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});carrier.add(art);
+ model.traverse(node=>{if(/^(via_impresso_|rosa_faceta_)/.test(node.name))node.visible=false;});
+ return art;
 }

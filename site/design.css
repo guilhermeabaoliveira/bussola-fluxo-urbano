@@ -1,0 +1,30 @@
+
+/* Materiais da Bússola: fundo preto, tipografia do Atlas e cores das rotas. */
+@font-face{font-family:Archivo;src:url(../atlas-3d/fonts/archivo-latin-wdth-wght.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+body{background:#000;color:#f2efe6}
+.wrap{padding-top:30px}
+.topo{font-size:14px;gap:16px}.topo .rosa-original{width:58px;height:58px;object-fit:contain}
+.deck{border:1px solid #353b3c;border-radius:16px;box-shadow:0 20px 55px #0008}
+.deck iframe{background:#000}
+.pilula{position:relative;min-height:48px;border-radius:10px;padding:12px 18px;background:#f2efe6;color:#111;border:1px solid #fff9;box-shadow:0 3px 0 #969485,0 8px 18px #0007;transition:transform .18s ease,box-shadow .18s ease}
+.pilula:hover{transform:translateY(-2px);box-shadow:0 5px 0 #969485,0 13px 24px #0009}
+.pilula:active{transform:translateY(2px);box-shadow:0 1px 0 #969485}
+.linha a:not(.pilula){border-bottom:1px solid #717975;text-decoration:none;padding:8px 0;transition:border-color .2s,color .2s}
+.linha a:not(.pilula):hover{border-color:#f2efe6;color:#fff}
+.partes{gap:14px;background:transparent;border-radius:0;overflow:visible}
+.parte{position:relative;background:#101212;border:1px solid #343a39;border-top:3px solid var(--rota);border-radius:12px;padding:23px 20px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.parte:hover{transform:translateY(-5px);border-color:var(--rota);box-shadow:0 18px 32px #0008}
+.parte strong{margin-bottom:8px}.parte em{display:flex;align-items:center;gap:8px;margin-top:14px}
+.materiais li{position:relative;padding:20px 0;transition:background-color .2s}
+.materiais li:hover{background:#101514}
+.materiais a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border:1px solid #505956;border-radius:8px;text-decoration:none;transition:background-color .2s,border-color .2s}
+.materiais a:hover{border-color:var(--rota,#f2efe6);background:#1a201e}
+.orbita-palco{border-radius:18px;background:radial-gradient(ellipse at 50% 70%,#252a28 0,#101212 47%,#000 75%)}
+.orbita-palco img{filter:drop-shadow(0 24px 18px #0007)}
+.passos li{border-radius:0 8px 8px 0;padding:14px 14px 14px 18px}
+.passos li[data-ativo]{background:#141a17}
+.resumo{border-bottom:1px solid #303736;padding-bottom:28px}
+.resumo img{filter:drop-shadow(0 20px 18px #0008)}
+.previa iframe{background:#000;border:1px solid #343a39;border-radius:14px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:560px){.topo{font-size:12px}.pilula{width:100%;justify-content:center}.partes{gap:12px}.materiais li{padding:18px 0}.orbita{margin-top:34px}}

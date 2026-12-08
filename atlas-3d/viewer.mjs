@@ -1,3 +1,4 @@
+import {bindModelFullscreen} from './fullscreen.mjs?v=iphone-2026-12-08';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -42,20 +43,7 @@ function syncFullscreen(){
   $('.fullscreen-tools').hidden=!on;
   document.body.classList.toggle('model-fullscreen-open',on);
 }
-async function toggleFullscreen(){
-  try{
-    if(document.fullscreenElement===stageWrap)await document.exitFullscreen();
-    else if(stageWrap.classList.contains('fullscreen-fallback'))stageWrap.classList.remove('fullscreen-fallback');
-    else if(stageWrap.requestFullscreen&&document.fullscreenEnabled)await stageWrap.requestFullscreen();
-    else stageWrap.classList.add('fullscreen-fallback');
-    fullscreenFallback=false;
-  }catch{
-    stageWrap.classList.add('fullscreen-fallback');
-    fullscreenFallback=true;
-  }
-  syncFullscreen();
-}
-$('#model-fullscreen').onclick=toggleFullscreen;
+bindModelFullscreen({host:stageWrap,button:$('#model-fullscreen'),stage,onChange:()=>{syncFullscreen();window.dispatchEvent(new Event('resize'));if(model&&!isolated)focus(model);}});
 $('#fullscreen-reset').onclick=()=>$('#view-all').click();
 $('#fullscreen-demo').onclick=()=>$('#demo').click();
 document.addEventListener('fullscreenchange',syncFullscreen);
