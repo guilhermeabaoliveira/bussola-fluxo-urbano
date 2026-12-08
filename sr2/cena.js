@@ -56,6 +56,16 @@ function insidePolygon(p, polygon) {
   }
   return inside;
 }
+// Teste de polígonos inclui cruzamento de arestas, mesmo quando nenhum vértice fica dentro.
+function polygonsOverlap(a, b) {
+  if (a.some(p => insidePolygon(p,b)) || b.some(p => insidePolygon(p,a))) return true;
+  const cross=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  for(let i=0;i<a.length;i++) for(let j=0;j<b.length;j++) {
+    const p=a[i],q=a[(i+1)%a.length],r=b[j],t=b[(j+1)%b.length];
+    if(cross(p,q,r)*cross(p,q,t)<-1e-8 && cross(r,t,p)*cross(r,t,q)<-1e-8) return true;
+  }
+  return false;
+}
 // The same road ribbons draw a 2.3 m sidewalk on either side of the asphalt.
 // Place the whole base in that band; never move the surveyed streets to fit it.
 function sidewalkPlacement(s, junction) {
@@ -218,7 +228,7 @@ export function createScene(canvas, opts = {}) {
   let site = null, sensors = [], tracks = [], walkers = [], routes = [], approach = [], J = V(), fwd = V(0, 0, -1), right = V(1, 0, 0);
   function clear(gr) { while (gr.children.length) { const o = gr.children.pop(); o.traverse?.(c => { if (!c.userData.shared) c.geometry?.dispose?.(); }); } }
   // instâncias de um modelo do Blender: list = [{ x, z, ry, s, y }]; frente do modelo = +Z local
-  let MODELS = null;
+  let MODELS = null, coherence = {};
   const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
   function inst(name, list, o = {}) { const M = MODELS?.[name]; if (!M || !list.length) return [];
     return M.parts.map(p => { const mat = o.off && p.mat.emissiveIntensity > 0 ? Object.assign(p.mat.clone(), { emissiveIntensity: 0 }) : p.mat;
@@ -259,10 +269,11 @@ export function createScene(canvas, opts = {}) {
     grass.name = 'grama_instanciada'; grass.receiveShadow = true; grass.computeBoundingSphere(); world.add(grass);
   }
   function build(s) {
+    coherence = { surveyedBuildings: (s.bldgs || []).length, frontageLots: (s.lots || []).length, fullAssets: 0, preventedOverlaps: 0, detailedFacades: 0, roofClosures: 0, trees: 0, rejectedTrees: 0, benches: 0, people: pool.length, omittedUnsurveyedHouses: s.bldgs?.length ? (s.houses || []).length : 0 };
     seed = s.name.length * 97; clear(world); clear(dyn); site = s; routes = s.routes; approach = s.approach;
     J = V(approach.at(-1)[0], 0, approach.at(-1)[1]); const a0 = approach.at(-2); fwd = V(J.x - a0[0], 0, J.z - a0[1]).normalize(); right = V(-fwd.z, 0, fwd.x);
     const isPark = s.ground === 'grass'; hemiBase = isPark ? .34 : .18;
-    world.add(merged([tint(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), isPark ? 0x4a4858 : 0x5d5b6b)], flatMat()));
+    world.add(merged([tint(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), isPark ? 0x4a4858 : 0x5f605b)], flatMat()));
     if (s.boundary) {
       world.add(merged([tint(new THREE.ShapeGeometry(new THREE.Shape(s.boundary.map(([x, z]) => new THREE.Vector2(x, -z)))).rotateX(-Math.PI / 2).translate(0, .03, 0), 0x2f5a44)], flatMat()));
       // Street View (Rua do Futuro): gradil verde ~1,9 m sobre mureta de concreto clara
@@ -295,7 +306,7 @@ export function createScene(canvas, opts = {}) {
     if (!isPark) for (const r of s.roads || []) { const g = ribbon(r.pts, r.w + 4.6, .012); if (g) walk.push(g); }
     if (isPark && s.roads?.[0]) paint.push(tint(ribbon(offsetPts(s.roads[0].pts, s.roads[0].w / 2 - 1.1), 1.8, .03), 0x8f2f2c));
     if (walk.length) world.add(merged([tint(mergeGeometries(walk), 0x5f5c57)], flatMat({ polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 })));
-    if (asph.length) world.add(merged([tint(mergeGeometries(asph), 0x2a2b3d)], flatMat({ roughness: .55 })));
+    if (asph.length) world.add(merged([tint(mergeGeometries(asph), 0x353937)], flatMat({ roughness: .91 })));
     if (lanes.length) world.add(merged(lanes, flatMat()));
     if (paths.length) world.add(merged([tint(mergeGeometries(paths), 0x7f7c76)], flatMat()));
     if (track.length) world.add(merged([tint(mergeGeometries(track), 0x34353f)], flatMat({ roughness: .6 })));
@@ -314,6 +325,19 @@ export function createScene(canvas, opts = {}) {
       for (let k = 0; k < nSeg; k++) { const a = (k + .5) / nSeg * 2 * Math.PI, x = isl[0] + Math.cos(a) * rr, z = isl[1] + Math.sin(a) * rr;
         if (nearRoute([x, z], 2.4)) continue; rails.push({ x, z, ry: Math.atan2(-Math.cos(a), -Math.sin(a)) }); }
       inst('gradil', rails, { shadow: false });
+      // Bancos de madeira/ferro sob a arborização, como nos enquadramentos de referência.
+      const benches=[];
+      for(const a of [2.5,3.6,.4,1.3]) {
+        const x=isl[0]+Math.cos(a)*(isl[2]-7),z=isl[1]+Math.sin(a)*(isl[2]-7);
+        if(nearRoute([x,z],3.1) || Math.hypot(x-gazebo[0],z-gazebo[1])<6) continue;
+        const ry=Math.atan2(-Math.cos(a),-Math.sin(a));
+        const part=(g,c)=>benches.push(tint(place(g,x,.23,z,ry),c));
+        for(let k=0;k<4;k++) part(new THREE.BoxGeometry(1.8,.055,.10).translate(0,.46,-.18+k*.12),0x806f55);
+        for(let k=0;k<3;k++) part(new THREE.BoxGeometry(1.8,.095,.055).translate(0,.72+k*.11,-.23),0x806f55);
+        for(const side of [-.66,.66]) {part(new THREE.BoxGeometry(.065,.47,.46).translate(side,.235,0),0x343e36);part(new THREE.BoxGeometry(.055,.67,.055).translate(side,.64,-.23),0x343e36);}
+        coherence.benches++;
+      }
+      if(benches.length)world.add(merged(benches,flatMat(),[true,true]));
       // coreto octogonal de telha (modelado no Blender a partir do Street View)
       inst('coreto', [{ x: gazebo[0], z: gazebo[1], ry: .2, y: .2, s: gazebo[2] || 1 }]);
       // largos circulares pavimentados da praça (satélite 2025)
@@ -339,23 +363,26 @@ export function createScene(canvas, opts = {}) {
     for (const z of s.treeZones || []) for (let i = 0; i < z.n; i++) { const a = rnd() * 6.283, r = z.ring[0] + rnd() * (z.ring[1] - z.ring[0]); spots.push([z.circle[0] + Math.cos(a) * r, z.circle[1] + Math.sin(a) * r]); }
     if (!isPark) for (const a of s.areas) if (a.pts) { const cx = a.pts.reduce((u, p) => u + p[0], 0) / a.pts.length, cz = a.pts.reduce((u, p) => u + p[1], 0) / a.pts.length; for (let i = 0; i < 3; i++) spots.push([cx + (rnd() - .5) * 8, cz + (rnd() - .5) * 8]); }
     // Street View: San Martin = casuarinas altas e finas + algumas copas largas; Jaqueira = gameleiras e mangueiras de copa larga, raízes aéreas, chão de terra embaixo
-    for (const [x, z] of spots) { if (nearRoute([x, z], 2.6) || Math.hypot(x - J.x, z - J.z) < 5) continue;
+    for (const [x, z] of spots) {
+      if (!isPark && ((s.bldgs || []).some(b => insidePolygon([x,z],b.pts)) || (s.roads || []).some(r => polyNearest([x,z],r.pts).d < r.w/2+.65))) { coherence.rejectedTrees++; continue; }
+      if (nearRoute([x, z], 2.6) || Math.hypot(x - J.x, z - J.z) < 5) continue;
       if (gazebo && Math.hypot(x - gazebo[0], z - gazebo[1]) < 7.5) continue; if (s.plazas && s.plazas.some(([px, pz, pr]) => Math.hypot(x - px, z - pz) < pr + 1.5)) continue;
-      const u = rnd(), palm = u < (isPark ? .08 : .05), casu = !isPark && !palm && u < .38;
+      coherence.trees++;
+      const u = rnd(), palm = u < (isPark ? .08 : .025), casu = !isPark && !palm && u < .68;
       if (palm) { const h = 9 + rnd() * 5; trunks.push(tint(new THREE.CylinderGeometry(.14, .2, h, 5).translate(x, h / 2, z), 0x6b5a48));
         for (let k = 0; k < 7; k++) fronds.push(tint(place(new THREE.ConeGeometry(.5, 3.4, 3).rotateZ(Math.PI / 2).translate(1.7, 0, 0).rotateZ(-.35), x, h, z, k / 7 * 6.283 + rnd()), pick([0x3f7a4c, 0x4c8a52, 0x356b45])));
         continue; }
-      if (casu && (nearRoute([x, z], 4.5) || Math.hypot(x - J.x, z - J.z) < 9)) continue;
+      if (casu && (nearRoute([x, z], 3.2) || Math.hypot(x - J.x, z - J.z) < 9)) { coherence.trees--; continue; }
       if (casu) { casuL.push({ x, z, ry: rnd() * 6.283, s: .85 + rnd() * .35 }); continue; }
       { const dJ = Math.hypot(x - J.x, z - J.z), near = nearRoute([x, z], 6.5);
-        if (dJ < (isPark ? 120 : 95)) { if (dJ < (isPark ? 17 : 12)) continue;
+        if (dJ < (isPark ? 120 : 95)) { if (dJ < (isPark ? 17 : 12)) { coherence.trees--; continue; }
           const sc = (isPark ? .78 + rnd() * .38 : .52 + rnd() * .14) * (near ? .72 : 1);
           if (isPark && hero.length < 5 && dJ < 45 && !near) hero.push({ x, z, ry: rnd() * 6.283, s: 1.05 + rnd() * .2 });
           else (rnd() < .5 ? broadA : broadB).push({ x, z, ry: rnd() * 6.283, s: sc });
           if (isPark) dirt.push(tint(new THREE.CircleGeometry(4.4 * sc, 7).rotateX(-Math.PI / 2).rotateY(rnd() * 3).translate(x, .036 + rnd() * .004, z), pick([0x55493a, 0x5d5040, 0x4e4436])));
           continue; } }
       const h = isPark ? 4.6 + rnd() * 2 : 3.5 + rnd() * 2, s2 = (isPark ? 3.6 + rnd() * 2.8 : 2.4 + rnd() * 1.6) * (nearRoute([x, z], 6.5) ? .7 : 1), tr = isPark ? .32 + s2 * .05 : .22;
-      if (Math.hypot(x - J.x, z - J.z) < s2 * 1.5 + 12) continue;
+      if (Math.hypot(x - J.x, z - J.z) < s2 * 1.5 + 12) { coherence.trees--; continue; }
       trunks.push(tint(jitter(new THREE.CylinderGeometry(tr * .7, tr, h + s2 * .3, 6), .08).translate(x, (h + s2 * .3) / 2, z), 0x4a3a2c));
       const base = pick([0x2f6a4c, 0x3a7a52, 0x285c46, 0x417f4f, 0x2d5f3f]);
       for (let k = 0; k < (isPark ? 5 : 3); k++) { const o = k ? [(rnd() - .5) * s2 * 1.3, (rnd() - .3) * s2 * .35, (rnd() - .5) * s2 * 1.3] : [0, 0, 0], sk = k ? .55 + rnd() * .3 : 1;
@@ -371,8 +398,8 @@ export function createScene(canvas, opts = {}) {
     // casas, torres, quiosques
     const body = [], roofs = [], winLit = [], winDark = [];
     // Street View (entorno da San Martin): casas e lojas térreas coladas na calçada, platibanda reta, portas de enrolar, toldos de zinco, barrado escuro, cores saturadas e gastas
-    const FAC = [0xd9b955, 0x8cb596, 0xd6ccb4, 0xdc9fb0, 0x98bcd2, 0xc4bdb0, 0x6f9f68, 0xd38a58, 0xe2ddd2, 0xb9c76a];
-    const metal = [], HOUSE_GLB = ['casa_nordeste', 'sobrado', 'sobrado', 'bodega', 'casa_varanda', 'casa_nordeste'], hl = {};
+    const FAC = [0xc9c6af, 0x92af9d, 0xd6ccb4, 0xb8ad9e, 0xa2b5bb, 0xc4bdb0, 0x87a18d, 0xc5b49a, 0xe2ddd2, 0xb4b99c];
+    const metal = [], HOUSE_GLB = ['casa_nordeste', 'sobrado', 'sobrado', 'bodega', 'casa_varanda', 'casa_nordeste'], hl = {}, assetFootprints = [];
     // Fachadas ilustrativas; o contorno e a altura das paredes continuam vindo do ESIG.
     for (const lo of s.lots || []) { if (!MODELS) break;
       const n = Math.max(1, Math.round(lo.w / 8.6)), wi = lo.w / n, fx = Math.cos(lo.rot), fz = -Math.sin(lo.rot), nv = V(Math.sin(lo.rot), 0, Math.cos(lo.rot));
@@ -384,20 +411,24 @@ export function createScene(canvas, opts = {}) {
         // Não desenhar dois edifícios completos sobre a mesma implantação.
         const hx = M.size.x * sx / 2, hz = M.size.z * sz / 2;
         const corners = [[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b]) => [c.x + fx*a*hx + nv.x*b*hz, c.z + fz*a*hx + nv.z*b*hz]);
-        const overlaps = (s.bldgs || []).some(b => insidePolygon([c.x,c.z], b.pts) || corners.some(p => insidePolygon(p,b.pts)) || b.pts.some(p => insidePolygon(p,corners)));
-        if (!overlaps) (hl[nm] ||= []).push({ x: c.x, z: c.z, ry: lo.rot, sx, sy: sx, sz });
+        const parcel = [[-1,0],[-1,1],[1,1],[1,0]].map(([a,b]) => [lo.m[0]+fx*a*lo.w/2-nv.x*b*lo.depth,lo.m[1]+fz*a*lo.w/2-nv.z*b*lo.depth]);
+        const overlaps = (s.bldgs || []).some(b => polygonsOverlap(parcel, b.pts)) || assetFootprints.some(p => polygonsOverlap(corners,p));
+        if (overlaps) coherence.preventedOverlaps++; else coherence.fullAssets++;
+        if (!overlaps) { assetFootprints.push(corners); (hl[nm] ||= []).push({ x: c.x, z: c.z, ry: lo.rot, sx, sy: sx, sz }); }
       }
     }
     if (s.bldgs) { const walls = [], tops = [];
-      for (const b of s.bldgs) {
+      for (const [buildingIndex,b] of s.bldgs.entries()) {
         // x,-z seguido de -90 graus preserva o footprint e deixa a face superior voltada para cima.
         const sh = new THREE.Shape(b.pts.map(([x, z]) => new THREE.Vector2(x, -z)));
-        walls.push(tint(new THREE.ExtrudeGeometry(sh, { depth: b.h, bevelEnabled: false }).rotateX(-Math.PI / 2), pick(FAC)));
-        tops.push(tint(new THREE.ExtrudeGeometry(sh, { depth: .16, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, b.h, 0), 0x827d72));
+        walls.push(tint(new THREE.ExtrudeGeometry(sh, { depth: b.h, bevelEnabled: false }).rotateX(-Math.PI / 2), FAC[buildingIndex % FAC.length]));
+        tops.push(tint(new THREE.ExtrudeGeometry(sh, { depth: .16, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, b.h, 0), 0x858178)); coherence.roofClosures++;
         // Acabamento acompanha o perímetro real; fachadas genéricas, não levantamento individual dos imóveis.
         const centroid = b.pts.reduce((v,p) => [v[0]+p[0]/b.pts.length,v[1]+p[1]/b.pts.length],[0,0]);
         const lot = (s.lots || []).reduce((best,lo) => !best || Math.hypot(lo.m[0]-centroid[0],lo.m[1]-centroid[1]) < best.d ? {lo,d:Math.hypot(lo.m[0]-centroid[0],lo.m[1]-centroid[1])} : best, null)?.lo;
-        const floors = Math.max(1, Math.min(4, lot?.pav || Math.round(b.h / 3.2)));
+        const lotDistance = lot ? Math.hypot(lot.m[0]-centroid[0],lot.m[1]-centroid[1]) : Infinity;
+        const floors = Math.max(1, Math.min(3, (lotDistance < 20 ? lot?.pav : 0) || Math.round(b.h / 3.2)));
+        const commercial = lotDistance < 20 && /MISTO|COMERCIAL|LOJA/.test(lot?.tipo || '');
         for (let j = 0; j < b.pts.length; j++) {
           const a = b.pts[j], q = b.pts[(j+1)%b.pts.length], len = Math.hypot(q[0]-a[0],q[1]-a[1]); if (len < .4) continue;
           const x=(a[0]+q[0])/2,z=(a[1]+q[1])/2,ry=Math.atan2(-(q[1]-a[1]),q[0]-a[0]);
@@ -406,9 +437,17 @@ export function createScene(canvas, opts = {}) {
           const road = (s.roads || []).reduce((best,r) => { const n=polyNearest([x,z],r.pts); return !best || n.d < best.d ? n : best; },null);
           if (!road || road.d > 17 || len < 2.2) continue;
           const normal=V(Math.sin(ry),0,Math.cos(ry)), side=(road.q[0]-x)*normal.x+(road.q[1]-z)*normal.z >= 0 ? 1 : -1;
+          const facePoint=[x+normal.x*side*.3,z+normal.z*side*.3];
+          if (insidePolygon(facePoint,b.pts)) continue;
+          coherence.detailedFacades++;
           const face = side*.10, bays=Math.max(1,Math.floor(len/3)), spacing=len/bays;
           edge(new THREE.BoxGeometry(len,.19,.12).translate(0,.18,face),0x6b6c65);
           edge(new THREE.BoxGeometry(len,.13,.12).translate(0,Math.min(b.h-.2,2.65),face),0xd5cbb4);
+          if (commercial && len > 3.5) {
+            const aw=Math.min(len-.2,7.2), y=Math.min(2.65,b.h-.3);
+            edge(new THREE.BoxGeometry(aw,.08,1.05).rotateX(side*.12).translate(0,y,face+side*.48),0x777e76,metal);
+            edge(new THREE.BoxGeometry(aw,.25,.08).translate(0,y-.12,face+side*.98),0x738b7c,metal);
+          }
           for (let k=0;k<bays;k++) {
             const px=(k+.5)*spacing-len/2, width=Math.min(1.4,spacing-.4);
             if (k===0) {
@@ -432,7 +471,10 @@ export function createScene(canvas, opts = {}) {
       if (MODELS && Math.hypot(hx - J.x, hz - J.z) < 95) { const nm = pick(HOUSE_GLB), M = MODELS[nm], sc = Math.min(1, 8.4 / M.size.x), n = V(Math.sin(hry), 0, Math.cos(hry));
         const c = V(hx, 0, hz).addScaledVector(n, hs.d / 2 - M.size.z * sc / 2); (hl[nm] ||= []).push({ x: c.x, z: c.z, ry: hry, s: sc }); continue; } }
     for (const nm in hl) inst(nm, hl[nm]);
-    for (const hs of s.houses || []) { const [x, z] = hs.p; if (s.lots ? Math.hypot(x, z) < 118 : (MODELS && Math.hypot(x - J.x, z - J.z) < 95)) continue; const floors = rnd() < .22 ? 2 : 1, h = floors * 3.2, w = hs.w - .1, d = hs.d, ry = hs.rot + (hs.side > 0 ? Math.PI / 2 : -Math.PI / 2), col = pick(FAC);
+    for (const hs of s.houses || []) { if (s.bldgs?.length) continue; const [x, z] = hs.p; if (s.lots ? Math.hypot(x, z) < 118 : (MODELS && Math.hypot(x - J.x, z - J.z) < 95)) continue; const floors = rnd() < .22 ? 2 : 1, h = floors * 3.2, w = hs.w - .1, d = hs.d, ry = hs.rot + (hs.side > 0 ? Math.PI / 2 : -Math.PI / 2), col = pick(FAC);
+      const fx=Math.cos(ry),fz=-Math.sin(ry),nx=Math.sin(ry),nz=Math.cos(ry),footprint=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b])=>[x+fx*a*w/2+nx*b*d/2,z+fz*a*w/2+nz*b*d/2]);
+      if ((s.bldgs || []).some(b=>polygonsOverlap(footprint,b.pts))) { coherence.preventedOverlaps++; continue; }
+      coherence.fullAssets++;
       const P = (g, c, arr = body) => arr.push(tint(place(g, x, 0, z, ry), c));
       P(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), col);
       if (rnd() < .5) P(new THREE.BoxGeometry(w + .02, .9, .04).translate(0, .45, d / 2 + .01), C(col).multiplyScalar(.55));
@@ -447,7 +489,7 @@ export function createScene(canvas, opts = {}) {
         for (let k = -2; k <= 2; k++) P(new THREE.BoxGeometry(.03, 1.3, .03).translate(w / 5 + k * .28, 1.6, d / 2 + .09), 0x2a2c31, metal); }
       if (floors === 2) for (const wx of [-w / 4, w / 4]) { const lit = rnd() < .12; P(new THREE.BoxGeometry(1.1, 1.2, .08).translate(wx, 4.9, d / 2 + .02), lit ? 0xffc77a : 0x22263a, lit ? winLit : winDark); }
       if (rnd() < .22) P(new THREE.BoxGeometry(w, 1.6, .16).translate(0, .8, d / 2 + 1.0), C(col).multiplyScalar(.82)); }
-    if (metal.length) world.add(merged(metal, flatMat({ metalness: .45, roughness: .5 }), [true, true]));
+    if (metal.length) world.add(merged(metal, flatMat({ metalness: .18, roughness: .76 }), [true, true]));
     for (const b of s.buildings || []) { if (b.pts.length < 4) continue;
       body.push(tint(new THREE.ExtrudeGeometry(new THREE.Shape(b.pts.slice(0, -1).map(([x, z]) => new THREE.Vector2(x, z))), { depth: b.h, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, b.h, 0), b.kind === 'church' ? 0xe9e3d2 : pick(FAC))); }
     for (const t of s.towers || []) { const [x, z] = t.p; body.push(tint(new THREE.BoxGeometry(t.w, t.h, t.d).translate(x, t.h / 2, z), pick([0x8d90a6, 0xb9b4a8, 0x7f8aa0, 0xa59e94])));
@@ -458,7 +500,7 @@ export function createScene(canvas, opts = {}) {
     for (const [x, z] of s.kiosks || []) { body.push(tint(new THREE.BoxGeometry(3, 2.4, 2.4).translate(x, 1.2, z + 2), pick([0xd8573e, 0x2f6fb3, 0xe3b23c]))); roofs.push(tint(new THREE.BoxGeometry(3.8, .15, 3.4).translate(x, 2.6, z + 2), 0xf2ead8)); }
     if (body.length) world.add(merged(body, flatMat(), [true, true]));
     if (roofs.length) world.add(merged(roofs, flatMat(), [true, true]));
-    if (winDark.length) world.add(merged(winDark, flatMat({ roughness: .3 })));
+    if (winDark.length) world.add(merged(winDark, flatMat({ roughness: .63 })));
     if (winLit.length) world.add(merged(winLit, flatMat({ emissive: 0xffc27a, emissiveIntensity: .7 })));
     if (s.river) world.add(merged([tint(ribbon(s.river, 60, .01), 0x1c2c4a)], flatMat({ roughness: .15, metalness: .3 })));
     // totem
@@ -737,6 +779,7 @@ export function createScene(canvas, opts = {}) {
     seek(t) { loopT = ((t % LOOP) + LOOP) % LOOP; seekT = loopT; counts = stateAt(loopT); cur = -1; cur = decide(counts); nA = cur < 0 ? Math.PI : dialAngles[cur]; nV = 0; sv = mode === 'sensor' ? 1 : 0; radar = mode === 'radar' || mode === 'planta' || mode === 'zonas' ? 1 : mode === 'alto' ? .55 : mode === 'contra' ? .8 : 0; },
     advance(dt, draw = true) { manualNow += dt * 1000; tick(dt, manualNow, draw); },
     setSize(w, h) { ren.setPixelRatio(1); ren.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2); cam.aspect = w / h; cam.fov = 50; cam.updateProjectionMatrix(); },
+    get coherence() { return { ...coherence }; },
     get loopT() { return loopT; }, get scenario() { return scenario; }, get mode() { return mode; }, get credit() { return site?.credit || ''; },
   };
 }

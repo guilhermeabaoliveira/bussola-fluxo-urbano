@@ -53,7 +53,7 @@ a:focus-visible{outline:3px solid #58c4f6;outline-offset:3px}
 @media (max-width:560px){.wrap{padding:22px 16px 26px}.lead{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.passos li{transition:none}}
 </style>
-<link rel="stylesheet" href="../design.css?v=0812a">
+<link rel="stylesheet" href="../design.css?v=0812-final">
 </head>
 <body>
 <main class="wrap">
@@ -62,10 +62,12 @@ a:focus-visible{outline:3px solid #58c4f6;outline-offset:3px}
     Grupo 12 · Projetos I · CESAR School · Status Report 2
   </p>
   <h1>Bússola de Fluxo Urbano</h1>
-  <p class="lead">A apresentação do SR2: a maquete de 600 × 400 mm, três rotas com sensores de ultrassom e um totem que aponta a passagem mais recente. Use as setas ou deslize para trocar de slide.</p>
+  <p class="lead">Um indicador físico para quem chega a uma bifurcação: três rotas, sensores de ultrassom e um totem que aponta a passagem mais recente. A maquete funcional de 600 × 400 mm mostra essa proposta em ação.</p>
 
   <div class="deck">
-    <iframe title="Apresentação do SR2 · Bússola de Fluxo Urbano" src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/?v=0812" loading="lazy" allow="fullscreen"></iframe>
+    <a class="deck-poster" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/" target="_blank" rel="noopener noreferrer"><img src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f00.webp" width="960" height="600" alt="Prévia da maquete com os três caminhos e o totem da Bússola"><span><b>Da passagem à indicação.</b>Abra a apresentação do SR2.</span></a>
+    <button class="load-model" type="button" data-load-frame disabled aria-controls="deck-live">Carregar apresentação aqui</button>
+    <iframe id="deck-live" title="Apresentação do SR2 · Bússola de Fluxo Urbano" data-src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/?v=0812" allow="fullscreen" allowfullscreen hidden></iframe>
   </div>
   <p class="linha">
     <a class="pilula" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Apresentação em tela cheia</a>
@@ -74,7 +76,7 @@ a:focus-visible{outline:3px solid #58c4f6;outline-offset:3px}
 
   <section class="orbita" aria-labelledby="orbita-titulo">
     <div class="orbita-palco">
-      <img id="orbita-img" src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f00.webp" width="960" height="600" alt="A maquete com as colagens impressas: base com piso de pedra, três sobrados do Recife Antigo e o totem com a rosa dos ventos.">
+      <img id="orbita-img" decoding="async" loading="lazy" src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f00.webp" width="960" height="600" alt="A maquete com as colagens impressas: base com piso de pedra, três sobrados do Recife Antigo e o totem com a rosa dos ventos.">
     </div>
     <div>
       <h2 id="orbita-titulo">A maquete, com a colagem impressa.</h2>
@@ -96,48 +98,58 @@ a:focus-visible{outline:3px solid #58c4f6;outline-offset:3px}
   <p class="nota">A maquete é didática: compara passagens detectadas por rota. A aplicação na escala real pede dimensionamento, instalação e avaliação próprios. O ultrassom mede distância e não identifica pessoas.</p>
 </main>
 <script>
-// A órbita acompanha a rolagem da página. Dentro do Google Sites o bloco é um iframe,
-// que não enxerga a rolagem de fora; marcas invisíveis observadas por
-// IntersectionObserver dizem quanto do bloco já passou pela tela. Assim a rolagem
-// da página nunca é capturada pelo bloco (nada de rolagem presa).
+// The existing 24 views follow scroll; only the requested view and a neighbour load.
 (() => {
-  const BASE = 'https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/';
-  const N = 24, img = document.getElementById('orbita-img'), section = img.closest('.orbita');
-  const steps = [...section.querySelectorAll('.passos li')];
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const frames = Array.from({ length: N }, (_, i) => BASE + 'f' + String(i).padStart(2, '0') + '.webp');
-  const mark = p => steps.forEach(li => li.toggleAttribute('data-ativo', p >= Number(li.dataset.de)));
-  if (still || !('IntersectionObserver' in window)) { mark(1); return; }
-  frames.forEach(src => { const i = new Image(); i.decoding = 'async'; i.src = src; });
-
-  const marks = section.querySelector('.marcas'), M = 40, seen = new Set();
-  for (let i = 0; i < M; i++) { const m = document.createElement('i'); m.style.top = (i / (M - 1) * 100) + '%'; m.dataset.i = i; marks.append(m); }
-  let target = 0, shown = 0, running = false, current = -1;
-  const io = new IntersectionObserver(entries => {
-    for (const e of entries) e.isIntersecting ? seen.add(+e.target.dataset.i) : seen.delete(+e.target.dataset.i);
-    if (seen.size) {
-      const first = Math.min(...seen), last = Math.max(...seen);
-      target = Math.min(1, Math.max(0, (first + last) / 2 / (M - 1)));
-    } else {
-      target = target > .5 ? 1 : 0;
-    }
-    if (!running) { running = true; requestAnimationFrame(tick); }
-  }, { threshold: 0 });
-  marks.querySelectorAll('i').forEach(m => io.observe(m));
-  // Para conferir sem rolar (testes): section.irPara(0..1).
-  section.irPara = p => { target = Math.min(1, Math.max(0, p)); if (!running) { running = true; requestAnimationFrame(tick); } };
-
-  function tick() {
-    shown += (target - shown) * .18;
-    if (Math.abs(target - shown) < .002) shown = target;
-    const f = Math.round(shown * (N - 1));
-    if (f !== current) { current = f; img.src = frames[f]; }
-    // Câmera: a órbita vem com uma leve aproximação, como um travelling.
-    img.style.transform = `scale(${1 + shown * .1})`;
-    mark(shown);
-    if (shown !== target) requestAnimationFrame(tick); else running = false;
+  const img=document.getElementById('orbita-img'),section=img.closest('.orbita');
+  const steps=[...section.querySelectorAll('.passos li')],preference=matchMedia('(prefers-reduced-motion: reduce)');
+  const BASE='https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/';
+  const mark=p=>steps.forEach(li=>li.toggleAttribute('data-ativo',p>=Number(li.dataset.de)));
+  const loaded=new Map([[0,img.src]]),pending=new Set();let wanted=0,target=0,shown=0,running=false,visible=false;
+  function requestFrame(f){
+    wanted=f;
+    if(loaded.has(f)){img.src=loaded.get(f);return;}
+    drain();
   }
+  function load(f){
+    if(loaded.has(f)||pending.has(f)||pending.size>=2)return;
+    pending.add(f);const next=new Image();next.decoding='async';
+    next.onload=()=>{loaded.set(f,next.src);pending.delete(f);if(wanted===f)img.src=next.src;drain();};
+    next.onerror=()=>{pending.delete(f);loaded.set(f,img.src);drain();};
+    next.src=BASE+'f'+String(f).padStart(2,'0')+'.webp';
+  }
+  function drain(){if(preference.matches||!visible)return;if(!loaded.has(wanted)){load(wanted);return;}if(!navigator.connection?.saveData)load(Math.min(23,wanted+1));}
+  function run(){if(!running&&visible&&!preference.matches){running=true;requestAnimationFrame(tick);}}
+  function tick(){
+    if(!visible||preference.matches){running=false;return;}
+    shown+=(target-shown)*.18;if(Math.abs(target-shown)<.002)shown=target;
+    requestFrame(Math.round(shown*23));img.style.transform=`scale(${1+shown*.1})`;mark(shown);
+    if(shown!==target)requestAnimationFrame(tick);else running=false;
+  }
+  mark(0);
+  if(!('IntersectionObserver' in window)||preference.matches){mark(1);return;}
+  const seen=new Set(),marks=section.querySelector('.marcas'),count=40;
+  const io=new IntersectionObserver(entries=>{
+    for(const entry of entries)entry.isIntersecting?seen.add(+entry.target.dataset.i):seen.delete(+entry.target.dataset.i);
+    if(seen.size)target=Math.max(0,Math.min(1,(Math.min(...seen)+Math.max(...seen))/2/(count-1)));
+    else target=target>.5?1:0;run();
+  });
+  for(let i=0;i<count;i++){const m=document.createElement('i');m.style.top=(i/(count-1)*100)+'%';m.dataset.i=i;marks.append(m);io.observe(m);}
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){drain();run();}},{rootMargin:'160px'}).observe(section);
+  preference.addEventListener?.('change',()=>{if(preference.matches){img.style.transform='none';mark(1);}else run();});
 })();
+</script>
+<script>
+// Starting a live 3D view is always a deliberate action, never a hidden request.
+document.querySelectorAll('[data-load-frame]').forEach(button=>{
+ button.disabled=false;
+ button.addEventListener('click',()=>{
+  const frame=document.getElementById(button.getAttribute('aria-controls'));
+  if(!frame||frame.hasAttribute('src'))return;
+  button.disabled=true;button.textContent='Abrindo…';
+  frame.addEventListener('load',()=>{frame.hidden=false;button.hidden=true;const poster=frame.parentElement.querySelector('.deck-poster,.poster');if(poster)poster.hidden=true;frame.focus({preventScroll:true});},{once:true});
+  frame.loading='eager';frame.src=frame.dataset.src;
+ });
+});
 </script>
 </body>
 </html>

@@ -72,13 +72,13 @@ Os projetos Tinkercad permanecem privados na conta da equipe e podem solicitar l
 
 O HC-SR04 A mede distância. Confira TRIG no D2, ECHO no D3 e abra o Monitor Serial em 9600 baud.
 
-[![Diagrama vetorial em alta resolução: um HC-SR04, UNO e distribuição de energia](arduino-ide/TesteHCSR04/Vista-de-montagem-HD.png)](arduino-ide/TesteHCSR04/Vista-de-montagem.svg)
+[![Montagem original do Tinkercad em alta resolução: um HC-SR04, UNO e distribuição de energia](arduino-ide/TesteHCSR04/Montagem-Tinkercad-HD.png)](arduino-ide/TesteHCSR04/Montagem-Tinkercad-HD.svg)
 
-*Diagrama vetorial do projeto, renderizado em PNG com 2880 px de largura; clique para ampliar o SVG. Posições ilustrativas: confira os contatos no mapa de ligações.*
+*Montagem do editor Tinkercad em 3200 px de largura. Clique para abrir o original vetorial ampliável e conferir os detalhes dos componentes e fios.*
 
-[Captura original do Tinkercad](arduino-ide/TesteHCSR04/Montagem-exportada-Tinkercad.png)
+[Captura original do Tinkercad](arduino-ide/TesteHCSR04/Montagem-exportada-Tinkercad.png) · [Diagrama de ligações](arduino-ide/TesteHCSR04/Vista-de-montagem.svg)
 
-[Mapa das 6 ligações](arduino-ide/TesteHCSR04/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/TesteHCSR04/Vista-de-montagem.svg) · [Abrir sketch .ino](arduino-ide/TesteHCSR04/TesteHCSR04.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/9I4VWpiVhHj/editel)
+[Mapa das 6 ligações](arduino-ide/TesteHCSR04/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/TesteHCSR04/Montagem-Tinkercad-HD.svg) · [Abrir sketch .ino](arduino-ide/TesteHCSR04/TesteHCSR04.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/9I4VWpiVhHj/editel)
 
 <details>
 <summary>Código completo de TesteHCSR04.ino</summary>
@@ -127,13 +127,13 @@ void loop() {
 
 A usa D2/D3, B usa D4/D5 e C usa D6/D7. O servo recebe o sinal no D9 e usa uma fonte regulada de 5 V com GND comum.
 
-[![Diagrama vetorial em alta resolução: três HC-SR04, UNO, servo e alimentação separada](arduino-ide/BussolaFluxoUrbano/Vista-de-montagem-HD.png)](arduino-ide/BussolaFluxoUrbano/Vista-de-montagem.svg)
+[![Montagem original do Tinkercad em alta resolução: três HC-SR04, UNO, servo e alimentação separada](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.png)](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg)
 
-*Diagrama vetorial do projeto, renderizado em PNG com 2880 px de largura; clique para ampliar o SVG. Posições ilustrativas: confira os contatos no mapa de ligações.*
+*Montagem do editor Tinkercad em 3200 px de largura. Clique para abrir o original vetorial ampliável e conferir os detalhes dos componentes e fios.*
 
-[Captura original do Tinkercad](arduino-ide/BussolaFluxoUrbano/Montagem-exportada-Tinkercad.png)
+[Captura original do Tinkercad](arduino-ide/BussolaFluxoUrbano/Montagem-exportada-Tinkercad.png) · [Diagrama de ligações](arduino-ide/BussolaFluxoUrbano/Vista-de-montagem.svg)
 
-[Mapa das 18 ligações](arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaFluxoUrbano/Vista-de-montagem.svg) · [Abrir sketch .ino](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/b0Wd2hCfCxH/editel)
+[Mapa das 18 ligações](arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg) · [Abrir sketch .ino](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/b0Wd2hCfCxH/editel)
 
 <details>
 <summary>Código completo de BussolaFluxoUrbano.ino</summary>
@@ -331,13 +331,13 @@ void loop(){
 
 Mesmos sensores em D2/D3, D4/D5 e D6/D7. O servo vira três LEDs com resistor de 300 Ω: A no D9, B no D10 e C no D11. Sem fonte separada.
 
-[![Diagrama vetorial em alta resolução: três HC-SR04 e LEDs A/B/C sem motor](arduino-ide/BussolaSemMotor/A-sem-motor/Vista-de-montagem-HD.png)](arduino-ide/BussolaSemMotor/A-sem-motor/Vista-de-montagem.svg)
+[![Montagem original do Tinkercad em alta resolução: três HC-SR04 e LEDs A/B/C sem motor](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-Tinkercad-HD.png)](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-Tinkercad-HD.svg)
 
-*Diagrama vetorial do projeto, renderizado em PNG com 2880 px de largura; clique para ampliar o SVG. Posições ilustrativas: confira os contatos no mapa de ligações.*
+*Montagem do editor Tinkercad em 3200 px de largura. Clique para abrir o original vetorial ampliável e conferir os detalhes dos componentes e fios.*
 
-[Captura original do Tinkercad](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-exportada-Tinkercad.png)
+[Captura original do Tinkercad](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-exportada-Tinkercad.png) · [Diagrama de ligações](arduino-ide/BussolaSemMotor/A-sem-motor/Vista-de-montagem.svg)
 
-[Mapa das 22 ligações](arduino-ide/BussolaSemMotor/A-sem-motor/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaSemMotor/A-sem-motor/Vista-de-montagem.svg) · [Abrir sketch .ino](arduino-ide/BussolaSemMotor/A-sem-motor/A-sem-motor.ino) · [Guia](arduino-ide/BussolaSemMotor/A-sem-motor/GUIA.md) · [Abrir Tinkercad](https://www.tinkercad.com/things/45OkR0UliSD/editel)
+[Mapa das 22 ligações](arduino-ide/BussolaSemMotor/A-sem-motor/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-Tinkercad-HD.svg) · [Abrir sketch .ino](arduino-ide/BussolaSemMotor/A-sem-motor/A-sem-motor.ino) · [Guia](arduino-ide/BussolaSemMotor/A-sem-motor/GUIA.md) · [Abrir Tinkercad](https://www.tinkercad.com/things/45OkR0UliSD/editel)
 
 <details>
 <summary>Código completo de A-sem-motor.ino</summary>
@@ -542,13 +542,13 @@ void loop(){
 
 Mesma fiação da versão sem motor. O programa fica gravado na placa e roda sozinho: power bank no USB, ou 6 pilhas AA (9 V) com chave no P4.
 
-[![Diagrama vetorial em alta resolução: montagem sem motor com power bank e alternativa de pilhas](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Vista-de-montagem-HD.png)](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Vista-de-montagem.svg)
+[![Montagem original do Tinkercad em alta resolução: montagem sem motor com power bank e alternativa de pilhas](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-Tinkercad-HD.png)](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-Tinkercad-HD.svg)
 
-*Diagrama vetorial do projeto, renderizado em PNG com 2880 px de largura; clique para ampliar o SVG. Posições ilustrativas: confira os contatos no mapa de ligações.*
+*Montagem do editor Tinkercad em 3200 px de largura. Clique para abrir o original vetorial ampliável e conferir os detalhes dos componentes e fios.*
 
-[Captura original do Tinkercad](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-exportada-Tinkercad.png)
+[Captura original do Tinkercad](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-exportada-Tinkercad.png) · [Diagrama de ligações](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Vista-de-montagem.svg)
 
-[Mapa das 23 ligações](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Vista-de-montagem.svg) · [Abrir sketch .ino](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/B-sem-motor-sem-computador.ino) · [Guia](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/GUIA.md) · [Abrir Tinkercad](https://www.tinkercad.com/things/hmuALp1Ltpg/editel)
+[Mapa das 23 ligações](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-Tinkercad-HD.svg) · [Abrir sketch .ino](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/B-sem-motor-sem-computador.ino) · [Guia](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/GUIA.md) · [Abrir Tinkercad](https://www.tinkercad.com/things/hmuALp1Ltpg/editel)
 
 <details>
 <summary>Código completo de B-sem-motor-sem-computador.ino</summary>

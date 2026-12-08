@@ -1,0 +1,163 @@
+{
+  "title": "Da pesquisa à maquete",
+  "duration_seconds": 40,
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "frames": 960,
+  "audio": "silent, prepared for live narration",
+  "methods": [
+    "Pesquisa",
+    "Ideação",
+    "Priorização",
+    "Benchmark",
+    "Modelagem prática"
+  ],
+  "source_script": "work/motion-final/render_trailer.py",
+  "sources": [
+    {
+      "path": "outputs/sr2-deck/assets/ideacao/processo-1.svg",
+      "sha256": "d75b9c4ae90955b03ef164b1f3417da008994d4033999df8ca1d07df65525de5"
+    },
+    {
+      "path": "outputs/sr2-deck/assets/ideacao/processo-2.svg",
+      "sha256": "24a12605b7c76900bd2b7be297c68842890bed642eadabb57b657b2d50e76023"
+    },
+    {
+      "path": "outputs/sr2-deck/assets/ideacao/processo-3.svg",
+      "sha256": "59fd0069c0dd92c5a33371a9d2e4cdf7d52c640a2e0e503a88877c14e9708c8e"
+    },
+    {
+      "path": "outputs/sr2-deck/assets/ideacao/processo-4.svg",
+      "sha256": "1aa6dcda0132552cbc805a493c76e184d723037336fc268f531caef9293f543e"
+    },
+    {
+      "path": "outputs/sr2-deck/assets/ideacao/processo-5.svg",
+      "sha256": "9749482e44837a842ae0406a2c890f61879349f872c372b29a1db43b024d0b95"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/atlas-3d/fonts/archivo-latin-wdth-wght.woff2",
+      "sha256": "e3a28eade21a900c7155a247757f4b2834c07bb7ef07ad7efa55cebaac1e8f5e"
+    },
+    {
+      "path": "outputs/sr2-deck/assets/rosa.png",
+      "sha256": "87eb604aec1a47aaeabc077bc92b908e38327e6921fa8a98ef2a4e943c63c40c"
+    },
+    {
+      "path": "outputs/sr2-deck/assets/colagem-base.webp",
+      "sha256": "21ab1c2a727429845a3100ffd94fd86e10836f176ab45c7e4e9333899175b1d4"
+    },
+    {
+      "path": "outputs/sr2-deck/sites.json",
+      "sha256": "cf0efb78020db4cc6ed6c08ef6bc89601f1cb97316a9befd7c41795835f55aea"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f00.webp",
+      "sha256": "717cce553f273327654f266857a0d4f6aa9eed3c462bb549c779e40fd8be1a67"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f01.webp",
+      "sha256": "7e0d5d7e906d704fe029aae03a69e6cd0f34d43be6e487625430c2fd4e230313"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f02.webp",
+      "sha256": "56dfe0331bc8e9a1573deaefa05af73c1ba97b6b827dbb7d605d269a6df81460"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f03.webp",
+      "sha256": "d07bb33927e19097d7a798f356b9e0b6cc5affa055f7d322a7aff601c6d41169"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f04.webp",
+      "sha256": "34749876f01aed0d8fb70a904b1f4d760fde5496a0512045fa2dec7c0f1973c9"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f05.webp",
+      "sha256": "7eb876bf3ddd5baa60f1049d1fb7ef2fe19617fbd47e560f7f631c4f4e5bace3"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f06.webp",
+      "sha256": "7e187f8610a405a53bbaaa7de1216e3cb5cc08560c7916878f69cde36f958c0a"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f07.webp",
+      "sha256": "c94426d3a845f25c3b252e8269aa6f78521a4b4a51c5b3376ef35e0286f836dd"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f08.webp",
+      "sha256": "68d8268a33cafd08d0f994bf91c0a4d45cbe76a6c66a428592ec5f5bf2815248"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f09.webp",
+      "sha256": "6326106aba5e41d4e24c7475b68dc913cd7307ec81884d7068f572501157a6cb"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f10.webp",
+      "sha256": "5fd4ff5179128675e21cbcd1cbbc7b6271f0f9a80633999ee25a2a8cb7c84187"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f11.webp",
+      "sha256": "e72c36ada8ccdbd5e4c6b3e05cc0b6ccf88dcdd8537e65cd60f1b0241305528e"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f12.webp",
+      "sha256": "f1b4ca0c39fa643bf0de49d6fc1fa1ab7b796948fca3ab8a596f267c1ebe0edf"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f13.webp",
+      "sha256": "dd6cf9fcc4331c9397c30f7e76ade9bafb6a4e18bd396715d3cb30a2690d6bec"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f14.webp",
+      "sha256": "940467a2002ce182192b551bcb6bc633535f14d9762090920ba291ddd164b0e0"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f15.webp",
+      "sha256": "2f6d7037e503a41f31a1bacdc90dc731688f63d586709c7c6d0faf7ecd4c5da4"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f16.webp",
+      "sha256": "726f5297328709e4e43e73b67533b46e0f07295254a689a141f509c8df162059"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f17.webp",
+      "sha256": "b771ec27303ac619ce6313973649e169270d27a06003013e9dc07644ccf822d8"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f18.webp",
+      "sha256": "e484d182c617f5071e711458cdfec077a0c0f69a5399044092178fa62af212de"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f19.webp",
+      "sha256": "e73105788c93a9827078a33acae7e9cde110a1efb75af03db6266733044466fa"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f20.webp",
+      "sha256": "67e83573e5463feeb5bf17a5900ff7c001d769313562ae771c83a7d1d9af7f18"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f21.webp",
+      "sha256": "45bfb183832397aebe7108bae40a8f7ffd22411e7928b695a544b6675f0a3441"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f22.webp",
+      "sha256": "0563dee59ca186296cb6d0c45553283c1f430fd7928917edf3cbda792b9eff8e"
+    },
+    {
+      "path": "outputs/repositorio-bussola-fluxo-urbano/site/assets/maquete-colagem/f23.webp",
+      "sha256": "74831ab3f25b83539818564f961c98a4fda74bdc11f1b30aa68f896a2c12f008"
+    }
+  ],
+  "credits": {
+    "map": "Praça General San Martin: existing sites.json vectors derived from OpenStreetMap, ODbL; used as atmospheric context, not measured coverage",
+    "font": "Archivo, locally available variable font",
+    "model": "Existing project collage orbital renders; original compass rose",
+    "diagrams": "Editable reconstruction of the five methods recorded in the SR1 source SVGs"
+  },
+  "truth_boundaries": [
+    "Model animation is not a physical experiment",
+    "No claims of radar classification or urban deployment",
+    "Benchmark names do not imply unverified product features",
+    "Matrix positions are qualitative, without fabricated scores"
+  ]
+}

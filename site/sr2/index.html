@@ -41,7 +41,7 @@ h2{font-size:clamp(26px,3.2vw,38px);margin:0 0 8px}
 @media (max-width:700px){.resumo{grid-template-columns:1fr;gap:18px}.previa iframe{display:none}.poster{display:block}}
 @media (max-width:560px){.wrap{padding:22px 16px 28px}}
 </style>
-<link rel="stylesheet" href="../design.css?v=0812a">
+<link rel="stylesheet" href="../design.css?v=0812-final">
 </head>
 <body>
 <main class="wrap">
@@ -73,11 +73,25 @@ h2{font-size:clamp(26px,3.2vw,38px);margin:0 0 8px}
 
 <section class="previa" aria-label="Prévia da maquete">
   <h2>A montagem, por dentro.</h2>
-  <p class="intro">No computador, gire a maquete aqui mesmo. No celular, abra o Atlas e toque em “Mexer na maquete”.</p>
-  <iframe title="Maquete 3D da Bússola de Fluxo Urbano com a colagem impressa" src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/index.html?colagem=1" allowfullscreen loading="lazy"></iframe>
+  <p class="intro">Abra o Atlas para girar a maquete. No computador, você também pode carregar a prévia aqui; no celular, o modelo abre em sua própria página.</p>
+  <iframe id="atlas-live" hidden title="Maquete 3D da Bússola de Fluxo Urbano com a colagem impressa" data-src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/index.html?colagem=1" allowfullscreen loading="lazy"></iframe>
   <a class="poster" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/index.html?colagem=1" target="_blank" rel="noopener noreferrer"><img src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f12.webp" width="960" height="600" alt="A maquete com as colagens impressas, vista de lado" loading="lazy"><span>Abrir o Atlas 3D ↗</span></a>
+  <button class="load-model" type="button" data-load-frame disabled aria-controls="atlas-live">Carregar prévia 3D aqui</button>
 </section>
 <p class="nota">A maquete representa passagens controladas com sensores HC-SR04. O ultrassom mede distância e não identifica pessoas. A demonstração digital explica a lógica; os ensaios físicos verificam o comportamento da montagem.</p>
 </main>
+<script>
+// Starting a live 3D view is always a deliberate action, never a hidden request.
+document.querySelectorAll('[data-load-frame]').forEach(button=>{
+ button.disabled=false;
+ button.addEventListener('click',()=>{
+  const frame=document.getElementById(button.getAttribute('aria-controls'));
+  if(!frame||frame.hasAttribute('src'))return;
+  button.disabled=true;button.textContent='Abrindo…';
+  frame.addEventListener('load',()=>{frame.hidden=false;button.hidden=true;const poster=frame.parentElement.querySelector('.deck-poster,.poster');if(poster)poster.hidden=true;frame.focus({preventScroll:true});},{once:true});
+  frame.loading='eager';frame.src=frame.dataset.src;
+ });
+});
+</script>
 </body>
 </html>

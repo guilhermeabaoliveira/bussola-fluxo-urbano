@@ -1,0 +1,50 @@
+{
+  "file": "outputs/sr2-deck/assets/processo-final/processo-sr1-40s.mp4",
+  "bytes": 2080912,
+  "sha256": "ca201d8a9daf4c9e7a43474be160831e6bce0aa2890364087bc3029f0a135d95",
+  "duration_seconds": 40.0,
+  "decoded_frames": 960,
+  "checks": {
+    "full_decode_pass": true,
+    "codec_h264": true,
+    "pixel_format_yuv420p": true,
+    "resolution_1920x1080": true,
+    "fps_24": true,
+    "frames_960": true,
+    "duration_40_seconds": true,
+    "faststart": true,
+    "six_frames_decoded": true
+  },
+  "atoms": [
+    {
+      "type": "ftyp",
+      "offset": 0,
+      "bytes": 32
+    },
+    {
+      "type": "moov",
+      "offset": 32,
+      "bytes": 11775
+    },
+    {
+      "type": "free",
+      "offset": 11807,
+      "bytes": 8
+    },
+    {
+      "type": "mdat",
+      "offset": 11815,
+      "bytes": 2069097
+    }
+  ],
+  "visual_samples_seconds": [
+    6.0,
+    14.0,
+    22.0,
+    30.0,
+    34.0,
+    38.5
+  ],
+  "audio": "none, live narration",
+  "evidence": "work/motion-final/contact-sheet-final.png"
+}
