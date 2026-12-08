@@ -483,22 +483,55 @@ export function createScene(canvas, opts = {}) {
       for (const side of [-1, 1]) { const face = new THREE.Mesh(new THREE.PlaneGeometry(.425, .6), faceMat); face.position.set(0, 2.15, side * .034); face.rotation.y = side < 0 ? Math.PI : 0; sign.add(face); }
       for (const y of [1.93, 2.37]) { const fixing = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, .072, 6), lampHeadM); fixing.rotation.x = Math.PI / 2; fixing.position.set(.19, y, 0); sign.add(fixing); }
     });
-    // sensores no meio das rotas
-    sensors = routes.map((r, i) => { const { p, d } = along(r, s.sensorD), n = V(-d.z, 0, d.x), base = p.clone().addScaledVector(n, 2.0);
+    // Escala real em estudo: A na curva esquerda, B no trecho central, C na curva direita.
+    // Estações medidas ao longo de cada percurso, não uma distância comum aos três ramos.
+    sensors = routes.map((r, i) => {
+      const firstBend = Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]);
+      const station = isPark ? s.sensorD : i === 1 ? 28 : firstBend + 3;
+      const { p, d } = along(r, station), lateral = V(-d.z, 0, d.x);
+      const candidates = [-1, 1].map(side => {
+        const q = p.clone().addScaledVector(lateral, side * 3.2);
+        const pavement = !isPark && sidewalkPlacement(s, [q.x, q.z]);
+        const base = pavement ? V(pavement.p[0], 0, pavement.p[1]) : q;
+        const clear = Math.min(...(s.roads || []).map(road => polyNearest([base.x, base.z], road.pts).d - road.w / 2));
+        return { base, clear, distance: base.distanceTo(p) };
+      }).filter(q => isPark || q.clear >= .65).sort((a, b) => a.distance - b.distance);
+      const base = candidates[0]?.base || p.clone().addScaledVector(lateral, 3.2), n = base.clone().sub(p).normalize();
       const g = new THREE.Group(); g.position.copy(base); dyn.add(g);
       inst('sensor', [{ x: 0, z: 0, ry: Math.atan2(p.x - base.x, p.z - base.z) }], { into: g });
+      g.name = 'Radar_mmWave_em_estudo_rota_' + ROUTES[i].k;
+      const signCanvas = document.createElement('canvas'); signCanvas.width = 512; signCanvas.height = 256;
+      const label = signCanvas.getContext('2d'); label.fillStyle = '#172322'; label.fillRect(0, 0, 512, 256);
+      label.fillStyle = ROUTES[i].css; label.fillRect(0, 0, 512, 16); label.textAlign = 'center'; label.textBaseline = 'middle';
+      label.fillStyle = '#f2efe6'; label.font = '800 78px "Archivo", sans-serif'; label.fillText('RADAR ' + ROUTES[i].k, 256, 100);
+      label.font = '600 40px "Archivo", sans-serif'; label.fillText('EM ESTUDO', 256, 190);
+      const signTex = new THREE.CanvasTexture(signCanvas); signTex.colorSpace = THREE.SRGBColorSpace;
+      const identifier = new THREE.Group(); identifier.position.y = 1.95; identifier.rotation.y = Math.atan2(p.x - base.x, p.z - base.z); g.add(identifier);
+      identifier.add(new THREE.Mesh(new THREE.BoxGeometry(.7, .36, .2), lampHeadM));
+      const idMaterial = new THREE.MeshBasicMaterial({ map: signTex });
+      for (const side of [-1, 1]) { const face = new THREE.Mesh(new THREE.PlaneGeometry(.68, .34), idMaterial); face.position.z = side * .101; face.rotation.y = side < 0 ? Math.PI : 0; identifier.add(face); }
+      // Anotação de apresentação, em tamanho de tela; não aumenta o equipamento físico.
+      const calloutCanvas = document.createElement('canvas'); calloutCanvas.width = 768; calloutCanvas.height = 192;
+      const cg = calloutCanvas.getContext('2d'); cg.fillStyle = '#111b1d'; cg.fillRect(0, 0, 768, 192);
+      cg.fillStyle = ROUTES[i].css; cg.fillRect(0, 0, 14, 192); cg.textAlign = 'center'; cg.textBaseline = 'middle';
+      cg.fillStyle = '#f2efe6'; cg.font = '800 88px "Archivo", sans-serif'; cg.fillText(ROUTES[i].k + ' · RADAR', 392, 96);
+      const calloutTex = new THREE.CanvasTexture(calloutCanvas); calloutTex.colorSpace = THREE.SRGBColorSpace;
+      const callout = new THREE.Sprite(new THREE.SpriteMaterial({ map: calloutTex, depthTest: false, depthWrite: false, fog: false }));
+      callout.position.copy(base).setY(5.2); callout.renderOrder = 30; callout.visible = false; dyn.add(callout);
+      const leader = new THREE.Line(new THREE.BufferGeometry().setFromPoints([base.clone().setY(2.8), callout.position.clone()]), new THREE.LineBasicMaterial({ color: ROUTES[i].col, transparent: true, opacity: .8, depthTest: false, depthWrite: false, fog: false }));
+      leader.renderOrder = 29; leader.visible = false; dyn.add(leader);
       const led = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshBasicMaterial({ color: C(ROUTES[i].col).multiplyScalar(4) })); led.position.y = 2.78; g.add(led);
       const fanMat = new THREE.MeshBasicMaterial({ color: ROUTES[i].col, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
-      const fan = new THREE.Mesh(new THREE.CircleGeometry(5, 40, Math.PI / 2 - Math.PI * .32, Math.PI * .64).rotateX(-Math.PI / 2), fanMat);
+      const fan = new THREE.Mesh(new THREE.CircleGeometry(Math.max(5, base.distanceTo(p) + 3), 40, Math.PI / 2 - Math.PI * .25, Math.PI * .5).rotateX(-Math.PI / 2), fanMat);
       fan.position.y = .08 - 0; fan.rotation.y = Math.atan2(-n.x, -n.z) - Math.PI; g.add(fan);
       const lineMat = new THREE.MeshBasicMaterial({ color: C(ROUTES[i].col).multiplyScalar(2), transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending });
       const line = new THREE.Mesh(new THREE.PlaneGeometry(3.8, .08).rotateX(-Math.PI / 2), lineMat); line.position.set(p.x, .09, p.z); line.rotation.y = Math.atan2(d.x, d.z) + Math.PI / 2; dyn.add(line);
       const pulse = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: C(ROUTES[i].col).multiplyScalar(2), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-      pulse.position.set(p.x, .1, p.z); dyn.add(pulse); return { fanMat, lineMat, led, pulse, pt: 9, p, d, n, base }; });
+      pulse.position.set(p.x, .1, p.z); dyn.add(pulse); return { fanMat, lineMat, led, pulse, callout, leader, pt: 9, p, d, n, base, station }; });
     // passagens: históricas (rastro) e ao vivo (pessoa caminhando)
     tracks = []; walkers = [];
     const sc = s.script, evs = [...sc.hist, ...sc.live].map(([r, t]) => ({ r, t }));
-    for (const e of evs) { const pts = []; for (let q = s.sensorD - 9; q <= s.sensorD + 9; q += 1.5) { const { p } = along(routes[e.r], q); pts.push([p.x, p.z]); }
+    for (const e of evs) { const pts = [], station = sensors[e.r].station; for (let q = station - 9; q <= station + 9; q += 1.5) { const { p } = along(routes[e.r], q); pts.push([p.x, p.z]); }
       const m = new THREE.Mesh(tint(ribbon(pts, .35, .07), ROUTES[e.r].col), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); dyn.add(m); tracks.push({ ...e, m }); }
     pool.forEach(p => p.g.visible = false);
     sc.live.forEach(([r, t], i) => walkers.push({ p: pool[i], r, t, v: 1.15 + i * .12 }));
@@ -535,7 +568,20 @@ export function createScene(canvas, opts = {}) {
     const pos = p0.clone().lerp(p1, f); if (p0.distanceTo(p1) > .5) pos.y += Math.sin(t * 7) * .025 * Math.sin(f * Math.PI); return [pos, q0.clone().lerp(q1, f)]; }
   let seekT = 0;   // ponto de partida do slide: define o ângulo de cada plano aberto; durante o slide a câmera só deriva devagar
   const orb = t => seekT * .1 + (((t - seekT) % LOOP) + LOOP) % LOOP * .012;
-  const radarCam = t => { const a = .6 + orb(t), c = J.clone().addScaledVector(fwd, 12); return [V(c.x + Math.sin(a) * 36, 28, c.z + Math.cos(a) * 36), c]; };
+  const networkFrame = () => { const bounds = new THREE.Box3().setFromPoints([J, ...sensors.map(s => s.p)]), center = bounds.getCenter(V()), size = bounds.getSize(V()); return { center, span: Math.max(size.x, size.z) }; };
+  const radarCam = t => { const a = .6 + orb(t), { center: c, span } = networkFrame(), radius = Math.max(36, span * 1.15); return [V(c.x + Math.sin(a) * radius, Math.max(28, span * .8), c.z + Math.cos(a) * radius), c]; };
+  // Chegada do pedestre: a projeção conserva A à esquerda, B ao centro, C à direita.
+  // Reserva horizontal para a placa de texto, usando o mesmo deslocamento da UI.
+  const zonasCam = t => {
+    const center = sensors.reduce((sum, s) => sum.add(s.base), V()).multiplyScalar(1 / Math.max(1, sensors.length)).setY(1.8);
+    const lateral = sensors.map(s => s.base.clone().sub(center).dot(right));
+    const forward = sensors.map(s => s.base.clone().sub(center).dot(fwd));
+    const width = Math.max(...lateral) - Math.min(...lateral) + 12, depth = Math.max(...forward) - Math.min(...forward) + 10;
+    const tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), freeWidth = cam.aspect > 1.2 ? .60 : .84;
+    const distance = Math.max(50, width / (2 * tan * cam.aspect * freeWidth), depth / (2 * tan * .62));
+    const drift = Math.sin((t - seekT) * .1) * .3;
+    return [center.clone().addScaledVector(fwd, -distance * .82).addScaledVector(right, drift).setY(center.y + distance * .57), center];
+  };
   // mostrador de frente: câmera no eixo do mostrador, na altura do centro, só um respiro mínimo (sem ângulo de baixo nem de lado)
   const _dw = V(0, 0, 0), _dn = V(0, 0, 0);
   const totemCam = t => { dial.getWorldPosition(_dw); dial.getWorldDirection(_dn); _dn.y = 0; _dn.normalize();
@@ -544,8 +590,8 @@ export function createScene(canvas, opts = {}) {
   const altoCam = t => { const c = J.clone().addScaledVector(fwd, 5), a = Math.atan2(-fwd.x, -fwd.z) + .35 + seekT * .2 + (t - seekT) * .007;
     return [V(c.x + Math.sin(a) * 24, 12, c.z + Math.cos(a) * 24), c.setY(0)]; };
   // planta: a esquina vista quase de cima, as três rotas como num mapa
-  const plantaCam = t => { const c = J.clone().addScaledVector(fwd, 7), a = (t - seekT) * .01;
-    return [c.clone().addScaledVector(fwd, -9).addScaledVector(right, Math.sin(a) * 3).setY(46), c.setY(0)]; };
+  const plantaCam = t => { const { center: c, span } = networkFrame(), a = (t - seekT) * .01;
+    return [c.clone().addScaledVector(fwd, -9).addScaledVector(right, Math.sin(a) * 3).setY(Math.max(46, span * 1.5)), c.setY(0)]; };
   // três-quartos alto, pela frente do totem: mostrador e placas de frente (nunca o verso), de um ângulo que nenhum outro slide usa
   const contraCam = t => { dial.getWorldPosition(_dw); dial.getWorldDirection(_dn); _dn.y = 0; _dn.normalize();
     const a = .85 + Math.sin((t - seekT) * .15) * .05, c = Math.cos(a), sn = Math.sin(a), dx = _dn.x * c - _dn.z * sn, dz = _dn.x * sn + _dn.z * c;
@@ -571,12 +617,12 @@ export function createScene(canvas, opts = {}) {
     if (!site) { if (draw) renderFrame(now); return; }
     if (playing) { loopT += dt; if (loopT >= LOOP) reset(); }
     counts = stateAt(loopT); cur = decide(counts);
-    radar += ((mode === 'radar' || (mode === 'ped' && loopT > 15.8 && loopT < 19.4) || mode === 'planta' ? 1 : mode === 'alto' ? .55 : mode === 'contra' ? .8 : 0) - radar) * Math.min(1, dt * 3.5);
-    scene.fog.density = THREE.MathUtils.lerp(mode === 'radar' || mode === 'alto' || mode === 'planta' ? .012 : .034, .01, radar); hemi.intensity = hemiBase + radar * .75;
+    radar += ((mode === 'radar' || mode === 'zonas' || (mode === 'ped' && loopT > 15.8 && loopT < 19.4) || mode === 'planta' ? 1 : mode === 'alto' ? .55 : mode === 'contra' ? .8 : 0) - radar) * Math.min(1, dt * 3.5);
+    scene.fog.density = THREE.MathUtils.lerp(mode === 'radar' || mode === 'zonas' || mode === 'alto' || mode === 'planta' ? .012 : .034, .01, radar); hemi.intensity = hemiBase + radar * .75;
     for (const m of foliage) { const o = 1 - radar * .86; m.transparent = o < .995; m.opacity = o; m.depthWrite = o > .6; }
     const target = cur < 0 ? Math.PI : dialAngles[cur]; nV += ((target - nA) * 14 - nV * 4.8) * dt; nA += nV * dt; pivot.rotation.z = -nA;
     if (cur >= 0) ringMat.emissive.lerp(C(ROUTES[cur].col), Math.min(1, dt * 3));
-    for (const w of walkers) { const s = site.sensorD + (loopT - w.t) * w.v, g = w.p.g;
+    for (const w of walkers) { const s = sensors[w.r].station + (loopT - w.t) * w.v, g = w.p.g;
       if (s < 3 || s > 75) { g.visible = false; continue; } g.visible = true;
       const { p, d } = along(routes[w.r], s); g.position.copy(p).addScaledVector(V(-d.z, 0, d.x), -.7); g.rotation.y = Math.atan2(d.x, d.z);
       const ph = s * 4.4, sw = Math.sin(ph); w.p.legs[0].rotation.x = sw * .55; w.p.legs[1].rotation.x = -sw * .55; w.p.arms[0].rotation.x = -sw * .45; w.p.arms[1].rotation.x = sw * .45; g.position.y = Math.abs(Math.cos(ph)) * .03;
@@ -590,14 +636,14 @@ export function createScene(canvas, opts = {}) {
     svRoot.visible = svPts.visible = sv > .02; svPts.material.opacity = sv;
     // cachorro atravessando a rota em foco no sentido contrário (o ultrassom contaria; a classificação do radar ignora)
     const S = sensors[focus], objs = [];
-    { const s0 = site.sensorD + 14 - (loopT - 8.5) * 1.5; if (S && s0 > site.sensorD - 16 && s0 < site.sensorD + 15) { const { p, d } = along(routes[focus], s0);
+    { const station = S?.station ?? site.sensorD, s0 = station + 14 - (loopT - 8.5) * 1.5; if (S && s0 > station - 16 && s0 < station + 15) { const { p, d } = along(routes[focus], s0);
         dog.g.visible = sv < .6; dog.g.position.copy(p).addScaledVector(V(-d.z, 0, d.x), .6); dog.g.rotation.y = Math.atan2(-d.x, -d.z);
         const ph = s0 * 7; dog.legs.forEach((l, k) => l.rotation.x = Math.sin(ph + (k % 3 ? Math.PI : 0)) * .5); objs.push({ kind: 'animal', pos: dog.g.position.clone(), s: s0, dir: d }); } else dog.g.visible = false; }
-    walkers.forEach((w, wi) => { if (w.r === focus && w.p.g.visible) { const s1 = site.sensorD + (loopT - w.t) * w.v; objs.push({ id: 'w' + wi, kind: 'pessoa', pos: w.p.g.position.clone(), s: s1, v: w.v, dir: along(routes[focus], s1).d }); w.p.g.visible = sv < .6 || !S; } });
+    walkers.forEach((w, wi) => { if (w.r === focus && w.p.g.visible) { const s1 = sensors[w.r].station + (loopT - w.t) * w.v; objs.push({ id: 'w' + wi, kind: 'pessoa', pos: w.p.g.position.clone(), s: s1, v: w.v, dir: along(routes[focus], s1).d }); w.p.g.visible = sv < .6 || !S; } });
     if (objs[0]?.kind === 'animal') { objs[0].id = 'dog'; objs[0].v = 1.5; objs[0].dir = objs[0].dir.clone().negate(); }
     // no modo sensor o que é estático some (o radar remove o que tem velocidade zero): só restam zona, grade, pontos e rastros
     world.visible = sv < .5; totem.visible = sv < .5;
-    if (sv > .02 && S) { let k = 0; const inZone = o => Math.abs(o.s - site.sensorD) < 7, head = S.base.clone().setY(2.5);
+    if (sv > .02 && S) { let k = 0; const inZone = o => Math.abs(o.s - S.station) < 7, head = S.base.clone().setY(2.5);
       svObjs.forEach(o => { o.box.visible = o.lab.visible = o.trail.visible = false; o.used = false; });
       for (const o of objs.filter(inZone).slice(0, 3)) { let so = svObjs.find(q => q.id === o.id) || svObjs.find(q => !q.id || !objs.some(x => x.id === q.id && inZone(x)));
         if (!so || so.used) continue; so.used = true;
@@ -622,8 +668,17 @@ export function createScene(canvas, opts = {}) {
         else { svPos[k * 3 + 1] = -50; } }
       svGeo.attributes.position.needsUpdate = svGeo.attributes.color.needsUpdate = true; }
     svStats = { pessoas: walkers.filter(w => w.r === focus && loopT >= w.t).length, ignorados: loopT >= 8.5 + 14 / 1.5 ? 1 : 0 };
-    const [p, q] = mode === 'planta' ? plantaCam(loopT) : mode === 'contra' ? contraCam(loopT) : mode === 'alto' ? altoCam(loopT) : mode === 'radar' ? radarCam(loopT) : mode === 'totem' ? totemCam(loopT) : mode === 'sensor' ? sensorCam(loopT) : pedCam(loopT);
+    const [p, q] = mode === 'zonas' ? zonasCam(loopT) : mode === 'planta' ? plantaCam(loopT) : mode === 'contra' ? contraCam(loopT) : mode === 'alto' ? altoCam(loopT) : mode === 'radar' ? radarCam(loopT) : mode === 'totem' ? totemCam(loopT) : mode === 'sensor' ? sensorCam(loopT) : pedCam(loopT);
     cam.position.copy(p); cam.lookAt(q);
+    const annotations = ['zonas', 'radar', 'planta'].includes(mode);
+    sensors.forEach(s => {
+      s.callout.visible = s.leader.visible = annotations;
+      if (annotations) {
+        const pixels = cam.aspect > 1.2 ? 164 : 128, height = canvas.clientHeight || innerHeight;
+        const units = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * s.callout.position.distanceTo(cam.position) / height;
+        s.callout.scale.set(pixels * units, pixels / 4 * units, 1);
+      }
+    });
     if (draw) renderFrame(now);
     for (const fn of listeners) fn({ counts, cur, loopT, LOOP, radar, sv, sensor: svStats, focus, route: cur < 0 ? null : ROUTES[cur] });
   }
@@ -642,7 +697,7 @@ export function createScene(canvas, opts = {}) {
     setActive(v) { active = v; last = performance.now(); },
     restart() { reset(); }, onUpdate(fn) { listeners.push(fn); },
     setShift(x = 0, y = 0, instant = false) { shiftT[0] = x; shiftT[1] = y; if (instant) { shift[0] = x; shift[1] = y; } },
-    seek(t) { loopT = ((t % LOOP) + LOOP) % LOOP; seekT = loopT; counts = stateAt(loopT); cur = -1; cur = decide(counts); nA = cur < 0 ? Math.PI : dialAngles[cur]; nV = 0; sv = mode === 'sensor' ? 1 : 0; radar = mode === 'radar' || mode === 'planta' ? 1 : mode === 'alto' ? .55 : mode === 'contra' ? .8 : 0; },
+    seek(t) { loopT = ((t % LOOP) + LOOP) % LOOP; seekT = loopT; counts = stateAt(loopT); cur = -1; cur = decide(counts); nA = cur < 0 ? Math.PI : dialAngles[cur]; nV = 0; sv = mode === 'sensor' ? 1 : 0; radar = mode === 'radar' || mode === 'planta' || mode === 'zonas' ? 1 : mode === 'alto' ? .55 : mode === 'contra' ? .8 : 0; },
     advance(dt, draw = true) { manualNow += dt * 1000; tick(dt, manualNow, draw); },
     setSize(w, h) { ren.setPixelRatio(1); ren.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2); cam.aspect = w / h; cam.fov = 50; cam.updateProjectionMatrix(); },
     get loopT() { return loopT; }, get scenario() { return scenario; }, get mode() { return mode; }, get credit() { return site?.credit || ''; },

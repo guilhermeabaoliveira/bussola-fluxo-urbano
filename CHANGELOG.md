@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## Narrativa SR2 e distribuição dos radares — 07/12/2026
+
+- Pitch reorganizado conforme a pauta: gancho, grupo e projeto, necessidade, alternativas, custo, maturidade, técnica, limitações e encerramento.
+- Roteiro de palco separado, com duração de referência de oito minutos; textos da tela reduzidos e encerramento ligado à pergunta inicial.
+- Distribuição conceitual dos radares nas curvas esquerda/direita e no trecho central, com zonas, trajetórias e chamadas ancoradas nos respectivos pontos.
+- Plano dedicado de câmera para os três radares. Valores e classificação continuam identificados como estudo e simulação.
+- Treze slides revisados em 1280 × 720 e 375 × 812; cartões de custo e encerramento ajustados para caber sem rolagem.
+
 ## Refino visual e de montagem — 07/12/2026
 
 - Mostrador padronizado com a arte da colagem; posições A à esquerda, B no alto e C à direita no render do SR2, com o ponteiro alinhado ao mostrador.

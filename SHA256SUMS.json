@@ -3,7 +3,7 @@
   ".gitignore": "31300c33c2751ff32737baa94c8aacd709e5671c2c187a1ef63f717ecd36a745",
   ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "ABRIR.html": "b9037c07676987a0abe0c2382dc9106961f59aaadd32d8a7254285bf0bb6fc45",
-  "CHANGELOG.md": "3de5480486790f94b1e357cc902524f2c029b8b9bc57ae8864f35151f401cdff",
+  "CHANGELOG.md": "4e537799d64caf90664f009aaa9427eb3171130f3052c8eb570b3a8f3280fa21",
   "README.md": "73b587443415606c5013ea093d85f80882dbff28cd54f8d48a119d81fb7d97b5",
   "THIRD_PARTY_NOTICES.md": "bc83309c40519166ba0fb245beb1a8c5f2649624bd5c5586018b0db5266f4ec3",
   "anatomy/mechanism.mjs": "70929bec616b8d31a5e9410f801d2c2e182f35975a96d72a8f7714d944c8f511",
@@ -301,6 +301,7 @@
   "sr1/assets/d1200b1f4a25a786.jpg": "d1200b1f4a25a7869923eedef6b66104537e05bac0af906d9c91aad30638a8ba",
   "sr1/assets/deddd57494bf1fd4.jpg": "deddd57494bf1fd46e894592b16e0fcb94db7df5a5682768fa75d14427257d28",
   "sr1/index.html": "90b868dcba1d284965c2adeebb42892b2383f8a97930160cec0bf3a74afdea55",
+  "sr2/Roteiro-de-palco.md": "f55c305cea47704f6ce9f363b3b95b752120e692f9b69763d1bc84bd66adeec6",
   "sr2/assets/colagem-base.webp": "21ab1c2a727429845a3100ffd94fd86e10836f176ab45c7e4e9333899175b1d4",
   "sr2/assets/draco/draco_decoder.js": "30e4d486fa020737af10e3c56197693e5b904bdc05b8bfa5d7b06751dec6da04",
   "sr2/assets/draco/draco_decoder.wasm": "c55a594e8ffd18426d36b27fea9618af3df5e173640a3e56d46f09d76f0574f2",
@@ -345,7 +346,7 @@
   "sr2/assets/models/totem.gltf.json": "18caab2056cf681819bbaae46515c03e83da1b6e893e1da4001333e022307648",
   "sr2/assets/rosa.png": "87eb604aec1a47aaeabc077bc92b908e38327e6921fa8a98ef2a4e943c63c40c",
   "sr2/assets/sensores-escala.webp": "395e5a50346c1eeef20a3988349da6b33ece562e4a2cd47c7f237b3904d5f6e5",
-  "sr2/cena.js": "cd4362e2d38f58eeabb564d673c6c90ccfdde9ec971514c49eeb3701a90cd3b0",
-  "sr2/index.html": "de2c33ddd0e4551b0573bff95ef3b0c11b53f15965f9b1d3e068abed89ca1085",
+  "sr2/cena.js": "85b8a2a8d950539891f75f21da6180527ba6860908d8cd0b4b7dec67079d647c",
+  "sr2/index.html": "9c9f1ef0e518b9b8a58e855a1e9206ca9ffdd6583cc7a4d44c3bd7c4825eaa18",
   "sr2/sites.json": "cf0efb78020db4cc6ed6c08ef6bc89601f1cb97316a9befd7c41795835f55aea"
 }
