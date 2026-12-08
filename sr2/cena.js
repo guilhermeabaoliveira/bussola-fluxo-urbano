@@ -465,13 +465,24 @@ export function createScene(canvas, opts = {}) {
             wirePts.push(ax + (bx - ax) * t0, sag(t0), az + (bz - az) * t0, ax + (bx - ax) * t1, sag(t1), az + (bz - az) * t1); } } }); });
     if (wirePts.length) { const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wirePts, 3)); world.add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x15161c }))); }
     inst('poste', posteL); inst('poste_globo', globoL); inst('poste_globo', globoOff, { off: true });
-    // placas A/B/C na entrada das rotas
-    routes.forEach((r, i) => { const { p, d } = along(r, 5.5), at = p.addScaledVector(V(-d.z, 0, d.x), -2.1);
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 2.2, 5), lampHeadM); post.position.set(at.x, 1.1, at.z); world.add(post);
-      const c2 = document.createElement('canvas'); c2.width = c2.height = 128; const x = c2.getContext('2d'); x.fillStyle = ROUTES[i].css; x.fillRect(10, 10, 108, 108);
-      x.fillStyle = '#0b1424'; x.font = '800 84px "Archivo", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ROUTES[i].k, 64, 70);
-      const t = new THREE.CanvasTexture(c2); t.colorSpace = THREE.SRGBColorSpace; const plate = new THREE.Mesh(new THREE.PlaneGeometry(.5, .5), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
-      plate.position.set(at.x, 2.3, at.z); plate.lookAt(J.x, 2.3, J.z); world.add(plate); });
+    // Placas físicas: suporte termina abaixo da face, com frente e verso legíveis.
+    routes.forEach((r, i) => { const { p, d } = along(r, 8), candidate = p.clone().addScaledVector(V(-d.z, 0, d.x), -2.1);
+      const pavement = sidewalkPlacement(s, [candidate.x, candidate.z]);
+      const at = pavement ? V(pavement.p[0], 0, pavement.p[1]) : candidate;
+      const sign = new THREE.Group(); sign.name = 'Sinalizacao_rota_' + ROUTES[i].k;
+      sign.position.copy(at); sign.rotation.y = Math.atan2(J.x - at.x, J.z - at.z); world.add(sign);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(.025, .032, 1.84, 10), lampHeadM); post.position.y = .92; sign.add(post);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(.18, .04, .18), lampHeadM); base.position.y = .04; sign.add(base);
+      const shell = new THREE.Mesh(new THREE.BoxGeometry(.46, .64, .065), lampHeadM); shell.position.y = 2.15; sign.add(shell);
+      const c2 = document.createElement('canvas'); c2.width = 512; c2.height = 704; const x = c2.getContext('2d');
+      x.fillStyle = '#f2efe6'; x.fillRect(0, 0, 512, 704); x.fillStyle = ROUTES[i].css; x.fillRect(0, 0, 512, 30); x.fillRect(0, 644, 512, 60);
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#182322'; x.font = '600 60px "Archivo", sans-serif'; x.fillText('ROTA', 256, 130);
+      x.font = '800 340px "Archivo", sans-serif'; x.fillText(ROUTES[i].k, 256, 385);
+      const t = new THREE.CanvasTexture(c2); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(4, ren.capabilities.getMaxAnisotropy());
+      const faceMat = new THREE.MeshBasicMaterial({ map: t });
+      for (const side of [-1, 1]) { const face = new THREE.Mesh(new THREE.PlaneGeometry(.425, .6), faceMat); face.position.set(0, 2.15, side * .034); face.rotation.y = side < 0 ? Math.PI : 0; sign.add(face); }
+      for (const y of [1.93, 2.37]) { const fixing = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, .072, 6), lampHeadM); fixing.rotation.x = Math.PI / 2; fixing.position.set(.19, y, 0); sign.add(fixing); }
+    });
     // sensores no meio das rotas
     sensors = routes.map((r, i) => { const { p, d } = along(r, s.sensorD), n = V(-d.z, 0, d.x), base = p.clone().addScaledVector(n, 2.0);
       const g = new THREE.Group(); g.position.copy(base); dyn.add(g);
