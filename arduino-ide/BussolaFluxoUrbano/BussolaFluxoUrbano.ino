@@ -1,6 +1,4 @@
-// Grupo12 - Tinkercad/Arduino UNO:3HC-SR04,servoD9,LEDopcionalD10.
-// Arquivo unico. Assinaturas usam somente tipos Arduino primitivos para o preprocessor1.8.8.
-// Kit documentado tem somente1HC-SR04; a arquitetura requer3.
+// Grupo 12 - Arduino UNO, tres HC-SR04 e um microservo SG90 no D9.
 #include <Servo.h>
 const byte TRIG[3]={2,4,6};
 const byte ECHO[3]={3,5,7};
@@ -9,11 +7,14 @@ const byte LED_PIN=10;
 const bool USE_LED=false;
 const int ANGLE[3]={40,90,140};
 const int NEUTRAL_ANGLE=15;
-// MODO_MAQUETE true: o indicador vai para a rota NO MOMENTO em que cada passagem e contada
-// (demonstracao na bancada: passou a placa, o ponteiro muda). A janela de 10 s continua
-// contando e imprimindo o relatorio na Serial, mas nao move o indicador.
-// false: comportamento da escala real - o indicador so muda quando a janela de 10 s fecha.
+// true: demonstracao direta, com ou sem USB de dados.
+// false: mantem o comportamento anterior da janela de 10 s.
 const bool MODO_MAQUETE=true;
+const unsigned long DEMO_TRIGGER_GAP_US = 25000UL;
+const unsigned long DEMO_ECHO_TIMEOUT_US = 3000UL;
+const unsigned int DEMO_ENTER_CM = 10;
+const unsigned int DEMO_EXIT_CM = 12;
+const byte DEMO_CLEAR_SAMPLES = 2;
 const unsigned long TRIGGER_GAP_MS=61UL;
 const unsigned long ECHO_TIMEOUT_US=25000UL;
 const unsigned long MIN_ECHO_US=116UL;
@@ -42,6 +43,17 @@ struct ChannelData {
 };
 ChannelData channels[3];
 Servo pointer;
+struct DemoChannel {
+  unsigned int distanceCm;
+  byte clearSamples;
+  bool present;
+};
+DemoChannel demoChannels[3];
+unsigned long demoLastTriggerUs = 0;
+unsigned long demoLastReportMs = 0;
+byte demoRoute = 0;
+byte demoEntries = 0;
+bool demoTriggered = false;
 byte nextRoute=0;
 unsigned long lastTrigger=0;
 bool triggered=false;
@@ -149,8 +161,77 @@ void outputReport(){
   else if(reportWinner<0)Serial.println(reportTie?F("NEUTRO: empate sem anterior elegivel"):F("NEUTRO: sem eventos"));
   else{Serial.print((char)('A'+reportWinner));Serial.println(reportTie?F(" (empate elegivel)"):F(""));}
 }
+void reportDemo() {
+  for (byte route = 0; route < 3; route++) {
+    Serial.print((char)('A' + route));
+    Serial.print('=');
+    if (demoChannels[route].distanceCm == 0) Serial.print(F("sem eco perto"));
+    else {
+      Serial.print(demoChannels[route].distanceCm);
+      Serial.print(F(" cm"));
+    }
+    Serial.print(' ');
+  }
+  Serial.println();
+}
+
+void demoStep() {
+  const unsigned long now = micros();
+  if (demoTriggered && now - demoLastTriggerUs < DEMO_TRIGGER_GAP_US) return;
+  demoLastTriggerUs = now;
+  demoTriggered = true;
+
+  // Dispare um modulo por vez. Cada um tem 75 ms antes do proximo pulso.
+  digitalWrite(TRIG[demoRoute], HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG[demoRoute], LOW);
+  const unsigned long echo = pulseIn(ECHO[demoRoute], HIGH, DEMO_ECHO_TIMEOUT_US);
+  DemoChannel &channel = demoChannels[demoRoute];
+  channel.distanceCm = echo >= MIN_ECHO_US ? (unsigned int)((echo + 29) / 58) : 0;
+
+  if (channel.distanceCm >= 2 && channel.distanceCm <= DEMO_ENTER_CM) {
+    if (!channel.present) demoEntries |= (byte)(1 << demoRoute);
+    channel.present = true;
+    channel.clearSamples = 0;
+  } else if (channel.distanceCm >= DEMO_EXIT_CM || echo == 0) {
+    // Uma falha isolada de eco nao rearma nem duplica a passagem.
+    if (channel.clearSamples < DEMO_CLEAR_SAMPLES) channel.clearSamples++;
+    if (channel.clearSamples >= DEMO_CLEAR_SAMPLES) channel.present = false;
+  } else {
+    channel.clearSamples = 0;
+  }
+
+  if (++demoRoute != 3) return;
+  demoRoute = 0;
+
+  // Compare A, B e C depois de uma rodada para nao dar prioridade a ordem dos pinos.
+  if (demoEntries) {
+    byte presence = 0;
+    for (byte route = 0; route < 3; route++) {
+      if (demoChannels[route].present) presence |= (byte)(1 << route);
+    }
+    if (presence & (presence - 1)) {
+      Serial.println(F("SIMULTANEO: ponteiro mantido"));
+    } else {
+      for (byte route = 0; route < 3; route++) {
+        if (!(demoEntries & (1 << route))) continue;
+        pointer.write(ANGLE[route]);
+        Serial.print(F("PASSAGEM "));
+        Serial.println((char)('A' + route));
+      }
+    }
+    demoEntries = 0;
+  }
+
+  const unsigned long nowMs = millis();
+  if (nowMs - demoLastReportMs >= 400UL) {
+    demoLastReportMs = nowMs;
+    reportDemo();
+  }
+}
+
 void setup(){
-  Serial.begin(9600);
+  Serial.begin(MODO_MAQUETE ? 115200 : 9600);
   for(byte i=0;i<3;i++){
     channels[i].state=UNKNOWN_ZONE;channels[i].candidate=UNKNOWN_ZONE;
     channels[i].candidateSamples=0;channels[i].invalidSamples=0;channels[i].validSamples=0;
@@ -160,11 +241,19 @@ void setup(){
   }
   if(USE_LED){pinMode(LED_PIN,OUTPUT);digitalWrite(LED_PIN,LOW);}
   pointer.attach(SERVO_PIN);pointer.write(NEUTRAL_ANGLE);
+  if (MODO_MAQUETE) {
+    Serial.println(F("MAQUETE: A/B/C, entrada ate 10 cm e saida a partir de 12 cm."));
+    return;
+  }
   Serial.println(F("Bussola US:3canais, entrada<=9cm, saida>=12cm,2amostras."));
   Serial.println(F("Inicializacao:deixe TODAS rotas livres a14cm ate obter3amostras validas."));
   Serial.println(F("Semeco e INVALIDO;posicao neutra nao garante ausencia de pessoas."));
 }
 void loop(){
+  if (MODO_MAQUETE) {
+    demoStep();
+    return;
+  }
   unsigned long now=millis();
   if(closeWindow(now))outputReport();
   now=millis(); // Report pode bloquear no Serial: renovar antes do gate.
@@ -177,14 +266,13 @@ void loop(){
   unsigned long countBefore=channels[nextRoute].count;
   observeRoute(nextRoute,measuredValid,measuredCm,now);
   if(channels[nextRoute].count>countBefore){
-    if(MODO_MAQUETE){pointer.write(ANGLE[nextRoute]);if(USE_LED)digitalWrite(LED_PIN,HIGH);}
     Serial.print(F("EVENTO;"));Serial.print(now);Serial.print(';');
     Serial.print((char)('A'+nextRoute));Serial.print(';');Serial.println(channels[nextRoute].count);
   }
   if(!measuredValid){Serial.print((char)('A'+nextRoute));Serial.println(F(":leitura INVALIDA(timeout/fora de faixa)"));}
   if(!wasFault&&channels[nextRoute].fault){Serial.print((char)('A'+nextRoute));Serial.println(F(":FALHA persistente;recuperar com leituras livres validas"));}
   if(!wasReady&&channels[nextRoute].ready){Serial.print((char)('A'+nextRoute));Serial.println(F(":pronto;janela afetada continua invalida ate fechar"));}
-  if(!wasActive&&active)Serial.println(MODO_MAQUETE?F("PRONTO:modo maquete, ponteiro segue cada passagem"):F("PRONTO:janela comum10s iniciada"));
+  if(!wasActive&&active)Serial.println(F("PRONTO:janela comum10s iniciada"));
   nextRoute=(nextRoute+1)%3;
 }
 

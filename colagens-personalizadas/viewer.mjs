@@ -1,6 +1,7 @@
 import {bindModelFullscreen} from '../atlas-3d/fullscreen.mjs?v=fullscreen-0812f';
 import * as THREE from "three";
-import { iluminarMaquete } from "../maquete-luz.mjs";
+import { iluminarMaquete } from "../maquete-luz.mjs?v=montagem-0912";
+import { mdfPieceId, prepareExplosion } from "../montagem-explodida.mjs?v=base-totem-0912";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { bindPanelMotion, pulsePanel, bindThemeToggle } from "../atlas-motion.mjs";
@@ -56,7 +57,6 @@ const groupNames = {
 };
 
 // Estas duas vistas são de acabamento do MDF. A elétrica pertence ao Atlas técnico.
-const isMdfPiece = name => /^(base_MDF_|reforco_|pega_alvo_|painel_alvo_|painel_fundo_|pe_fundo_|pe_sensor_|suporte_[ABC]$|cobertura_tecnica_|totem_|disco_vertical_)/.test(name);
 const rawMdf = new THREE.MeshStandardMaterial({color: 0xbba27c, roughness: .9});
 let dialCarrier;
 const sizeTolerance = .0001;
@@ -72,6 +72,9 @@ const ray = new THREE.Raycaster();
 let model;
 let modelBounds;
 let modelCorners;
+let explodeModel;
+let exploded = false;
+const explodeButton = byId("explode-parts");
 let selected;
 let finished = true;
 let issueCount = 0;
@@ -127,7 +130,9 @@ function fit(box, direction, margin = 1.12, points = corners(box), animate = fal
 }
 
 function view(name, animate = false) {
-  fit(modelBounds, new THREE.Vector3(...views[name]).normalize(), 1.14, modelCorners, animate, name);
+  // Reserve room for the information panels when comparing the three branches from above.
+  const margin = name === "top" && matchMedia("(min-width: 1024px)").matches ? 1.9 : 1.14;
+  fit(modelBounds, new THREE.Vector3(...views[name]).normalize(), margin, modelCorners, animate, name);
 }
 
 function projectedFace(node, placement, part) {
@@ -234,6 +239,23 @@ async function applyPart(part, sourceNodes) {
   }
   if (!records.length) material.dispose();
   loadedParts.set(part.id, { ...part, records });
+}
+
+function toggleExplosion() {
+  exploded = !exploded;
+  explodeModel(Number(exploded));
+  explodeButton.textContent = exploded ? "Reunir peças" : "Explodir peças";
+  explodeButton.setAttribute("aria-pressed", String(exploded));
+  modelCorners = [];
+  model.traverse(node => {
+    if (!node.isMesh || !node.visible || node.userData.coating) return;
+    node.geometry.computeBoundingBox();
+    for (const point of corners(node.geometry.boundingBox)) modelCorners.push(point.applyMatrix4(node.matrixWorld));
+  });
+  modelBounds.setFromPoints(modelCorners);
+  selectPart(selected?.id);
+  const direction = camera.position.clone().sub(controls.target).normalize();
+  fit(modelBounds, direction, 1.14, modelCorners);
 }
 
 function setFinish(next) {
@@ -385,13 +407,14 @@ async function init() {
   const sourceNodes = new Map();
   model = gltf.scene;
   model.updateMatrixWorld(true);
+  explodeModel = prepareExplosion(THREE, gltf);
   modelCorners = [];
   model.traverse(node => {
     const index = gltf.parser.associations.get(node)?.nodes;
     const sourceName = index !== undefined ? gltf.parser.json.nodes[index].name : node.name;
     if (index !== undefined) sourceNodes.set(sourceName, node);
     if (node.isMesh) {
-      const structural = isMdfPiece(sourceName);
+      const structural = Boolean(mdfPieceId(sourceName));
       const carrier = sourceName === 'mostrador_impresso_preto';
       node.visible = structural || carrier;
       if (!structural && !carrier) return;
@@ -448,6 +471,8 @@ async function init() {
     }
   }
   for (const control of [finishes, original, partMenu, layers, ...cameraButtons]) control.disabled = false;
+  explodeButton.disabled = false;
+  explodeButton.addEventListener("click", toggleExplosion);
   fullscreen.disabled = false;
   wireControls();
   setFinish(true);

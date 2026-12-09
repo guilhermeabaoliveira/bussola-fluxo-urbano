@@ -75,6 +75,14 @@ export const VARIANTS = {
   },
 };
 
+VARIANTS.servoAutonomo = {
+  ...VARIANTS.servo,
+  label: ['MostraTec · UNO no power bank', 'MostraTec · USB power bank'],
+  note: ['O power bank alimenta a UNO pelo USB. O SG90 do ponteiro recebe o sinal no D9 e continua na fonte de 5 V, com terra comum.', 'The power bank feeds the UNO USB port. The pointer servo takes its signal on D9 and stays on a 5 V supply with a common ground.'],
+  powerBank: true,
+  parts: [...VARIANTS.servo.parts, ['Power bank 5 V para a UNO', '5 V power bank for the UNO', 1]],
+};
+
 // mm do Blender (x, y, z para cima) → glTF em metros: [x, z, -y] / 1000 (scene-manifest.json).
 const mm = (THREE, x, y, z) => new THREE.Vector3(x / 1000, z / 1000, -y / 1000);
 const ROUTE_ANGLES = [40, 90, 140];

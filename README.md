@@ -62,9 +62,9 @@ Os três HC-SR04 usam 5 V e GND da UNO. O servo usa fonte regulada externa de 5 
 | Prática | Montagem e material de estudo | Simulação |
 |---|---|---|
 | Uma unidade | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/TesteHCSR04/) | [Abrir Tinkercad](https://www.tinkercad.com/things/9I4VWpiVhHj/editel) |
-| Três unidades e servo | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaFluxoUrbano/) | [Abrir Tinkercad](https://www.tinkercad.com/things/b0Wd2hCfCxH/editel) |
+| Três unidades e servo | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaFluxoUrbano/) | [Abrir Tinkercad](https://www.tinkercad.com/things/5Hztxkx20sU/editel) |
 | Três unidades e LEDs, sem motor | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaSemMotor/A-sem-motor/) | [Abrir Tinkercad](https://www.tinkercad.com/things/45OkR0UliSD/editel) |
-| Sem motor e sem computador | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/) | [Abrir Tinkercad](https://www.tinkercad.com/things/hmuALp1Ltpg/editel) |
+| Alternativa com LEDs e power bank | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/) | [Abrir Tinkercad](https://www.tinkercad.com/things/hmuALp1Ltpg/editel) |
 
 Os projetos Tinkercad permanecem privados na conta da equipe e podem solicitar login. As imagens das montagens, os sketches e os PDFs estão disponíveis no portfólio público.
 
@@ -123,9 +123,11 @@ void loop() {
 
 </details>
 
-### Três sensores · integração das rotas
+### Três sensores e servo · SR2 e MostraTec
 
-A usa D2/D3, B usa D4/D5 e C usa D6/D7. O servo recebe o sinal no D9 e usa uma fonte regulada de 5 V com GND comum.
+A usa D2/D3, B usa D4/D5 e C usa D6/D7. O SG90 move o ponteiro com o sinal no D9 e uma fonte de 5 V com GND comum. Na MostraTec a UNO roda o mesmo sketch gravado em sua memória flash, com alimentação USB pelo power bank. Passagens simultâneas mantêm a última indicação.
+
+[Ligação do servo e do power bank](arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg) · [Como gravar e ensaiar](arduino-ide/BussolaFluxoUrbano/GUIA.md)
 
 [![Montagem original do Tinkercad em alta resolução: três HC-SR04, UNO, servo e alimentação separada](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.png)](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg)
 
@@ -133,16 +135,14 @@ A usa D2/D3, B usa D4/D5 e C usa D6/D7. O servo recebe o sinal no D9 e usa uma f
 
 [Captura original do Tinkercad](arduino-ide/BussolaFluxoUrbano/Montagem-exportada-Tinkercad.png) · [Diagrama de ligações](arduino-ide/BussolaFluxoUrbano/Vista-de-montagem.svg)
 
-[Mapa das 18 ligações](arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg) · [Abrir sketch .ino](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/b0Wd2hCfCxH/editel)
+[Mapa das 18 ligações](arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg) · [Abrir sketch .ino](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/5Hztxkx20sU/editel)
 
 <details>
 <summary>Código completo de BussolaFluxoUrbano.ino</summary>
 
 <!-- sketch:BussolaFluxoUrbano -->
 ```cpp
-// Grupo12 - Tinkercad/Arduino UNO:3HC-SR04,servoD9,LEDopcionalD10.
-// Arquivo unico. Assinaturas usam somente tipos Arduino primitivos para o preprocessor1.8.8.
-// Kit documentado tem somente1HC-SR04; a arquitetura requer3.
+// Grupo 12 - Arduino UNO, tres HC-SR04 e um microservo SG90 no D9.
 #include <Servo.h>
 const byte TRIG[3]={2,4,6};
 const byte ECHO[3]={3,5,7};
@@ -151,6 +151,14 @@ const byte LED_PIN=10;
 const bool USE_LED=false;
 const int ANGLE[3]={40,90,140};
 const int NEUTRAL_ANGLE=15;
+// true: demonstracao direta, com ou sem USB de dados.
+// false: mantem o comportamento anterior da janela de 10 s.
+const bool MODO_MAQUETE=true;
+const unsigned long DEMO_TRIGGER_GAP_US = 25000UL;
+const unsigned long DEMO_ECHO_TIMEOUT_US = 3000UL;
+const unsigned int DEMO_ENTER_CM = 10;
+const unsigned int DEMO_EXIT_CM = 12;
+const byte DEMO_CLEAR_SAMPLES = 2;
 const unsigned long TRIGGER_GAP_MS=61UL;
 const unsigned long ECHO_TIMEOUT_US=25000UL;
 const unsigned long MIN_ECHO_US=116UL;
@@ -179,6 +187,17 @@ struct ChannelData {
 };
 ChannelData channels[3];
 Servo pointer;
+struct DemoChannel {
+  unsigned int distanceCm;
+  byte clearSamples;
+  bool present;
+};
+DemoChannel demoChannels[3];
+unsigned long demoLastTriggerUs = 0;
+unsigned long demoLastReportMs = 0;
+byte demoRoute = 0;
+byte demoEntries = 0;
+bool demoTriggered = false;
 byte nextRoute=0;
 unsigned long lastTrigger=0;
 bool triggered=false;
@@ -273,8 +292,10 @@ void measureRoute(byte index){
   measuredCm=measuredValid?(unsigned int)(duration/58UL):0;
 }
 void outputReport(){
-  pointer.write(reportWinner<0?NEUTRAL_ANGLE:ANGLE[reportWinner]);
-  if(USE_LED)digitalWrite(LED_PIN,reportWinner<0?LOW:HIGH);
+  if(!MODO_MAQUETE){
+    pointer.write(reportWinner<0?NEUTRAL_ANGLE:ANGLE[reportWinner]);
+    if(USE_LED)digitalWrite(LED_PIN,reportWinner<0?LOW:HIGH);
+  }
   for(byte i=0;i<3;i++){
     Serial.print((char)('A'+i));Serial.print('=');Serial.print(reportCount[i]);
     if(!reportUsable[i])Serial.print(F(" [INVALIDA]"));Serial.print(' ');
@@ -284,8 +305,77 @@ void outputReport(){
   else if(reportWinner<0)Serial.println(reportTie?F("NEUTRO: empate sem anterior elegivel"):F("NEUTRO: sem eventos"));
   else{Serial.print((char)('A'+reportWinner));Serial.println(reportTie?F(" (empate elegivel)"):F(""));}
 }
+void reportDemo() {
+  for (byte route = 0; route < 3; route++) {
+    Serial.print((char)('A' + route));
+    Serial.print('=');
+    if (demoChannels[route].distanceCm == 0) Serial.print(F("sem eco perto"));
+    else {
+      Serial.print(demoChannels[route].distanceCm);
+      Serial.print(F(" cm"));
+    }
+    Serial.print(' ');
+  }
+  Serial.println();
+}
+
+void demoStep() {
+  const unsigned long now = micros();
+  if (demoTriggered && now - demoLastTriggerUs < DEMO_TRIGGER_GAP_US) return;
+  demoLastTriggerUs = now;
+  demoTriggered = true;
+
+  // Dispare um modulo por vez. Cada um tem 75 ms antes do proximo pulso.
+  digitalWrite(TRIG[demoRoute], HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG[demoRoute], LOW);
+  const unsigned long echo = pulseIn(ECHO[demoRoute], HIGH, DEMO_ECHO_TIMEOUT_US);
+  DemoChannel &channel = demoChannels[demoRoute];
+  channel.distanceCm = echo >= MIN_ECHO_US ? (unsigned int)((echo + 29) / 58) : 0;
+
+  if (channel.distanceCm >= 2 && channel.distanceCm <= DEMO_ENTER_CM) {
+    if (!channel.present) demoEntries |= (byte)(1 << demoRoute);
+    channel.present = true;
+    channel.clearSamples = 0;
+  } else if (channel.distanceCm >= DEMO_EXIT_CM || echo == 0) {
+    // Uma falha isolada de eco nao rearma nem duplica a passagem.
+    if (channel.clearSamples < DEMO_CLEAR_SAMPLES) channel.clearSamples++;
+    if (channel.clearSamples >= DEMO_CLEAR_SAMPLES) channel.present = false;
+  } else {
+    channel.clearSamples = 0;
+  }
+
+  if (++demoRoute != 3) return;
+  demoRoute = 0;
+
+  // Compare A, B e C depois de uma rodada para nao dar prioridade a ordem dos pinos.
+  if (demoEntries) {
+    byte presence = 0;
+    for (byte route = 0; route < 3; route++) {
+      if (demoChannels[route].present) presence |= (byte)(1 << route);
+    }
+    if (presence & (presence - 1)) {
+      Serial.println(F("SIMULTANEO: ponteiro mantido"));
+    } else {
+      for (byte route = 0; route < 3; route++) {
+        if (!(demoEntries & (1 << route))) continue;
+        pointer.write(ANGLE[route]);
+        Serial.print(F("PASSAGEM "));
+        Serial.println((char)('A' + route));
+      }
+    }
+    demoEntries = 0;
+  }
+
+  const unsigned long nowMs = millis();
+  if (nowMs - demoLastReportMs >= 400UL) {
+    demoLastReportMs = nowMs;
+    reportDemo();
+  }
+}
+
 void setup(){
-  Serial.begin(9600);
+  Serial.begin(MODO_MAQUETE ? 115200 : 9600);
   for(byte i=0;i<3;i++){
     channels[i].state=UNKNOWN_ZONE;channels[i].candidate=UNKNOWN_ZONE;
     channels[i].candidateSamples=0;channels[i].invalidSamples=0;channels[i].validSamples=0;
@@ -295,11 +385,19 @@ void setup(){
   }
   if(USE_LED){pinMode(LED_PIN,OUTPUT);digitalWrite(LED_PIN,LOW);}
   pointer.attach(SERVO_PIN);pointer.write(NEUTRAL_ANGLE);
+  if (MODO_MAQUETE) {
+    Serial.println(F("MAQUETE: A/B/C, entrada ate 10 cm e saida a partir de 12 cm."));
+    return;
+  }
   Serial.println(F("Bussola US:3canais, entrada<=9cm, saida>=12cm,2amostras."));
   Serial.println(F("Inicializacao:deixe TODAS rotas livres a14cm ate obter3amostras validas."));
   Serial.println(F("Semeco e INVALIDO;posicao neutra nao garante ausencia de pessoas."));
 }
 void loop(){
+  if (MODO_MAQUETE) {
+    demoStep();
+    return;
+  }
   unsigned long now=millis();
   if(closeWindow(now))outputReport();
   now=millis(); // Report pode bloquear no Serial: renovar antes do gate.
@@ -321,7 +419,6 @@ void loop(){
   if(!wasActive&&active)Serial.println(F("PRONTO:janela comum10s iniciada"));
   nextRoute=(nextRoute+1)%3;
 }
-
 ```
 <!-- /sketch -->
 
@@ -538,7 +635,7 @@ void loop(){
 
 </details>
 
-### Sem motor e sem computador · para o evento
+### Alternativa com LEDs e power bank
 
 Mesma fiação da versão sem motor. O programa fica gravado na placa e roda sozinho: power bank no USB, ou 6 pilhas AA (9 V) com chave no P4.
 

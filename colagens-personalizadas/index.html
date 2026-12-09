@@ -56,6 +56,7 @@
         <button data-view="top" type="button" disabled>De cima</button>
         <button data-view="rear" type="button" disabled>Outro lado</button>
         <button id="fullscreen" type="button" aria-label="Abrir em tela cheia" title="Tela cheia" disabled></button>
+        <button id="explode-parts" type="button" aria-pressed="false" disabled>Explodir peças</button>
       </div>
       <p class="hint">Arraste com o botão esquerdo ou do meio para girar · Role para ampliar</p>
     </div>
@@ -96,7 +97,7 @@
     </footer>
   </main>
   <script type="module">
-    import("./viewer.mjs?v=luz-0912").catch(() => {
+    import("./viewer.mjs?v=base-totem-0912").catch(() => {
       document.getElementById("status").textContent = "Não foi possível abrir o visualizador 3D. Recarregue a página e confira a conexão.";
     });
   </script>

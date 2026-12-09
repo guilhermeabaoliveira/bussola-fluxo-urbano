@@ -12,7 +12,8 @@
     "applies": [
       {
         "mesh": "base_MDF_600x400x3",
-        "face": "py"
+        "face": "py",
+        "rotate": 180
       }
     ]
   },
