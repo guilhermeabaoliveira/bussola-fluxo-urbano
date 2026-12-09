@@ -370,7 +370,7 @@ pre b{color:var(--A);font-weight:400}
     return{ready:Promise.resolve(),advance(){render();},setScenario(){},setMode(v){mode=v;host.dataset.mode=v;},seek(v){time=v;render();},setShift(x,y){world.setAttribute('transform',`translate(${x*650} ${-y*260})`);},credit:'',onUpdate(fn){onUpdate=fn;render();}};
   }
   async function boot(){
-    if(lightweight){scene=createLightScene();}else{const {createScene}=await import('./cena.js?v=sr2-0812j');scene=createScene(document.getElementById('c'),{rose:'assets/rosa.png',scenario:'praca',mode:'ped'});}
+    if(lightweight){scene=createLightScene();}else{const {createScene}=await import('./cena.js?v=sr2-0912-carros');scene=createScene(document.getElementById('c'),{rose:'assets/rosa.png',scenario:'praca',mode:'ped'});}
     scene.onUpdate(update);await scene.ready;scene.advance(0,true);go(0,true);document.getElementById('load').style.opacity=0;document.body.dataset.scene=lightweight?'lightweight':'ready';
   }
   boot().catch(e=>{

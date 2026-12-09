@@ -128,6 +128,33 @@ function polygonsOverlap(a, b) {
   }
   return false;
 }
+function parkCars(approach, roads, obstacles, size) {
+  const cars = [], footprints = [];
+  const distance = polyLen(approach), clearance = .15;
+  const halfWidth = size.x / 2 + clearance, halfLength = size.z / 2 + clearance;
+  for (const fraction of [.3, .55, .72]) {
+    const { p, d } = along(approach, distance * fraction);
+    const normal = V(-d.z, 0, d.x);
+    const ry = Math.atan2(d.x, d.z) + (fraction > .5 ? Math.PI : 0);
+    for (const offset of [8.2, 8, 7.8, 7.6, 7.4, 7.2, 7, 6.8, 6.6, 6.4, 6.2, 6, 5.8, 5.6, 5.4, 5.2, 5]) {
+      const c = p.clone().addScaledVector(normal, -offset);
+      const rectangle = [[-1,-1],[-1,1],[1,1],[1,-1]].map(([side, end]) => [
+        c.x + normal.x * side * halfWidth + d.x * end * halfLength,
+        c.z + normal.z * side * halfWidth + d.z * end * halfLength,
+      ]);
+      const edgeCenters = rectangle.map(([x,z], index) => {
+        const [nextX,nextZ] = rectangle[(index + 1) % 4];
+        return [(x + nextX) / 2, (z + nextZ) / 2];
+      });
+      if (!roads.some(road => [...rectangle, ...edgeCenters].every(point => polyNearest(point, road.pts).d <= road.w / 2))) continue;
+      if (obstacles.some(b => polygonsOverlap(rectangle, b.pts)) || footprints.some(other => polygonsOverlap(rectangle, other))) continue;
+      cars.push({ x: c.x, z: c.z, ry, fraction, offset, footprint: rectangle });
+      footprints.push(rectangle);
+      break;
+    }
+  }
+  return cars;
+}
 // Segurança geométrica: faixa de calçada de 2,3 m, ilha e implantação de todos os imóveis.
 function pedestrianGeometry(s) {
   const polygons=(s.bldgs||[]).map(b=>b.pts),modules=[];
@@ -493,10 +520,9 @@ export function createScene(canvas, opts = {}) {
         for (let da = .45; da < 2.6 && !bk; da += .15) for (const sg of [1, -1]) { const a = aJ + sg * da, x = isl[0] + Math.cos(a) * (isl[2] - 2.4), z = isl[1] + Math.sin(a) * (isl[2] - 2.4);
           if (!nearRoute([x, z], 5) && !shacks.some(q => Math.hypot(q.x - x, q.z - z) < 7)) { bk = { x, z, ry: Math.atan2(Math.cos(a), Math.sin(a)), y: .2 }; break; } }
         if (bk) inst('banca', [bk]); }
-      // carros estacionados do outro lado da rua de chegada
-      const cars = [];
-      for (const f of [.3, .55, .72]) { const { p, d } = along(approach, polyLen(approach) * f), n = V(-d.z, 0, d.x);
-        const c = p.clone().addScaledVector(n, -8.2); cars.push({ x: c.x, z: c.z, ry: Math.atan2(d.x, d.z) + (f > .5 ? Math.PI : 0) }); }
+      // Carros estacionados na via de chegada, com folga das fachadas.
+      const cars = parkCars(approach, s.roads, pedestrianContext.obstacles, MODELS.carro.size);
+      coherence.parkedCars = cars;
       inst('carro', cars); }
     // Vegetação instanciada: casuarinas finas, copas ramificadas e palmeiras de folhas curvas.
     treeBatches=[];treeRecords=[];lastTreeLOD=-Infinity;foliage=[];
