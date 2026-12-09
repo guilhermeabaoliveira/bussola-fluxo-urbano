@@ -82,7 +82,10 @@ export async function loadCollage({ THREE, gltf, model, renderer, partsUrl }) {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     // Mesmo material da página das colagens: papel fosco, recorte pelo alfa da arte.
-    const material = part.id.startsWith('T08') ? new THREE.MeshBasicMaterial({map:texture,alphaTest:.35,toneMapped:false}) : new THREE.MeshStandardMaterial({ map: texture, roughness: .92, alphaTest: .35 });
+    const material = part.id.startsWith('T08') ? new THREE.MeshBasicMaterial({map:texture,alphaTest:.35,toneMapped:false}) : new THREE.MeshStandardMaterial({
+      map: texture, roughness: .92, alphaTest: .35,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+    });
     for (const placement of part.applies) {
       const node = nodes.get(placement.mesh);
       try {

@@ -8,7 +8,7 @@
   <link rel="icon" type="image/webp" href="assets/T08-G.webp">
   <script>try{if(localStorage.getItem('bussola-atlas-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
   <link rel="stylesheet" href="../atlas-secondary.css?v=ui-0812f">
-  <link rel="stylesheet" href="styles.css?v=ui-0812f">
+  <link rel="stylesheet" href="styles.css?v=selecao-colagem-0912">
   <script type="importmap">
     {
       "imports": {
@@ -37,7 +37,9 @@
   </header>
 
   <section class="viewer cena viewport" id="viewport" aria-label="Prévia da maquete">
-    <div id="stage" class="stage"></div>
+    <div id="stage" class="stage" tabindex="-1" aria-label="Maquete 3D">
+      <p id="colagem-selecionada" role="status" hidden></p>
+    </div>
     <div class="placa titulo-placa">
       <h1 id="title">Colagens personalizadas</h1>
       <p class="lead">Veja o piso de pedra, os casarios ilustrados e a rosa dos ventos do SR1 aplicados à maquete da Bússola.</p>
@@ -97,7 +99,7 @@
     </footer>
   </main>
   <script type="module">
-    import("./viewer.mjs?v=base-totem-0912").catch(() => {
+    import("./viewer.mjs?v=selecao-colagem-0912").catch(() => {
       document.getElementById("status").textContent = "Não foi possível abrir o visualizador 3D. Recarregue a página e confira a conexão.";
     });
   </script>

@@ -414,7 +414,7 @@ async function initScene(){
   camera=new THREE.PerspectiveCamera(42,1,.005,15);renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setClearColor(0x000000,0);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.localClippingEnabled=true;stage.append(renderer.domElement);
   controls=new OrbitControls(camera,renderer.domElement);controls.mouseButtons.MIDDLE=THREE.MOUSE.ROTATE;controls.mouseButtons.RIGHT=THREE.MOUSE.PAN;controls.enableDamping=true;controls.dampingFactor=.09;controls.minDistance=.045;controls.maxDistance=3;controls.minPolarAngle=.001;controls.maxPolarAngle=Math.PI-.001;controls.screenSpacePanning=true;controls.addEventListener('change',cameraReadout);controls.addEventListener('start',stopCameraMotion);
   bindTouchControls({host:stage,canvas:renderer.domElement,controls,camera,THREE,onMove:stopCameraMotion,afterMove:cameraReadout});
-  iluminarMaquete(THREE, scene, renderer);
+  iluminarMaquete(THREE, scene, renderer, { studio:true });
   const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();applyViewOffset();};const layout=new ResizeObserver(resize);layout.observe(stage);for(const el of [$('#guided-tour'),$('.camera-panel')])if(el)layout.observe(el);resize();view('iso');
   let down;renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});renderer.domElement.addEventListener('pointerup',e=>{if(e.button===0&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5)pointerClick(e);down=null;});
   const loader=new GLTFLoader();let gltf;if(bootstrap?.glbBase64){const b=Uint8Array.from(atob(bootstrap.glbBase64),c=>c.charCodeAt(0));gltf=await loader.parseAsync(b.buffer,'');}else gltf=await loader.loadAsync('./'+modelUrl);
@@ -431,8 +431,8 @@ async function initScene(){
   syncDataStatus();
   renderLayers();setVariant(variant,false);updateSimulation(0);$('#guide-start').disabled=false;
   for(const b of document.querySelectorAll('[data-variant]'))b.disabled=false;if($('#colagem'))$('#colagem').disabled=false;
-  // O Atlas tecnico abre sem colagens; acabamento e uma escolha explicita.
-  if($('#colagem')&&new URLSearchParams(location.search).get('colagem')==='1')toggleCollage();
+  // Abra com o mesmo acabamento do Portal, mantendo o acesso à estrutura.
+  if($('#colagem')&&new URLSearchParams(location.search).get('colagem')!=='0')toggleCollage();
 }
 function renderVariant(){
   const v=VARIANTS[variant];

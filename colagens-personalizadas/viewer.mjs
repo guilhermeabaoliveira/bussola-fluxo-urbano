@@ -14,6 +14,7 @@ const status = byId("status");
 const partMenu = byId("part");
 const layers = byId("layers");
 const focusButton = byId("focus");
+const selectionMessage = byId("colagem-selecionada");
 const finishes = byId("finished");
 const original = byId("original");
 const cameraButtons = [...document.querySelectorAll("[data-view]")];
@@ -76,6 +77,7 @@ let explodeModel;
 let exploded = false;
 const explodeButton = byId("explode-parts");
 let selected;
+let selectedRecord;
 let finished = true;
 let issueCount = 0;
 let expectedFaces = 0;
@@ -100,7 +102,7 @@ function corners(box) {
   return points;
 }
 
-function fit(box, direction, margin = 1.12, points = corners(box), animate = false, preset = null) {
+function fit(box, direction, margin = 1.12, points = corners(box), animate = false, preset = null, screenOffset = null) {
   const center = box.getCenter(new THREE.Vector3());
   const vertical = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const horizontal = vertical * camera.aspect;
@@ -125,6 +127,10 @@ function fit(box, direction, margin = 1.12, points = corners(box), animate = fal
     const height = Math.abs(relative.dot(up)) / vertical;
     const width = Math.abs(relative.dot(right)) / horizontal;
     distance = Math.max(distance, relative.dot(direction) + margin * Math.max(height, width));
+  }
+  if (screenOffset) {
+    center.addScaledVector(right, -screenOffset.x * 2 * horizontal * distance);
+    center.addScaledVector(up, screenOffset.y * 2 * vertical * distance);
   }
   cameraMotion.move(center.clone().addScaledVector(direction, distance), center, animate, preset);
 }
@@ -229,9 +235,11 @@ async function applyPart(part, sourceNodes) {
       overlay.name = `Colagem ${part.id}`;
       overlay.userData.coating = true;
       node.add(overlay);
-      records.push({ node, overlay, face: placement.face });
-      pickOwners.set(overlay, part.id);
-      if (!pickOwners.has(node)) pickOwners.set(node, part.id);
+      const record = { node, overlay, face: placement.face };
+      records.push(record);
+      const owner = { id: part.id, record };
+      pickOwners.set(overlay, owner);
+      if (!pickOwners.has(node)) pickOwners.set(node, owner);
     } catch (error) {
       issueCount++;
       console.warn(`Colagem ${part.id} (${placement.mesh}, ${placement.face}): ${error.message}.`);
@@ -253,7 +261,6 @@ function toggleExplosion() {
     for (const point of corners(node.geometry.boundingBox)) modelCorners.push(point.applyMatrix4(node.matrixWorld));
   });
   modelBounds.setFromPoints(modelCorners);
-  selectPart(selected?.id);
   const direction = camera.position.clone().sub(controls.target).normalize();
   fit(modelBounds, direction, 1.14, modelCorners);
 }
@@ -269,6 +276,7 @@ function setFinish(next) {
   // Impressões antigas não reaparecem no modo MDF cru.
   for (const [node] of legacyArt) node.visible = false;
   if (dialCarrier) dialCarrier.visible = next;
+  selectionMessage.hidden = !next || !selected;
   status.textContent = !next ? "MDF cru · sem cabos ou componentes elétricos" : issueCount
     ? `${expectedFaces - issueCount} de ${expectedFaces} faces com colagem`
     : "MDF com colagens · sem cabos ou componentes elétricos";
@@ -282,12 +290,16 @@ function element(tag, content, className = "") {
   return node;
 }
 
-function selectPart(id) {
+function selectPart(id, record) {
   selected = loadedParts.get(id);
+  selectedRecord = selected?.records.includes(record) ? record :
+    selected?.records.find(item => isVisible(item.overlay)) ?? selected?.records[0];
   partMenu.value = selected ? id : "";
-  focusButton.disabled = !selected?.records.length;
+  focusButton.disabled = !selectedRecord;
+  selectionMessage.hidden = !finished || !selectedRecord;
+  selectionMessage.textContent = selected ? `${selected.id} · ${selected.name}` : "";
   if (outline) {
-    scene.remove(outline);
+    outline.removeFromParent();
     outline.geometry.dispose();
     outline.material.dispose();
     outline = null;
@@ -315,17 +327,47 @@ function selectPart(id) {
     element("p", note || `Peça ${code} · ${records.length} ${records.length === 1 ? "face visível" : "faces visíveis"} com esta arte.`)
   );
   pulsePanel(detail);
-  if (records.length) {
-    outline = new THREE.Box3Helper(boundsFor([records[0]]), "#fff4dc");
-    scene.add(outline);
+  if (selectedRecord) {
+    outline = new THREE.LineSegments(
+      new THREE.EdgesGeometry(selectedRecord.overlay.geometry),
+      new THREE.LineBasicMaterial({ color: "#70eecc", depthTest: false, toneMapped: false })
+    );
+    outline.raycast = () => {};
+    outline.renderOrder = 4;
+    outline.name = "Contorno da colagem selecionada";
+    selectedRecord.overlay.add(outline);
   }
 }
 
-function boundsFor(records) {
+function showSelectedPart(bringIntoView = false) {
+  if (!selectedRecord) {
+    view("iso", true);
+    return;
+  }
+  setFinish(true);
+  let group = selectedRecord.node;
+  while (group.parent && group.parent !== model) group = group.parent;
+  for (const [layer, list] of layersByName) {
+    if (!list.includes(group) || group.visible) continue;
+    layers.querySelector(`[value="${layer}"]`).checked = true;
+    group.visible = true;
+  }
   model.updateMatrixWorld(true);
-  const box = new THREE.Box3();
-  for (const { node } of records) box.expandByObject(node, true);
-  return box;
+  const { overlay, face } = selectedRecord;
+  const bounds = new THREE.Box3().setFromObject(overlay, true);
+  const [right, up] = axes[face].map(values => new THREE.Vector3(...values));
+  const direction = right.cross(up);
+  if (face === "py") direction.z = .0001;
+  else direction.y = .15;
+  const hasSidePanels = matchMedia("(min-width: 1024px)").matches;
+  fit(bounds, direction.normalize(), hasSidePanels ? 2.15 : 1.38, corners(bounds), true, null,
+    hasSidePanels ? { x: .031, y: .03 } : null);
+  if (bringIntoView) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior = reduced ? "instant" : "smooth";
+    if (hasSidePanels) window.scrollTo({ top: 0, behavior });
+    else stage.scrollIntoView({ block: "center", behavior });
+  }
 }
 
 function isVisible(node) {
@@ -342,9 +384,9 @@ function pick(event) {
   const hit = ray.intersectObject(model, true).find(item => isVisible(item.object));
   if (!hit) return;
   for (let node = hit.object; node; node = node.parent) {
-    const id = pickOwners.get(node);
-    if (id) {
-      selectPart(id);
+    const owner = pickOwners.get(node);
+    if (owner) {
+      selectPart(owner.id, owner.record);
       return;
     }
   }
@@ -353,30 +395,16 @@ function pick(event) {
 function wireControls() {
   finishes.addEventListener("click", () => { cameraMotion.cancel(); setFinish(true); });
   original.addEventListener("click", () => { cameraMotion.cancel(); setFinish(false); });
-  partMenu.addEventListener("change", () => { cameraMotion.cancel(); selectPart(partMenu.value); });
-  for (const button of cameraButtons) button.addEventListener("click", () => view(button.dataset.view, true));
-  focusButton.addEventListener("click", () => {
-    const node = selected?.records[0]?.node;
-    if (!node) return;
-    const group = model.children.find(candidate => {
-      for (let parent = node; parent; parent = parent.parent) if (candidate === parent) return true;
-      return false;
-    });
-    for (const [layer, list] of layersByName) {
-      if (!list.includes(group)) continue;
-      const check = layers.querySelector(`[value="${layer}"]`);
-      check.checked = true;
-      check.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    const face = selected.records[0].face;
-    const [right, up] = axes[face].map(values => new THREE.Vector3(...values));
-    const direction = right.cross(up).add(new THREE.Vector3(.2, .3, -.02)).normalize();
-    fit(boundsFor([selected.records[0]]), direction, 1.4);
+  partMenu.addEventListener("change", () => {
+    selectPart(partMenu.value);
+    showSelectedPart(true);
   });
+  for (const button of cameraButtons) button.addEventListener("click", () => view(button.dataset.view, true));
+  focusButton.addEventListener("click", () => showSelectedPart(true));
   layers.addEventListener("change", event => {
     cameraMotion.cancel();
     for (const group of layersByName.get(event.target.value) || []) group.visible = event.target.checked;
-    if (outline) outline.visible = isVisible(selected.records[0].node);
+    selectionMessage.hidden = !finished || !selectedRecord || !isVisible(selectedRecord.overlay);
     pulsePanel(layers.querySelector("legend"));
   });
   bindModelFullscreen({host:byId("viewport"),button:fullscreen,stage,onChange:()=>{cameraMotion.cancel();resize();requestAnimationFrame(()=>{resize();if(modelBounds)fit(modelBounds,camera.position.clone().sub(controls.target).normalize(),1.14,modelCorners);});}});
@@ -463,8 +491,9 @@ async function init() {
         image.decoding = "async";
         button.append(image, element("span", part.id));
         button.addEventListener("click", () => {
-          cameraMotion.cancel();
           selectPart(part.id);
+          showSelectedPart(true);
+          stage.focus({ preventScroll: true });
         });
         contactSheet.append(button);
       }
