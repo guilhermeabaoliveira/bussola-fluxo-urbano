@@ -1,6 +1,6 @@
 const opening = document.querySelector('.opening');
 const control = document.querySelector('.opening-motion');
-const needle = document.querySelector('.opening-needle');
+const artwork = document.querySelector('.opening-art');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function stop() {
@@ -23,6 +23,6 @@ control.addEventListener('click', () => {
     play();
   }
 });
-needle.addEventListener('animationend', stop);
+artwork.addEventListener('animationend', stop);
 reducedMotion.addEventListener('change', event => { if (event.matches) stop(); });
 if (!reducedMotion.matches && !navigator.connection?.saveData) play();
