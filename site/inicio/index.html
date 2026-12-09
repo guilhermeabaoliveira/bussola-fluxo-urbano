@@ -1,115 +1,52 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="aquarela aq-site">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Início · SR2 · Bússola de Fluxo Urbano · Grupo 12</title>
+<title>Bússola de Fluxo Urbano · Grupo 12</title>
+<link rel="stylesheet" href="../design.css?v=leitura-0812m">
 <style>
-/* Bloco "Início" do Google Sites do Grupo 12, na identidade do deck SR2:
-   noite #0b0f10, papel #f2efe6, tinta #131617, Archivo larga, rotas A/B/C.
-   As imagens da maquete são quadros do próprio modelo 3D com as colagens impressas
-   (atlas-3d com colagens-personalizadas/pecas.json), não renders de estúdio. */
-*{box-sizing:border-box}
-html,body{margin:0;overflow-x:clip}
-body{background:#0b0f10;color:#f2efe6;font:400 16px/1.55 Archivo,system-ui,sans-serif}
-a{color:inherit}
-.wrap{max-width:1180px;margin:auto;padding:32px 24px 36px}
-.topo{display:flex;align-items:center;gap:14px;margin-bottom:18px;color:#b8bdbb;font-weight:500}
-.topo svg{width:44px;height:44px;flex:none}
-h1,h2{font-stretch:125%;font-weight:800;line-height:1.02;margin:0}
-h1{font-size:clamp(32px,5.2vw,62px)}
-.lead{max-width:680px;margin:12px 0 22px;color:#d9dcd6;font-size:17px}
-.deck{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#131617}
-.deck iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.linha{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:14px 0 0;font-weight:700}
-.pilula{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;background:#f2efe6;color:#131617;text-decoration:none}
-.pilula svg{width:18px;height:18px}
-.linha a:not(.pilula){text-underline-offset:4px}
-a:focus-visible{outline:3px solid #58c4f6;outline-offset:3px}
-
-/* Órbita ligada à rolagem: cada quadro é uma vista real da maquete com colagem. */
-.orbita{position:relative;display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:center;margin:56px 0 8px;min-height:560px}
-.orbita-palco{position:relative;aspect-ratio:8/5;overflow:hidden}
-.orbita-palco img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 62%;will-change:transform}
-.orbita h2{font-size:clamp(26px,3.3vw,40px);margin-bottom:16px}
-.passos{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.passos li{padding:12px 0 12px 16px;border-left:3px solid #2a3032;color:#8f9694;transition:color .3s,border-color .3s}
-.passos li b{display:block;color:inherit;font-stretch:112%}
-.passos li[data-ativo]{color:#f2efe6;border-color:var(--rota,#f2efe6)}
-.passos .a{--rota:#3ed68c}.passos .b{--rota:#58c4f6}.passos .c{--rota:#b992ff}
-.marcas{position:absolute;inset:0;pointer-events:none}
-.marcas i{position:absolute;left:0;width:1px;height:1px}
-.ver{margin-top:18px}
-
-.partes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:40px;background:#2a3032;border-radius:10px;overflow:hidden}
-.parte{display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px;background:#131617;text-decoration:none;min-width:0}
-.parte strong{font-stretch:118%;font-size:20px;line-height:1.1}
-.parte span{color:#b8bdbb;font-size:15px}
-.parte em{margin-top:auto;padding-top:8px;font-style:normal;font-weight:700;color:var(--rota)}
-.parte:hover strong{text-decoration:underline;text-underline-offset:4px}
-.parte.a{--rota:#3ed68c}.parte.b{--rota:#58c4f6}.parte.c{--rota:#b992ff}
-.nota{margin:22px 0 0;color:#9aa19f;font-size:14.5px;max-width:860px}
-@media (max-width:860px){.orbita{grid-template-columns:1fr;gap:18px;min-height:0}.partes{grid-template-columns:1fr}}
-@media (max-width:560px){.wrap{padding:22px 16px 26px}.lead{font-size:16px}}
-@media (prefers-reduced-motion:reduce){.passos li{transition:none}}
+*, *::before, *::after{box-sizing:border-box}
+body{margin:0;line-height:1.5}
 </style>
-<link rel="stylesheet" href="../design.css?v=0812-final">
-<style>.orbita-palco{position:relative!important;top:auto!important}.orbita{min-height:0!important}.passos li{opacity:1!important;transform:none!important}.orbita-palco img{transform:none!important}</style></head>
+<link rel="stylesheet" href="../../aquarela.css">
+<link rel="stylesheet" href="abertura.css">
+</head>
 <body>
 <main class="wrap">
-  <p class="topo">
-    <img class="rosa-original" src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/assets/rosa.png" alt="Rosa dos ventos da Bússola">
-    Grupo 12 · Projetos I · CESAR School · Status Report 2
-  </p>
-  <h1>Bússola de Fluxo Urbano</h1>
-  <p class="lead">Um indicador físico para quem chega a uma bifurcação: três rotas, sensores de ultrassom e um totem que aponta a passagem mais recente. A maquete funcional de 600 × 400 mm mostra essa proposta em ação.</p>
-
-  <div class="deck">
-    <a class="deck-poster" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/" target="_blank" rel="noopener noreferrer"><img src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f00.webp?v=0812k" width="960" height="600" alt="Prévia da maquete com os três caminhos e o totem da Bússola"><span><b>Da passagem à indicação.</b>Abra a apresentação do SR2.</span></a>
-    <button class="load-model" type="button" data-load-frame disabled aria-controls="deck-live">Carregar apresentação aqui</button>
-    <iframe id="deck-live" title="Apresentação do SR2 · Bússola de Fluxo Urbano" data-src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/?v=0812" allow="fullscreen" allowfullscreen hidden></iframe>
-  </div>
-  <p class="linha">
-    <a class="pilula" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Apresentação em tela cheia</a>
-    <a href="https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano" target="_blank" rel="noopener noreferrer">Repositório do protótipo</a>
-  </p>
-
-  <section class="orbita" aria-labelledby="orbita-titulo">
-    <div class="orbita-palco">
-      <img id="orbita-img" decoding="async" loading="lazy" src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f00.webp?v=0812k" width="960" height="600" alt="A maquete com as colagens impressas: base com piso de pedra, três sobrados do Recife Antigo e o totem com a rosa dos ventos.">
+  <section class="opening" aria-labelledby="opening-title">
+    <div class="opening-copy">
+      <p class="opening-kicker">Projetos I · CESAR School · Grupo 12</p>
+      <h1 id="opening-title">Bússola de Fluxo Urbano</h1>
     </div>
-    <div>
-      <h2 id="orbita-titulo">A maquete, com a colagem impressa.</h2>
-      <ol class="passos">
-        <li data-de="0"><b>Base de 600 × 400 mm</b>MDF de 3 mm coberto pelo piso de pedra impresso, com as três passagens marcadas.</li>
-        <li class="a" data-de=".3"><b>Três rotas, três sobrados</b>Cada rota tem um HC-SR04 no suporte e um sobrado do Recife Antigo como anteparo.</li>
-        <li class="b" data-de=".6"><b>O totem aponta</b>A rosa dos ventos mostra a rota da passagem mais recente.</li>
-      </ol>
-      <p class="linha ver"><a class="pilula" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/?colagem=0" target="_blank" rel="noopener noreferrer">Explorar o Atlas técnico ↗</a></p>
+    <div class="opening-art" aria-hidden="true">
+      <div class="opening-dial">
+        <img class="opening-rose" src="../../assets/aquarela/rosa-aquarela.webp" width="720" height="720" alt="" fetchpriority="high">
+        <span class="opening-needle"></span>
+      </div>
     </div>
-
+    <button class="opening-motion" type="button" hidden>Reproduzir abertura</button>
   </section>
 
-  <nav class="partes" aria-label="Partes do atlas da maquete">
-    <a class="parte a" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/?colagem=0" target="_blank" rel="noopener noreferrer"><strong>Atlas 3D</strong><span>Função, medidas e ligações de cada peça, nas quatro montagens: com servo, um sensor e as duas sem motor.</span><em>Abrir ↗</em></a>
-    <a class="parte b" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-mdf/" target="_blank" rel="noopener noreferrer"><strong>Montagem MDF</strong><span>As peças de corte em MDF 3 mm, por conjunto, com a vista explodida.</span><em>Abrir ↗</em></a>
-    <a class="parte c" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/colagens-personalizadas/" target="_blank" rel="noopener noreferrer"><strong>Colagens</strong><span>Cada arte impressa, na medida, e onde ela vai na maquete.</span><em>Abrir ↗</em></a>
-  </nav>
-  <p class="nota">A maquete é didática: compara passagens detectadas por rota. A aplicação na escala real pede dimensionamento, instalação e avaliação próprios. O ultrassom mede distância e não identifica pessoas.</p>
-</main>
+  <section class="presentation" aria-labelledby="presentation-title">
+    <div>
+      <h2 id="presentation-title">Apresentação do SR2</h2>
+      <p>Da demonstração com Arduino à proposta de um piloto urbano sem câmeras.</p>
+      <a href="../../pitch/" target="_blank" rel="noopener">Abrir apresentação ↗</a>
+    </div>
+    <div class="presentation-links">
+      <a href="../../sr1/" target="_blank" rel="noopener">Histórico do projeto ↗</a>
+      <a href="../../atlas-3d/?colagem=1" target="_blank" rel="noopener">Atlas com colagem impressa ↗</a>
+    </div>
+  </section>
 
-<script>
-// Starting a live 3D view is always a deliberate action, never a hidden request.
-document.querySelectorAll('[data-load-frame]').forEach(button=>{
- button.disabled=false;
- button.addEventListener('click',()=>{
-  const frame=document.getElementById(button.getAttribute('aria-controls'));
-  if(!frame||frame.hasAttribute('src'))return;
-  button.disabled=true;button.textContent='Abrindo…';
-  frame.addEventListener('load',()=>{frame.hidden=false;button.hidden=true;const poster=frame.parentElement.querySelector('.deck-poster,.poster');if(poster)poster.hidden=true;frame.focus({preventScroll:true});},{once:true});
-  frame.loading='eager';frame.src=frame.dataset.src;
- });
-});
-</script>
+  <nav class="partes" aria-label="Visualizações da maquete">
+    <a class="parte a" href="../../atlas-3d/?colagem=0" target="_blank" rel="noopener"><strong>Atlas 3D</strong><span>Componentes e ligações, com cada montagem selecionável.</span><em>Abrir Atlas ↗</em></a>
+    <a class="parte b" href="../../atlas-mdf/" target="_blank" rel="noopener"><strong>Montagem MDF</strong><span>Peças de corte e encaixes em vista explodida.</span><em>Abrir montagem ↗</em></a>
+    <a class="parte c" href="../../colagens-personalizadas/" target="_blank" rel="noopener"><strong>Colagens</strong><span>Artes do Recife Antigo aplicadas à maquete.</span><em>Abrir colagens ↗</em></a>
+  </nav>
+  <a class="repository" href="https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano" target="_blank" rel="noopener noreferrer">Repositório do protótipo ↗</a>
+</main>
+<script src="abertura.js" defer></script>
 </body>
 </html>

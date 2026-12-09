@@ -21,7 +21,7 @@ A Bússola de Fluxo Urbano transforma a leitura de movimento nas vias em uma ind
 
 **Firmware em C++ para Arduino UNO** · [Teste com 1 sensor (.ino)](arduino-ide/TesteHCSR04/TesteHCSR04.ino) · [Integração com 3 sensores e servo (.ino)](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Sem motor, com LEDs (.ino)](arduino-ide/BussolaSemMotor/A-sem-motor/A-sem-motor.ino) · [Sem motor e sem computador (.ino)](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/B-sem-motor-sem-computador.ino)
 
-[Explorar a maquete 3D](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/) · [Blueprint interativa](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/blueprint/) · [Explainer](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/explainer/) · [Apresentação SR2](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/sr2/) · [Manual](docs/manual.md) · [Montagens e códigos Arduino ↓](#montagem-arduino)
+[Explorar a maquete 3D](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/) · [Blueprint interativa](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/blueprint/) · [Explainer](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/explainer/) · [Apresentação SR2](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/pitch/) · [Manual](docs/manual.md) · [Montagens e códigos Arduino ↓](#montagem-arduino)
 
 ![Maquete da Bússola de Fluxo Urbano](assets/maquete-3d.png)
 

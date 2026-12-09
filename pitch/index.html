@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR" class="aquarela aq-site">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SR2 · Bússola de Fluxo Urbano</title><link rel="stylesheet" href="../aquarela.css"><link rel="stylesheet" href="slides.css">
+<script src="slides.js" defer></script></head>
+<body><main class="pitch" aria-label="Apresentação do SR2">
+  <nav aria-label="Controles da apresentação"><a href="../site/inicio/">← Bússola de Fluxo Urbano</a><div class="pitch-control" id="pitch-control" hidden>
+    <button id="previous" type="button" aria-label="Slide anterior">←</button>
+    <output id="counter" aria-live="polite" aria-label="Slide atual"></output>
+    <button id="next" type="button" aria-label="Próximo slide">→</button>
+  </div></nav>
+  <section class="page art art--rose" aria-labelledby="page-1">
+    <div><div class="page-label">Abertura</div><h2 id="page-1" tabindex="-1">Você dobrou a esquina. Qual lado tem gente passando?</h2>
+    <p class="pitch-lead">Bússola de Fluxo Urbano</p></div>
+    <div class="rose-illustration" aria-hidden="true"><img src="../assets/aquarela/rosa-aquarela.webp" width="720" height="720" alt=""><img src="../assets/aquarela/ponteiro-aquarela.webp" width="65" height="241" alt=""></div>
+  </section>
+<section class="page" aria-labelledby="page-2">
+    <div><div class="page-label">O problema</div><h2 id="page-2" tabindex="-1">A luz mostra a rua. A circulação precisa de outro sinal.</h2>
+    <p class="pitch-lead">Quem chega a um cruzamento à noite vê apenas um trecho de cada via. A Bússola mostra, no próprio local, por qual delas passou mais gente nos últimos minutos.</p><dl><div><dt>Para quem</dt><dd>Pedestres que chegam ao ponto de decisão.</dd></div><div><dt>Quem pode implantar</dt><dd>Gestores de praças, parques e campi.</dd></div><div><dt>Qual informação</dt><dd>Circulação recente por via, com indicação física.</dd></div></dl></div>
+
+  </section>
+<section class="page art art--model" aria-labelledby="page-3">
+    <div><div class="page-label">A maquete</div><h2 id="page-3" tabindex="-1">Passe um alvo. O ponteiro responde.</h2>
+    <p class="pitch-lead">Três HC-SR04 medem distância. O Arduino registra a passagem simulada e aciona o servo ou os LEDs, conforme a montagem.</p><dl><div><dt>Em bancada</dt><dd>Um sensor comprovou leitura de distância.</dd></div><div><dt>Na demonstração</dt><dd>Os alvos passam nas três rotas na base de MDF.</dd></div><div><dt>Limite do ultrassom</dt><dd>Um alvo próximo produz eco, seja pessoa, animal ou objeto.</dd></div></dl></div>
+    <img class="art-model" src="../site/assets/maquete-colagem/f12.webp" width="960" height="600" alt="Maquete com três vias, sensores e o totem da Bússola">
+  </section>
+<section class="page" aria-labelledby="page-4">
+    <div><div class="page-label">O piloto urbano</div><h2 id="page-4" tabindex="-1">Da passagem ao fluxo, sem câmeras.</h2>
+    <p class="pitch-lead">Três radares mmWave, um por via. Cada unidade acompanha alvos, registra cruzamentos e envia as contagens à central que comanda o ponteiro.</p><dl><div><dt>Leitura</dt><dd>57–64 GHz na plataforma de referência. Distância, ângulo e velocidade ajudam a acompanhar trajetórias.</dd></div><div><dt>Instalação inicial</dt><dd>Sensores a 2,2–3,0 m, depois da divisão das vias. Fixação e abertura da zona são ajustadas em campo.</dd></div><div><dt>Processamento local</dt><dd>Central embarcada e comunicação RS‑485. Classificação humano/animal e contagens comparadas com observação manual.</dd></div></dl></div>
+
+  </section>
+<section class="page" aria-labelledby="page-5">
+    <div><div class="page-label">Estimativa de implantação</div><h2 id="page-5" tabindex="-1">R$ 9,0 a 20,3 mil por ponto</h2>
+    <p class="pitch-lead">Estimativa para um ponto urbano com três vias, três radares, processamento local e um totem instalado.</p><dl><div><dt>Dez pontos</dt><dd>R$ 89,9 a 203,1 mil no cenário de replicação.</dd></div><div><dt>Incluído</dt><dd>Radares, eletrônica, infraestrutura elétrica, totem, integração e instalação.</dd></div><div><dt>Fora da faixa</dt><dd>Frete, tributos, homologação e obras civis extensas.</dd></div></dl></div>
+
+  </section>
+<section class="page" aria-labelledby="page-6">
+    <div><div class="page-label">Maturidade do MVP</div><h2 id="page-6" tabindex="-1">O que sustenta o primeiro piloto</h2>
+    <dl class="axes"><div><dt>Alinhamento e maturidade do time</dt><dd>Frentes de estrutura, eletrônica, documentação e apresentação com responsáveis definidos.</dd></div><div><dt>Validação do problema e endereçamento</dt><dd>Recorte de pedestres em cruzamentos à noite. Piloto mede se a informação melhora a decisão.</dd></div><div><dt>Prontidão tecnológica e prototipagem</dt><dd>Maquete integra leitura e indicação. Radar e classificação serão medidos na rua.</dd></div><div><dt>Validação comercial e tração</dt><dd>Gestor de espaço público ou campus como primeiro interlocutor para propor o piloto.</dd></div><div><dt>Capacidade de escala e fit com ecossistema</dt><dd>Unidade replicável com contagens agregadas. A rede pode informar gestão urbana e interfaces futuras.</dd></div></dl></div>
+
+  </section>
+<section class="page art art--rose" aria-labelledby="page-7">
+    <div><div class="page-label">Convite</div><h2 id="page-7" tabindex="-1">Vamos testar num cruzamento de verdade?</h2>
+    <p class="pitch-lead">Buscamos um parceiro com três vias de pedestres para instalar um ponto e medir a leitura, a compreensão do mostrador e a operação em campo.</p></div>
+    <div class="rose-illustration" aria-hidden="true"><img src="../assets/aquarela/rosa-aquarela.webp" width="720" height="720" alt=""><img src="../assets/aquarela/ponteiro-aquarela.webp" width="65" height="241" alt=""></div>
+  </section>
+  <a class="tech" href="https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano/blob/main/docs/Arquitetura-e-custo-escala-real.md">Memória de cálculo e arquitetura</a>
+</main></body></html>
