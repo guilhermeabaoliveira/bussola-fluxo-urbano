@@ -1,5 +1,6 @@
 import {bindModelFullscreen} from '../atlas-3d/fullscreen.mjs?v=fullscreen-0812f';
 import * as THREE from "three";
+import { iluminarMaquete } from "../maquete-luz.mjs";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { bindPanelMotion, pulsePanel, bindThemeToggle } from "../atlas-motion.mjs";
@@ -20,15 +21,11 @@ const fullscreen = byId("fullscreen");
 const scene = new THREE.Scene();
 // Transparent canvas: the cutting mat behind the model is drawn by CSS.
 scene.background = null;
-scene.add(new THREE.HemisphereLight("#fff5e0", "#a4b3c4", 1.65));
-const light = new THREE.DirectionalLight("#fff9ee", 1.65);
-light.position.set(.5, 1, -.8);
-scene.add(light);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setClearColor(0x000000, 0);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
+iluminarMaquete(THREE, scene, renderer);
 renderer.domElement.setAttribute("aria-label", "Maquete interativa da Bússola de Fluxo Urbano");
 stage.append(renderer.domElement);
 const camera = new THREE.PerspectiveCamera(40, 1, .012, 6);

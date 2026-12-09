@@ -1,5 +1,6 @@
 import {build} from 'esbuild';
 import {readFile,writeFile} from 'node:fs/promises';
+import {dirname,extname,resolve} from 'node:path';
 await build({entryPoints:['viewer.mjs'],bundle:true,format:'esm',target:['es2022'],outfile:'viewer.bundle.js',sourcemap:false,minify:true,legalComments:'eof'});
 const source=await readFile('viewer.mjs','utf8');
 const imports=source.match(/^import .*;$/gm).join('\n');
@@ -11,11 +12,19 @@ let html=await readFile('index.html','utf8');
 const brandPng=(await readFile('../colagens-personalizadas/assets/T08-G.png')).toString('base64');
 html=html.replace('src="../colagens-personalizadas/assets/T08-G.png"','src="data:image/png;base64,'+brandPng+'"');
 html=html.replace(/<button\b[^>]*\bdata-online-only\b[^>]*>[\s\S]*?<\/button>/g,'');
-// The offline edition is a single file: the two typefaces travel inside the stylesheet.
-let css=await readFile('styles.css','utf8');
-for(const font of new Set(css.match(/fonts\/[\w.-]+\.woff2/g)??[]))css=css.split(`url(${font})`).join(`url(data:font/woff2;base64,${(await readFile(font)).toString('base64')})`);
-const inlineStyle='<style>'+css+'</style>';
-html=html.replace(/<link rel="stylesheet" href="styles.css[^"]*">/,()=>inlineStyle);
+html=html.replace(/<link rel="preload" href="fonts\/[^" ]+"[^>]*>\n?/g,'');
+// Keep both stylesheets and their local assets inside the single offline file.
+const mime={'.woff2':'font/woff2','.ttf':'font/ttf','.webp':'image/webp'};
+for(const reference of html.matchAll(/<link rel="stylesheet" href="([^"?]+)(?:\?[^" ]*)?">/g)){
+  const file=reference[1];
+  let css=await readFile(file,'utf8');
+  const urls=new Set([...css.matchAll(/url\(([^()"'\s]+\.(?:woff2|ttf|webp))\)/g)].map(match=>match[1]));
+  for(const url of urls){
+    const base64=(await readFile(resolve(dirname(file),url))).toString('base64');
+    css=css.replaceAll(`url(${url})`,`url(data:${mime[extname(url)]};base64,${base64})`);
+  }
+  html=html.replace(reference[0],()=>`<style>${css}</style>`);
+}
 const inlineScript='<script type="application/json" id="atlas-data">'+safe(JSON.stringify(data))+'</script><script>'+safe(offline.outputFiles[0].text)+'</script>';
 html=html.replace(/<script type="module" src="viewer\.bundle\.js(?:\?[^"]*)?"><\/script>/,()=>inlineScript);
 await writeFile('atlas-autonomo.html',html);
