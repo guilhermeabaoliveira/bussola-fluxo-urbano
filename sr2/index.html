@@ -4,25 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bússola SR2</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:Montserrat;src:url(assets/fonts/Montserrat-Variable.ttf) format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(../atlas-3d/fonts/ibm-plex-sans.woff2) format("woff2");font-weight:100 700;font-display:swap}
+@font-face{font-family:Newsreader;src:url(../atlas-3d/fonts/newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--sans:"IBM Plex Sans",system-ui,sans-serif;--display:Newsreader,Georgia,serif}
 
 /* VOICE occasion: palco de 8 minutos, estilo TED, pouca palavra por tela, a cena fala
    IDEA sinalização de pedestre à noite: placas de papel fosco presas ao mundo 3D noturno da praça
    PICTURE a cena 3D em escala real (Praça General San Martin, Recife; referência: Street View, como no SR1) em tela cheia; cada slide é um plano de câmera dela
    COLOUR noite #0b0f10, placa #f2efe6, tinta #131617; rotas A #3ed68c, B #58c4f6, C #b992ff
-   TYPE Archivo largo 800 nos títulos + Archivo 400/600 no texto
+   TIPOGRAFIA Newsreader nos títulos e IBM Plex Sans nos textos e controles
    LAYOUT cena em tela cheia; placa ancorada num canto que muda por slide; linha de estações no rodapé; no celular a placa ocupa a base */
 :root{color-scheme:dark;--night:#0b0f10;--paper:#f2efe6;--ink:#131617;--mute:#5b605f;--rule:#d6d1c4;--A:#3ed68c;--B:#58c4f6;--C:#b992ff;--amber:#e0a458}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--night);color:var(--paper);font:15.5px/1.45 "Montserrat",system-ui,sans-serif;overflow:hidden}
+body{background:var(--night);color:var(--paper);font:15.5px/1.45 var(--sans);overflow:hidden}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #veil{position:fixed;inset:0;background:var(--night);opacity:1;pointer-events:none;transition:opacity .38s ease}
-#load{position:fixed;left:max(4vw,16px);bottom:96px;font:600 15px "Montserrat";color:#9aa3a1;transition:opacity .4s}
+#load{position:fixed;left:max(4vw,16px);bottom:96px;font:600 15px var(--sans);color:#9aa3a1;transition:opacity .4s}
 .slide{position:fixed;inset:0;pointer-events:none;display:grid;padding:max(3.2vw,16px) max(3.6vw,16px) 104px}
 .plate{pointer-events:auto;align-self:end;justify-self:start;background:var(--paper);color:var(--ink);border-radius:3px;padding:clamp(14px,1.6vw,26px);max-width:min(470px,100%);
   box-shadow:0 1px 0 rgba(0,0,0,.25);opacity:0;transform:translateY(14px);transition:opacity .32s ease,transform .32s ease}
@@ -49,13 +48,13 @@ body.limpo .plate{opacity:0!important;pointer-events:none}
 .slide[data-pos=r] .cols h3{font-size:15.5px}
 .slide[data-pos=r] .cols li,.slide[data-pos=l] li{font-size:14px}
 .plate.mid{max-width:min(860px,100%)}
-h1,h2{font-family:"Montserrat";font-stretch:125%;font-weight:800;letter-spacing:-.02em;line-height:1.02;margin:0 0 .35em}
+h1,h2{font-family:var(--display);font-weight:600;letter-spacing:-.025em;line-height:1.1;text-wrap:balance;margin:0 0 .35em}
 h1{font-size:clamp(30px,4.2vw,62px)}
 h2{font-size:clamp(22px,2.5vw,38px)}
 .plate p{margin:.4em 0 0;max-width:62ch}
 .lead{font-size:clamp(15px,1.2vw,18px)}
 .src{font-size:12px;color:var(--mute);margin-top:14px!important}
-.tag{display:inline-block;font:700 13px "Montserrat";padding:3px 9px;border-radius:99px;background:var(--ink);color:var(--paper);margin:0 6px 6px 0;white-space:nowrap}
+.tag{display:inline-block;font:700 13px var(--sans);padding:3px 9px;border-radius:99px;background:var(--ink);color:var(--paper);margin:0 6px 6px 0;white-space:nowrap}
 .tag.ok{background:#1f6b48}.tag.est{background:#2d5d78}.tag.pro{background:#6a4fa0}
 .k{white-space:nowrap}
 .fim-top{display:block}
@@ -82,7 +81,7 @@ h2{font-size:clamp(22px,2.5vw,38px)}
 .routes{display:flex;gap:18px;margin-top:16px;flex-wrap:wrap}
 .r{display:flex;align-items:baseline;gap:8px;font-weight:700}
 .r i{width:14px;height:14px;border-radius:50%;display:inline-block;transform:translateY(1px)}
-.r b{font:800 34px "Montserrat";font-stretch:110%;font-variant-numeric:tabular-nums}
+.r b{font:800 34px var(--sans);font-stretch:normal;font-variant-numeric:tabular-nums}
 .matrix{width:100%;border-collapse:collapse;margin-top:10px;font-size:clamp(13px,1.05vw,16px)}
 .matrix th,.matrix td{padding:9px 10px;border-top:1px solid var(--rule);text-align:center}
 .matrix th:first-child,.matrix td:first-child{text-align:left}
@@ -117,12 +116,12 @@ h2{font-size:clamp(22px,2.5vw,38px)}
 .esc{margin:8px 0 0;font-size:16px;line-height:1.35}
 .yes{color:#1f6b48;font-weight:800}.no{color:#a2a6a3}.part{color:#8a6a2e;font-weight:700}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,40px);margin-top:8px}
-.cols h3,.five h3{font:800 18px "Montserrat";font-stretch:112%;margin:0 0 6px}
+.cols h3,.five h3{font:800 18px var(--sans);font-stretch:normal;margin:0 0 6px}
 .cols ul,.five ul,.lim{margin:6px 0 0;padding-left:18px}
 .cols li,.five li,.lim li{margin:3px 0}
 pre{background:var(--ink);color:#d9e2df;font:13px/1.45 ui-monospace,Consolas,monospace;padding:12px 14px;border-radius:3px;margin:10px 0 0;overflow-x:auto}
 pre b{color:var(--A);font-weight:400}
-.big{font:800 clamp(34px,4vw,60px)/1 "Montserrat";font-stretch:115%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big{font:800 clamp(34px,4vw,60px)/1 var(--sans);font-stretch:normal;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .matur .topo{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr);gap:8px 20px;align-items:center}
 .matur .topo h2{margin:0}
 .matur .faixa{display:contents}
@@ -137,21 +136,21 @@ pre b{color:var(--A);font-weight:400}
 .matur .ev{margin:0 0 4px}
 .matur .five>div .tag{margin-bottom:2px}
 .matur .faixa p{margin:2px 0 0;font-size:15px;line-height:1.35}
-.rot{font:700 12px "Montserrat";letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.rot{font:700 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .matur .five h3 i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;margin-right:7px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:12px;vertical-align:2px}
 .prox{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--rule);font-size:15px;line-height:1.35}
-.prox span{display:block;font:700 11.5px "Montserrat";text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.prox span{display:block;font:700 11.5px var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
 .prox b{display:block;margin-top:3px;font-weight:700}
 .five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:10px}
 .five>div{border-top:3px solid var(--ink);padding-top:10px;font-size:15px}
 .five ul{padding-left:16px}
 .sw{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
-.sw button{font:700 15px "Montserrat";padding:10px 16px;min-height:44px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.sw button{font:700 15px var(--sans);padding:10px 16px;min-height:44px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 .sw button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .sw button:focus-visible{outline:3px solid var(--B);outline-offset:2px}
 .live{display:flex;gap:28px;margin-top:14px;flex-wrap:wrap}
 .live div{font-size:14px;color:var(--mute)}
-.live b{display:block;font:800 44px "Montserrat";font-stretch:110%;color:var(--ink);font-variant-numeric:tabular-nums}
+.live b{display:block;font:800 44px var(--sans);font-stretch:normal;color:var(--ink);font-variant-numeric:tabular-nums}
 /* linha de estações */
 #line{position:fixed;left:max(3.6vw,16px);right:max(3.6vw,16px);bottom:26px;height:46px;display:flex;align-items:center}
 #line::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:#4a5452;border-radius:2px}
@@ -160,7 +159,7 @@ pre b{color:var(--A);font-weight:400}
 #stops button{width:22px;height:22px;border-radius:50%;border:4px solid #66706e;background:#9aa3a1;padding:0;cursor:pointer;position:relative}
 #stops button.past{border-color:var(--A)}
 #stops button.cur{border-color:var(--A);background:var(--paper);transform:scale(1.25)}
-#stops button span{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 13px "Montserrat";color:var(--paper);opacity:0;transition:opacity .2s;pointer-events:none}
+#stops button span{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 13px var(--sans);color:var(--paper);opacity:0;transition:opacity .2s;pointer-events:none}
 #stops button.cur span,#stops button:hover span{opacity:1}
 #stops button:focus-visible{outline:3px solid var(--B);outline-offset:3px}
 #notes{position:fixed;left:0;right:0;bottom:0;background:#141a1b;color:#e9ece8;padding:18px max(4vw,16px) 84px;font-size:17px;transform:translateY(105%);transition:transform .3s}
@@ -209,7 +208,7 @@ pre b{color:var(--A);font-weight:400}
 .cost-separate{font-size:14px;color:var(--mute)}.signal-chain{display:flex;align-items:start;gap:5px;margin:25px 0}.signal-chain div{flex:1;display:flex;flex-direction:column;gap:5px}.signal-chain b{display:grid;place-items:center;background:#213e33;color:#c5ebd9;width:35px;height:35px;border-radius:50%;font-size:12px}.signal-chain span{font-size:13px}.signal-chain i{font-style:normal;margin-top:8px;color:#597065}
 .sensor-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:15px}.sensor-cards article{border-top:2px solid #647b71;padding-top:7px}.sensor-cards img{height:150px;object-fit:contain;object-position:center;background:#fff;margin:0 0 8px}.sensor-cards h3{font-size:17px;margin:0 0 4px}.sensor-cards strong{font-size:15px}.sensor-cards p,.sensor-status{font-size:13px;color:var(--mute)}.sensor-status{margin-top:9px!important}
 .limits-visual{display:grid;gap:14px;margin-top:22px}.limits-visual div{border-left:3px solid #5d9981;padding-left:13px}.limits-visual b,.limits-visual span{display:block}.limits-visual span{font-size:14px;color:var(--mute);margin-top:2px}
-.slide[data-pos=b] .plate.process{justify-self:center;width:min(1090px,100%);padding:20px 24px;background:#10201b;color:var(--paper)}.process-heading{display:flex;align-items:center;justify-content:space-between;gap:20px}.process-heading h2{font-size:28px;margin:0}.process-heading>span{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#aec4b9}.process-stage svg{display:block;width:100%;height:auto;max-height:245px}.process-track{height:3px;background:#3b5147;margin:6px 0 12px}.process-track span{display:block;height:100%;background:var(--A);width:0}.process-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.process-controls button{background:transparent;color:#e9f2ed;border:1px solid #657d70;border-radius:4px;min-height:38px;padding:6px 11px;font:600 12px Montserrat,system-ui;cursor:pointer}.process-controls button[aria-pressed=true]{background:#325e48;border-color:#7dddb0}.process-steps{display:flex;gap:6px;margin-left:auto}.process-frame[hidden]{display:none}.process-frame svg .flow{animation-play-state:paused}.process.playing svg .flow{animation-play-state:running}
+.slide[data-pos=b] .plate.process{justify-self:center;width:min(1090px,100%);padding:20px 24px;background:#10201b;color:var(--paper)}.process-heading{display:flex;align-items:center;justify-content:space-between;gap:20px}.process-heading h2{font-size:28px;margin:0}.process-heading>span{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#aec4b9}.process-stage svg{display:block;width:100%;height:auto;max-height:245px}.process-track{height:3px;background:#3b5147;margin:6px 0 12px}.process-track span{display:block;height:100%;background:var(--A);width:0}.process-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.process-controls button{background:transparent;color:#e9f2ed;border:1px solid #657d70;border-radius:4px;min-height:38px;padding:6px 11px;font:600 12px IBM Plex Sans,system-ui;cursor:pointer}.process-controls button[aria-pressed=true]{background:#325e48;border-color:#7dddb0}.process-steps{display:flex;gap:6px;margin-left:auto}.process-frame[hidden]{display:none}.process-frame svg .flow{animation-play-state:paused}.process.playing svg .flow{animation-play-state:running}
 #light-stage{position:fixed;inset:0;overflow:hidden;background:#0b1210}#light-stage svg{width:100%;height:100%;display:block}.light-view #c{display:none}.light-view #load{display:none}#light-stage [data-lite-person]{filter:drop-shadow(0 2px 3px #0008)}.light-mode-label{position:absolute;top:18px;left:18px;color:#aec3b9;font-size:13px}
 @media(max-width:820px){.sensor-cards{gap:10px}.sensor-cards img{height:110px}.sensor-cards h3{font-size:13px}.sensor-cards strong{font-size:12px}.sensor-cards p{font-size:11px}.process-heading h2{font-size:22px}.process-steps{margin:0;flex-wrap:wrap}.slide[data-pos=b] .plate.process{padding:14px}.process-stage svg{min-width:560px}.process-stage{overflow-x:auto}.process-controls button{min-height:40px}.process-heading>span{font-size:12px}.choice-visual h3{font-size:15px}#view-mode{top:9px;right:12px}}
 @media(max-height:300px),(max-width:520px) and (max-height:460px){.process-heading h2{font-size:16px}.process-heading>span{display:none}.slide .plate.process{padding:7px 10px}.process-stage,.process-track,.process-controls{display:none}#view-mode{padding:5px 10px;min-height:28px;font-size:11px}}
@@ -217,8 +216,8 @@ pre b{color:var(--A);font-weight:400}
 #process-video{display:block;width:100%;height:auto;max-height:50vh;aspect-ratio:16/9;object-fit:contain;background:#090f0d}.process-stage:has(#process-video:not([hidden])) .process-frame{display:none}
 .urban-cost h2{margin-bottom:12px}.cost-unit{font-size:18px;margin:0 0 10px}.cost-main{font-size:clamp(36px,4.8vw,66px);font-weight:800;line-height:1.1;letter-spacing:-.025em}.cost-includes{font-size:16px;line-height:1.5;margin:15px 0 24px;max-width:48ch}.cost-details{display:grid;gap:14px;border-top:1px solid currentColor;padding-top:16px}.cost-details div{display:flex;gap:20px;justify-content:space-between;align-items:baseline}.cost-details span{font-size:14px}.cost-details strong{font-size:20px;white-space:nowrap}.cost-scope{font-size:12px;line-height:1.5;margin:18px 0 0;max-width:64ch;opacity:.85}@media(max-width:600px){.cost-details div{display:block}.cost-details strong{display:block;margin-top:4px}.cost-includes{font-size:14px;margin:12px 0}.cost-main{font-size:38px}.cost-scope{font-size:11px}}
 .plate{background:rgba(12,19,16,.96);color:#f2efe6;border:1px solid #425249;border-radius:12px;box-shadow:0 12px 40px #0005}
-.plate :is(h1,h2,h3){font-stretch:100%;line-height:1.12;letter-spacing:-.02em}.plate .lead{color:#d0d9d3}.plate .meta,.plate .esc,.plate .cost-separate{color:#b1c1b7}.plate .tag{background:transparent;color:#a6bdb0;padding:0;border-radius:0}.plate .qr{background:#f2efe6;padding:5px}.plate .fim-qr b{color:#f2efe6!important}.plate .contatos a{color:#d0d9d3}.plate .cost-details{border-color:#53665a}.plate .sensor-cards article{background:#16211b;border-color:#46594c;color:#f2efe6}.plate .sensor-cards p{color:#c1d0c6}.plate .sensor-cards h3{color:#f2efe6}.plate .maturidade :is(p,span,small){color:#becfc4}.plate .choice-visual article{background:#18251d;color:#f2efe6;border-color:#3e5546}
-@media(max-width:600px){.plate{padding:18px}.plate :is(h1,h2){line-height:1.13;font-stretch:100%;overflow-wrap:break-word}}
+.plate :is(h1,h2,h3){font-stretch:normal;line-height:1.12;letter-spacing:-.02em}.plate .lead{color:#d0d9d3}.plate .meta,.plate .esc,.plate .cost-separate{color:#b1c1b7}.plate .tag{background:transparent;color:#a6bdb0;padding:0;border-radius:0}.plate .qr{background:#f2efe6;padding:5px}.plate .fim-qr b{color:#f2efe6!important}.plate .contatos a{color:#d0d9d3}.plate .cost-details{border-color:#53665a}.plate .sensor-cards article{background:#16211b;border-color:#46594c;color:#f2efe6}.plate .sensor-cards p{color:#c1d0c6}.plate .sensor-cards h3{color:#f2efe6}.plate .maturidade :is(p,span,small){color:#becfc4}.plate .choice-visual article{background:#18251d;color:#f2efe6;border-color:#3e5546}
+@media(max-width:600px){.plate{padding:18px}.plate :is(h1,h2){line-height:1.13;font-stretch:normal;overflow-wrap:break-word}}
 
 .bench-slide .bench-sensor{display:block;max-height:180px;max-width:100%;width:240px;object-fit:contain;margin:0 0 16px;background:#f5f5f0;border-radius:8px;padding:10px}.urban-install .limits-visual span{line-height:1.5;font-size:16px}.urban-install .limits-visual div{padding:10px 0 10px 16px}.installation-note{font-size:12px;color:#b4c9bc;line-height:1.5;margin-top:16px}@media(max-width:600px){.bench-slide .bench-sensor{max-height:120px;width:160px}.urban-install .limits-visual span{font-size:13px}.urban-install .limits-visual div{padding-top:6px;padding-bottom:6px}}
 
@@ -227,6 +226,11 @@ pre b{color:var(--A);font-weight:400}
 #process-time{flex-shrink:0;white-space:nowrap;min-width:74px;text-align:right}.process-heading{gap:16px}.process-heading h2{min-width:0}
 
 .slide[data-pos=b] .plate.process{width:min(1320px,100%);align-self:center;padding:12px 0;background:#0a1010;border:0;box-shadow:none}.process-heading{padding:0 12px 10px}.process-stage{overflow:hidden;max-width:100%}#process-video,#process-fallback{display:block;width:100%;height:auto;max-height:calc(100dvh - 240px);aspect-ratio:16/9;object-fit:contain;background:#0a1010}#process-video[hidden],#process-fallback[hidden],#process-error[hidden]{display:none}.process-controls{padding:0 12px}.process-track{margin:8px 12px}.process-heading h2{font-size:22px}@media(max-width:600px){.slide .plate.process{max-height:calc(100dvh - 130px);padding:10px 0}.process-heading h2{font-size:18px}.process-heading>span{display:block}.process-stage,.process-track,.process-controls{display:block}.process-controls{display:flex}.process-steps{gap:4px}.process-controls button{font-size:11px;padding:6px 8px;min-height:40px}#process-video,#process-fallback{max-height:50dvh}}
+
+.plate h3{font-family:var(--display);font-weight:600}
+.plate .live b{color:#f2efe6}
+.plate .live span,.plate .qr-mini small{color:#b9cdc0}
+.plate button{font-family:var(--sans)}
 </style>
 </head>
 <body>
@@ -250,7 +254,7 @@ pre b{color:var(--A);font-weight:400}
   <div class="plate"><h2>O movimento fica depois da curva.</h2><p class="lead">A decisão acontece antes.</p></div>
 </section>
 
-<section class="slide" data-sc="praca" data-mode="alto" data-t="16" data-pos="b" data-stop="Construção da ideia" data-shift="0,.22" data-notes="Pedro · 40 s. 0–7 s: pesquisa e recorte do problema em Recife. 7–13 s: Team Canvas e 6-3-5 adaptado para ampliar e refinar propostas. 13–19 s: priorização por impacto e esforço. 19–24 s: benchmark de interação. 24–40 s: modelagem da maquete, passagem manual do alvo, resposta do ponteiro, percurso dos cabos e montagem completa. O filme usa o modelo do projeto, com câmeras e peças animadas; não é uma filmagem da bancada. A narração é ao vivo."><div class="plate process"><div class="process-heading"><h2>Da pesquisa à maquete.</h2><span id="process-time">00 / 40 s</span></div><div class="process-stage"><video id="process-video" preload="metadata" playsinline muted poster="assets/processo-cinematico/processo-cinematico-poster.jpg" aria-label="Da pesquisa à maquete: filme de 40 segundos"><source src="assets/processo-cinematico/processo-cinematico-40s.mp4" type="video/mp4"></video><img id="process-fallback" src="assets/processo-cinematico/processo-cinematico-poster.jpg" alt="Maquete da Bússola de Fluxo Urbano" hidden><p id="process-error" hidden>O vídeo não carregou. Recarregue a apresentação ou abra o arquivo MP4 do pacote offline.</p></div><div class="process-track" role="progressbar" aria-label="Sequência da construção da ideia" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><span id="process-fill"></span></div><div class="process-controls"><button id="process-play" type="button" aria-label="Pausar sequência de 40 segundos">Pausar</button><button id="process-restart" type="button">Reiniciar</button><div class="process-steps"><button type="button" data-step="0" aria-pressed="true">1. Pesquisa</button><button type="button" data-step="1" aria-pressed="false">2. Ideação</button><button type="button" data-step="2" aria-pressed="false">3. Priorização</button><button type="button" data-step="3" aria-pressed="false">4. Benchmark</button><button type="button" data-step="4" aria-pressed="false">5. Modelagem</button></div></div></div></section>
+<section class="slide" data-sc="praca" data-mode="alto" data-t="16" data-pos="b" data-stop="Construção da ideia" data-shift="0,.22" data-notes="Pedro · 40 s. 0–7 s: pesquisa e recorte do problema em Recife. 7–13 s: Team Canvas e 6-3-5 adaptado para ampliar e refinar propostas. 13–19,5 s: priorização por impacto e esforço. 19,5–24 s: benchmark de interação. 24–40 s: modelagem da maquete, passagem manual do alvo, resposta do ponteiro, percurso dos cabos e montagem completa. O filme usa o modelo do projeto, com câmeras e peças animadas; não é uma filmagem da bancada. A narração é ao vivo."><div class="plate process"><div class="process-heading"><h2>Da pesquisa à maquete.</h2><span id="process-time">00 / 40 s</span></div><div class="process-stage"><video id="process-video" preload="metadata" playsinline muted poster="assets/processo-cinematico/processo-cinematico-poster.jpg" aria-label="Da pesquisa à maquete: filme de 40 segundos"><source src="assets/processo-cinematico/processo-cinematico-40s.mp4?v=atlas-0912" type="video/mp4"></video><img id="process-fallback" src="assets/processo-cinematico/processo-cinematico-poster.jpg" alt="Maquete da Bússola de Fluxo Urbano" hidden><p id="process-error" hidden>O vídeo não carregou. Recarregue a apresentação ou abra o arquivo MP4 do pacote offline.</p></div><div class="process-track" role="progressbar" aria-label="Sequência da construção da ideia" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><span id="process-fill"></span></div><div class="process-controls"><button id="process-play" type="button" aria-label="Pausar sequência de 40 segundos">Pausar</button><button id="process-restart" type="button">Reiniciar</button><div class="process-steps"><button type="button" data-step="0" aria-pressed="true">1. Pesquisa</button><button type="button" data-step="1" aria-pressed="false">2. Ideação</button><button type="button" data-step="2" aria-pressed="false">3. Priorização</button><button type="button" data-step="3" aria-pressed="false">4. Benchmark</button><button type="button" data-step="4" aria-pressed="false">5. Modelagem</button></div></div></div></section>
 
 <section class="slide" data-sc="praca" data-mode="radar" data-t="9" data-pos="l" data-stop="Possíveis soluções"
   data-notes="Pedro · 30 s. Na ideação apareceram mapas, alertas, sensores e totens. O benchmark reuniu Ivy, Totem Compass e Guarddy. Para a Bússola, escolhemos uma informação acessível no próprio espaço: sem cadastro, consulta ao telefone ou pareamento. A sinalização física ganha uma resposta que pode mudar com a leitura. Isso descreve nossa escolha de interação, não uma alegação de novidade mundial.">
@@ -331,7 +335,7 @@ pre b{color:var(--A);font-weight:400}
   const reel = {
     active:false, playing:false, elapsed:0, last:0, frame:-1,
     enter(active){ this.active=active; this.playing=active && !reduced.matches; if(active){this.elapsed=0;this.frame=-1;}this.last=performance.now();if(active){video.currentTime=0;if(this.playing)video.play().catch(()=>{this.playing=false;this.render();});}else video.pause();this.render(); },
-    render(){ const stage=[0,7,13,19,24].reduce((n,t,i)=>this.elapsed>=t?i:n,0);if(stage!==this.frame){frames.forEach((f,n)=>f.hidden=n!==stage);stepButtons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===stage)));this.frame=stage;}
+    render(){ const stage=[0,7,13,19.5,24].reduce((n,t,i)=>this.elapsed>=t?i:n,0);if(stage!==this.frame){frames.forEach((f,n)=>f.hidden=n!==stage);stepButtons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===stage)));this.frame=stage;}
       processFill.style.width=(this.elapsed/40*100)+'%';clock.textContent=String(Math.floor(this.elapsed)).padStart(2,'0')+' / 40 s';progress.setAttribute('aria-valuenow',this.elapsed.toFixed(1));play.textContent=this.playing?'Pausar':this.elapsed>=40?'Repetir':'Reproduzir';play.setAttribute('aria-label',play.textContent+' sequência de 40 segundos');processPlate.classList.toggle('playing',this.active&&this.playing); },
     tick(now){ if(this.active&&this.playing&&!document.hidden){this.elapsed=video.hidden?Math.min(40,this.elapsed+Math.min((now-this.last)/1000,.1)):Math.min(40,video.currentTime);if(this.elapsed>=40)this.playing=false;this.render();}this.last=now;requestAnimationFrame(t=>this.tick(t)); }
   };
@@ -339,7 +343,7 @@ pre b{color:var(--A);font-weight:400}
   video.addEventListener("ended",()=>{reel.elapsed=40;reel.playing=false;reel.render();});
   play.onclick=()=>{if(reel.elapsed>=40)reel.elapsed=0;reel.playing=!reel.playing;reel.last=performance.now();video.currentTime=reel.elapsed;if(reel.playing)video.play().catch(()=>{reel.playing=false;reel.render();});else video.pause();reel.render();};
   restart.onclick=()=>{reel.elapsed=0;reel.playing=!reduced.matches;reel.last=performance.now();video.currentTime=reel.elapsed;if(reel.playing)video.play().catch(()=>{reel.playing=false;reel.render();});else video.pause();reel.render();};
-  stepButtons.forEach(b=>b.onclick=()=>{reel.elapsed=[0,7,13,19,24][Number(b.dataset.step)];video.currentTime=reel.elapsed;reel.last=performance.now();reel.render();});
+  stepButtons.forEach(b=>b.onclick=()=>{reel.elapsed=[0,7,13,19.5,24][Number(b.dataset.step)];video.currentTime=reel.elapsed;reel.last=performance.now();reel.render();});
   reduced.addEventListener('change',()=>{if(reduced.matches){reel.playing=false;video.pause();reel.render();}});
   requestAnimationFrame(t=>reel.tick(t));
   addEventListener('keydown', e => {
@@ -361,7 +365,7 @@ pre b{color:var(--A);font-weight:400}
     const host=document.getElementById('light-stage');host.hidden=false;document.body.classList.add('light-view');
     const paths=['M600 590C490 480 300 400 140 180','M600 590C610 445 600 300 600 80','M600 590C730 475 930 420 1070 170'];
     const colors=['#3ed68c','#58c4f6','#b992ff'];
-    host.innerHTML=`<svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Esquema animado: passagens por rota e indicação no totem"><defs><radialGradient id="lite-glow"><stop stop-color="#244337"/><stop offset="1" stop-color="#0b1210"/></radialGradient><filter id="lite-shadow"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-opacity=".45"/></filter></defs><rect width="1200" height="760" fill="url(#lite-glow)"/><g id="lite-world"><g fill="none" stroke-linecap="round">${paths.map((d,n)=>`<path d="${d}" stroke="#293c34" stroke-width="76"/><path d="${d}" stroke="${colors[n]}" stroke-opacity=".7" stroke-width="3" stroke-dasharray="4 12"/><path id="lite-path-${n}" d="${d}" fill="none"/>`).join('')}</g><g fill="none" stroke-width="2">${[[340,395],[602,335],[888,400]].map(([x,y],n)=>`<ellipse cx="${x}" cy="${y}" rx="55" ry="34" stroke="${colors[n]}" stroke-dasharray="7 6"/>`).join('')}</g><g font-family="Montserrat,system-ui" font-size="30" font-weight="800" text-anchor="middle">${[[140,135],[600,44],[1070,120]].map(([x,y],n)=>`<text x="${x}" y="${y}" fill="${colors[n]}">${'ABC'[n]}</text>`).join('')}</g><g id="lite-people">${Array.from({length:9},(_,n)=>`<g data-lite-person="${n}" fill="${colors[n%3]}"><ellipse cy="5" rx="9" ry="12"/><circle cy="-10" r="6" fill="#f2efe6"/></g>`).join('')}</g><g filter="url(#lite-shadow)"><path d="M572 650V545h56v105" fill="#151a19" stroke="#879c91"/><circle cx="600" cy="515" r="69" fill="#090f0d" stroke="#a2ada6" stroke-width="4"/><image href="assets/rosa.png" x="537" y="452" width="126" height="126" preserveAspectRatio="xMidYMid meet"/><g id="lite-pointer" transform="rotate(0 600 515)"><path d="M600 457l-9 67 9-7 9 7z" fill="#eee9d5" stroke="#17352a" stroke-width="1"/><circle cx="600" cy="515" r="7" fill="#d5ac63"/></g></g></g></svg><span class="light-mode-label">Modo leve · esquema de funcionamento</span>`;
+    host.innerHTML=`<svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Esquema animado: passagens por rota e indicação no totem"><defs><radialGradient id="lite-glow"><stop stop-color="#244337"/><stop offset="1" stop-color="#0b1210"/></radialGradient><filter id="lite-shadow"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-opacity=".45"/></filter></defs><rect width="1200" height="760" fill="url(#lite-glow)"/><g id="lite-world"><g fill="none" stroke-linecap="round">${paths.map((d,n)=>`<path d="${d}" stroke="#293c34" stroke-width="76"/><path d="${d}" stroke="${colors[n]}" stroke-opacity=".7" stroke-width="3" stroke-dasharray="4 12"/><path id="lite-path-${n}" d="${d}" fill="none"/>`).join('')}</g><g fill="none" stroke-width="2">${[[340,395],[602,335],[888,400]].map(([x,y],n)=>`<ellipse cx="${x}" cy="${y}" rx="55" ry="34" stroke="${colors[n]}" stroke-dasharray="7 6"/>`).join('')}</g><g font-family="IBM Plex Sans,system-ui" font-size="30" font-weight="800" text-anchor="middle">${[[140,135],[600,44],[1070,120]].map(([x,y],n)=>`<text x="${x}" y="${y}" fill="${colors[n]}">${'ABC'[n]}</text>`).join('')}</g><g id="lite-people">${Array.from({length:9},(_,n)=>`<g data-lite-person="${n}" fill="${colors[n%3]}"><ellipse cy="5" rx="9" ry="12"/><circle cy="-10" r="6" fill="#f2efe6"/></g>`).join('')}</g><g filter="url(#lite-shadow)"><path d="M572 650V545h56v105" fill="#151a19" stroke="#879c91"/><circle cx="600" cy="515" r="69" fill="#090f0d" stroke="#a2ada6" stroke-width="4"/><image href="assets/rosa.png" x="537" y="452" width="126" height="126" preserveAspectRatio="xMidYMid meet"/><g id="lite-pointer" transform="rotate(0 600 515)"><path d="M600 457l-9 67 9-7 9 7z" fill="#eee9d5" stroke="#17352a" stroke-width="1"/><circle cx="600" cy="515" r="7" fill="#d5ac63"/></g></g></g></svg><span class="light-mode-label">Modo leve · esquema de funcionamento</span>`;
     const world=host.querySelector('#lite-world'),routeNodes=paths.map((_,n)=>host.querySelector('#lite-path-'+n)),people=[...host.querySelectorAll('[data-lite-person]')],pointer=host.querySelector('#lite-pointer');
     let time=0,last=performance.now(),counts=[0,0,0],onUpdate=()=>{},mode='ped';
     function render(){const normalized=time%30;counts=[Math.floor(normalized/4),Math.floor(normalized/2.2),Math.floor(normalized/3)];const largest=Math.max(...counts),winner=counts.indexOf(largest);pointer.setAttribute('transform',`rotate(${largest>0?[-50,0,50][winner]:-75} 600 515)`);
@@ -370,11 +374,11 @@ pre b{color:var(--A);font-weight:400}
     return{ready:Promise.resolve(),advance(){render();},setScenario(){},setMode(v){mode=v;host.dataset.mode=v;},seek(v){time=v;render();},setShift(x,y){world.setAttribute('transform',`translate(${x*650} ${-y*260})`);},credit:'',onUpdate(fn){onUpdate=fn;render();}};
   }
   async function boot(){
-    if(lightweight){scene=createLightScene();}else{const {createScene}=await import('./cena.js?v=sr2-0912-carros');scene=createScene(document.getElementById('c'),{rose:'assets/rosa.png',scenario:'praca',mode:'ped'});}
+    if(lightweight){scene=createLightScene();}else{const {createScene}=await import('./cena.js?v=sr2-0912-refino');scene=createScene(document.getElementById('c'),{rose:'assets/rosa.png',scenario:'praca',mode:'ped'});}
     scene.onUpdate(update);await scene.ready;scene.advance(0,true);go(0,true);document.getElementById('load').style.opacity=0;document.body.dataset.scene=lightweight?'lightweight':'ready';
   }
   boot().catch(e=>{
-    document.body.dataset.scene='error';const load=document.getElementById('load');load.setAttribute('role','alert');load.style.cssText='position:fixed;inset:20% 8%;z-index:100;background:#f2efe6;color:#131617;padding:28px;font:600 20px Montserrat,system-ui;opacity:1';
+    document.body.dataset.scene='error';const load=document.getElementById('load');load.setAttribute('role','alert');load.style.cssText='position:fixed;inset:20% 8%;z-index:100;background:#f2efe6;color:#131617;padding:28px;font:600 20px var(--sans);opacity:1';
     const title=document.createElement('h2');title.textContent='A cena 3D não carregou';const detail=document.createElement('p');detail.textContent='Você pode tentar novamente ou escolher o modo leve, com o mesmo conteúdo e um esquema animado.';
     const retry=document.createElement('button');retry.textContent='Tentar novamente';retry.style.cssText='padding:14px 22px;font:inherit;cursor:pointer';retry.onclick=()=>location.reload();
     const light=document.createElement('a');light.href='?leve=1';light.textContent='Abrir modo leve';light.style.cssText='display:inline-block;padding:14px 22px;color:#135039';

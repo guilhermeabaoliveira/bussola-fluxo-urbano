@@ -43,7 +43,25 @@ async function loadPBR(base) {
     map.colorSpace=THREE.SRGBColorSpace;normal.colorSpace=arm.colorSpace=THREE.NoColorSpace;
     const m=new THREE.MeshStandardMaterial({map,normalMap:normal,roughnessMap:arm,metalnessMap:arm,aoMap:arm,vertexColors:true,roughness:1,metalness:key==='zinc'?.75:0,normalScale:new THREE.Vector2(key==='zinc'?.4:.38,key==='zinc'?.4:.38)});
     m.name='PBR_'+key;materials[key]=m;
-  }));return materials;
+  }));
+  await Promise.all(Object.entries({
+    paving: ['interlocking_concrete_pavers', 1.8, .32],
+    asphalt: ['worn_asphalt', 2, .18],
+  }).map(async ([key,[asset,meters,strength]]) => {
+    const [map, normalMap] = await Promise.all(['Diffuse','nor_gl'].map(kind =>
+      loader.loadAsync(base + asset + '_' + kind + '_512.jpg')));
+    for (const texture of [map,normalMap]) {
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.setScalar(2.5 / meters);
+      texture.anisotropy = 4;
+    }
+    map.colorSpace = THREE.SRGBColorSpace;
+    materials[key] = new THREE.MeshStandardMaterial({
+      map, normalMap, normalScale:new THREE.Vector2(strength,strength),
+      vertexColors:true, roughness:.94,
+    });
+  }));
+  return materials;
 }
 function applyUrbanPBR(models, materials) {
   for(const name of ['coreto','barraca','barraca_b','banca','gradil'])for(const part of models[name]?.parts || []){
@@ -253,7 +271,10 @@ function prepModel(root) {
 }
 function loadModels(base) {
   const dl = new DRACOLoader().setDecoderPath(new URL('assets/draco/', document.baseURI).href), gl = new GLTFLoader().setDRACOLoader(dl);
-  return Promise.all(MODEL_NAMES.map(n => gl.loadAsync(base + n + '.gltf.json').then(g => [n, prepModel(g.scene)]))).then(Object.fromEntries);
+  const files = [...MODEL_NAMES.map(name => [name,'.gltf.json']),
+    ['letreiro_praca','.glb'],['arcos_praca','.glb']];
+  return Promise.all(files.map(([name,ext]) => gl.loadAsync(base + name + ext)
+    .then(g => [name,prepModel(g.scene)]))).then(Object.fromEntries);
 }
 
 /* ---------- pessoas low poly com rosto ---------- */
@@ -339,10 +360,11 @@ export function createScene(canvas, opts = {}) {
     g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 3;
     for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, r1 = i % 6 ? 480 : 462; g.beginPath(); g.moveTo(c + Math.sin(a) * r1, c - Math.cos(a) * r1); g.lineTo(c + Math.sin(a) * 498, c - Math.cos(a) * 498); g.stroke(); }
     if (roseImg) g.drawImage(roseImg, c - 350, c - 350, 700, 700);
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 104px "Archivo", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 104px "IBM Plex Sans", sans-serif';
     ROUTES.forEach((r, i) => { const radius = i === 1 ? 337 : 381, x = c + Math.sin(dialAngles[i]) * radius, y = c - Math.cos(dialAngles[i]) * radius; g.fillStyle = '#f5e8d0'; g.fillText(r.k, x, y); });
     dialTex.needsUpdate = true; }
-  { const img = new Image(); img.onload = () => { roseImg = img; document.fonts.ready.then(drawDial); }; img.src = opts.rose || 'assets/rosa.png'; }
+  const labelFont = document.fonts.load('700 50px "IBM Plex Sans"', 'ROTA ABC').catch(() => []);
+  { const img = new Image(); img.onload = () => { roseImg = img; labelFont.then(drawDial); }; img.src = opts.rose || 'assets/rosa.png'; }
 
   const pool = Array.from({ length: 6 }, (_, i) => { const p = makePerson(i === 3); p.g.visible = false; scene.add(p.g); return p; });
   const dog = makeDog(); dog.g.visible = false; scene.add(dog.g);
@@ -354,7 +376,7 @@ export function createScene(canvas, opts = {}) {
   const svRoot = new THREE.Group(); scene.add(svRoot);
   const labelTex = (txt, col) => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
     g.fillStyle = 'rgba(8,12,14,.82)'; g.fillRect(0, 22, 512, 84); g.fillStyle = col; g.fillRect(0, 22, 10, 84);
-    g.font = '700 50px "Archivo", sans-serif'; g.fillStyle = '#f4f1ea'; g.textBaseline = 'middle'; g.fillText(txt, 30, 66); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+    g.font = '700 50px "IBM Plex Sans", sans-serif'; g.fillStyle = '#f4f1ea'; g.textBaseline = 'middle'; g.fillText(txt, 30, 66); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
   function svBox(w, h, l, col) { const m = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, l)), new THREE.LineBasicMaterial({ color: col, transparent: true, fog: false })); m.visible = false; return m; }
   const svObjs = [0, 1, 2].map(i => { const box = svBox(.62, 1.86, .62, 0x3ed68c), lab = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, fog: false }));
     lab.scale.set(1.6, .4, 1); lab.visible = false; const trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 40 }, () => V())), new THREE.LineBasicMaterial({ color: 0x3ed68c, transparent: true, fog: false }));
@@ -380,7 +402,7 @@ export function createScene(canvas, opts = {}) {
   const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
   function inst(name, list, o = {}) { const M = MODELS?.[name]; if (!M || !list.length) return [];
     return M.parts.map(p => { const mat = o.off && p.mat.emissiveIntensity > 0 ? Object.assign(p.mat.clone(), { emissiveIntensity: 0 }) : p.mat;
-      const im = new THREE.InstancedMesh(p.geo, mat, list.length); im.userData.shared = true;
+      const im = new THREE.InstancedMesh(p.geo, mat, list.length); im.name = name; im.userData.shared = true;
       list.forEach((t, i) => { _q.setFromEuler(_e.set(0, t.ry || 0, 0)); const sc = t.s || 1; _m.compose(V(t.x, t.y || 0, t.z), _q, V(t.sx ?? sc, t.sy ?? sc, t.sz ?? sc)); im.setMatrixAt(i, _m.clone().multiply(p.mtx)); });
       im.castShadow = o.shadow !== false; im.receiveShadow = true; im.frustumCulled = false; (o.into || world).add(im);
       if (/^Leaf/.test(p.mat.name) && !foliage.includes(p.mat)) foliage.push(p.mat); return im; }); }
@@ -417,13 +439,13 @@ export function createScene(canvas, opts = {}) {
     if (!positions.length) return;
     const vertices = [];
     for (let blade = 0; blade < 3; blade++) {
-      const a = blade * Math.PI / 3, dx = Math.cos(a) * .07, dz = Math.sin(a) * .07;
-      vertices.push(-dx, 0, -dz, dx, 0, dz, .035, .25 + blade * .035, .02);
+      const a = blade * Math.PI / 3, dx = Math.cos(a) * .035, dz = Math.sin(a) * .035;
+      vertices.push(-dx, 0, -dz, dx, 0, dz, .035, .11 + blade * .022, .02);
     }
     const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3)); geometry.computeVertexNormals();
     const grass = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 1 }), positions.length);
     const transform = new THREE.Object3D();
-    positions.forEach(([x, z], i) => { transform.position.set(x, s.ground === 'grass' ? .04 : .225, z); transform.rotation.y = rnd() * Math.PI; transform.scale.setScalar(.7 + rnd() * .8); transform.updateMatrix(); grass.setMatrixAt(i, transform.matrix); grass.setColorAt(i, C(pick([0x587534, 0x87994c, 0x668444, 0x98a461]))); });
+    positions.forEach(([x, z], i) => { transform.position.set(x, s.ground === 'grass' ? .04 : .225, z); transform.rotation.y = rnd() * Math.PI; transform.scale.setScalar(.7 + rnd() * .8); transform.updateMatrix(); grass.setMatrixAt(i, transform.matrix); grass.setColorAt(i, C(pick([0x53643b, 0x72854f, 0x596e46, 0x768351]))); });
     grass.name = 'grama_instanciada'; grass.receiveShadow = true; grass.computeBoundingSphere(); world.add(grass);
   }
   function build(s) {
@@ -431,7 +453,7 @@ export function createScene(canvas, opts = {}) {
     pedestrianContext=pedestrianGeometry(s);placementAudit=[];
     seed = s.name.length * 97; clear(world); clear(dyn); site = s; routes = s.routes; approach = s.approach;
     J = V(approach.at(-1)[0], 0, approach.at(-1)[1]); const a0 = approach.at(-2); fwd = V(J.x - a0[0], 0, J.z - a0[1]).normalize(); right = V(-fwd.z, 0, fwd.x);
-    const isPark = s.ground === 'grass'; hemiBase = isPark ? .90 : .85;
+    const isPark = s.ground === 'grass'; hemiBase = isPark ? .90 : 1.09;
     world.add(merged([tint(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), isPark ? 0x4a4858 : 0x5f605b)], flatMat()));
     if (s.boundary) {
       world.add(merged([tint(new THREE.ShapeGeometry(new THREE.Shape(s.boundary.map(([x, z]) => new THREE.Vector2(x, -z)))).rotateX(-Math.PI / 2).translate(0, .03, 0), 0x2f5a44)], flatMat()));
@@ -464,8 +486,19 @@ export function createScene(canvas, opts = {}) {
     const walk = [];
     if (!isPark) for (const r of s.roads || []) { const g = ribbon(r.pts, r.w + 4.6, .012); if (g) walk.push(g); }
     if (isPark && s.roads?.[0]) paint.push(tint(ribbon(offsetPts(s.roads[0].pts, s.roads[0].w / 2 - 1.1), 1.8, .03), 0x8f2f2c));
-    if (walk.length) world.add(merged([tint(mergeGeometries(walk), 0x5f5c57)], flatMat({ polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 })));
-    if (asph.length) world.add(merged([tint(mergeGeometries(asph), 0x353937)], flatMat({ roughness: .91 })));
+    if (walk.length) world.add(merged([tint(mergeGeometries(walk),0xbfc4b9)],PBR.paving));
+    if (asph.length) world.add(merged([tint(mergeGeometries(asph),isPark?0x353937:0xc2c4c5)],
+      isPark?flatMat({roughness:.91}):PBR.asphalt));
+    if (!isPark) {
+      const crossing = [[-42.7,-15.68],[-34.53,-12.7]];
+      const {p,d} = along(crossing,3.5), normal = V(-d.z,0,d.x), zebra = [];
+      for (let i = -3; i <= 3; i++) {
+        const at = p.clone().addScaledVector(normal,i*.98);
+        zebra.push(tint(place(new THREE.PlaneGeometry(.5,2.65).rotateX(-Math.PI/2),
+          at.x,.037,at.z,Math.atan2(d.x,d.z)),0xcac8ba));
+      }
+      world.add(merged(zebra,flatMat()));
+    }
     if (lanes.length) world.add(merged(lanes, flatMat()));
     if (paths.length) world.add(merged([tint(mergeGeometries(paths), 0x7f7c76)], flatMat()));
     if (track.length) world.add(merged([tint(mergeGeometries(track), 0x34353f)], flatMat({ roughness: .6 })));
@@ -477,8 +510,25 @@ export function createScene(canvas, opts = {}) {
     if (greens.length) world.add(merged(greens, flatMat()));
     const grassSeed = seed; grassDetail(s); seed = grassSeed;
     const gazebo = !isPark ? (s.gazebo || [3, -12, 1]) : null;
-    if (!isPark) { world.add(merged([tint(ribbon(s.routes[1].slice(1, 5), 2.6, .24), 0x8f8576)], flatMat()));
-      const isl = s.areas.find(a => a.circle)?.circle || [0, 0, 31];
+    if (!isPark) {
+      const isl = s.areas.find(a => a.circle)?.circle || [0,0,31], radius=isl[2];
+      const edgeRing = new THREE.RingGeometry(radius-3,radius-.05,72)
+        .rotateX(-Math.PI/2).translate(isl[0],.227,isl[1]);
+      const plazaPaths = [tint(edgeRing,0xd2c7ae),
+        tint(ribbon(s.routes[1].slice(1,5),2.6,.238),0xd8d0bd)];
+      world.add(merged(plazaPaths,PBR.paving));
+      const curbBand = new THREE.RingGeometry(radius-.18,radius+.05,72)
+        .rotateX(-Math.PI/2).translate(isl[0],.234,isl[1]);
+      world.add(merged([tint(curbBand,0xc2ab66)],flatMat()));
+      // Marcos observados na referência. Implantação cenográfica fora da passagem central.
+      const landmarks = [
+        {name:'letreiro_praca',angle:2.58,distance:radius-4.1,scale:1.55},
+        {name:'arcos_praca',angle:3.28,distance:radius-7.2,scale:1.12},
+      ];
+      for (const {name,angle,distance,scale} of landmarks) {
+        const x=isl[0]+Math.cos(angle)*distance, z=isl[1]+Math.sin(angle)*distance;
+        inst(name,[{x,z,y:.24,ry:Math.atan2(x-isl[0],z-isl[1]),s:scale}],{shadow:false});
+      }
       // Street View: gradil baixo verde em segmentos de 3 m na borda da ilha (aberto onde passam as rotas)
       const rr = isl[2] - .5, nSeg = Math.floor(2 * Math.PI * rr / 3.02), rails = [];
       for (let k = 0; k < nSeg; k++) { const a = (k + .5) / nSeg * 2 * Math.PI, x = isl[0] + Math.cos(a) * rr, z = isl[1] + Math.sin(a) * rr;
@@ -559,11 +609,29 @@ export function createScene(canvas, opts = {}) {
         const w=Math.max(2,wi-.22),d=Math.max(3,Math.min(lo.depth-.3,14)),floors=Math.max(1,Math.min(2,lo.pav||1)),h=floors*3.15,off=(k+.5)*wi-lo.w/2;
         const x=lo.m[0]+fx*off-nv.x*(d/2-.10),z=lo.m[1]+fz*off-nv.z*(d/2-.10),corners=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b])=>[x+fx*a*w/2+nv.x*b*d/2,z+fz*a*w/2+nv.z*b*d/2]);
         if(assetFootprints.some(p=>polygonsOverlap(corners,p))){coherence.preventedOverlaps++;continue;}assetFootprints.push(corners);coherence.fullAssets++;coherence.modularBuildings++;
-        const commercial=/MISTO|COMERCIAL|LOJA/.test(lo.tipo||''),col=FAC[(coherence.modularBuildings*3)%FAC.length];
+        const commercial=/MISTO|COMERCIAL|LOJA/.test(lo.tipo||'');
+        const temple=lo.tipo==='TEMPLO RELIGIOSO'&&Math.hypot(lo.m[0]+52.3,lo.m[1]+1.79)<.5;
+        const col=temple?0xe3d4b1:FAC[(coherence.modularBuildings*3)%FAC.length];
         const part=(g,c,arr=body)=>arr.push(tint(place(g,x,0,z,lo.rot),c));
         part(new THREE.BoxGeometry(w,h,d).translate(0,h/2,0),col);
-        part(new THREE.BoxGeometry(w+.025,.40,.08).translate(0,.2,d/2+.03),0x686e64);
-        if(!commercial&&floors===1){
+        if (temple) {
+          part(new THREE.BoxGeometry(w+.06,1.1,d+.06).translate(0,.55,0),0x827466);
+          part(new THREE.BoxGeometry(w+.16,.08,d+.16).translate(0,1.1,0),0xc3b093);
+          // Vãos altos e grades no paredão lateral visto da aproximação.
+          for (const side of [-1,1]) {
+            if (k !== (side < 0 ? 0 : n - 1)) continue;
+            for (const alongWall of [-.24,.21]) {
+              const center = d * alongWall;
+              part(new THREE.BoxGeometry(.09,.61,1.47).translate(side*(w/2+.03),2.22,center),0xb6ab94);
+              part(new THREE.BoxGeometry(.04,.46,1.28).translate(side*(w/2+.085),2.22,center),0x35403c,winDark);
+              for (let j=-3;j<=3;j++)
+                part(new THREE.BoxGeometry(.035,.48,.025).translate(side*(w/2+.114),2.22,center+j*.16),0x9b9b8c,metal);
+            }
+          }
+        } else {
+          part(new THREE.BoxGeometry(w+.025,.40,.08).translate(0,.2,d/2+.03),0x686e64);
+        }
+        if(!commercial&&!temple&&floors===1){
           const rise=Math.min(1.2,d*.16),angle=Math.atan2(rise,d/2),sh=new THREE.Shape([new THREE.Vector2(-d/2,0),new THREE.Vector2(d/2,0),new THREE.Vector2(0,rise)]);
           part(new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false}).rotateY(Math.PI/2).translate(-w/2,h,0),col);
           for(const side of [-1,1])part(new THREE.BoxGeometry(w+.34,.09,Math.hypot(d/2,rise)+.24).rotateX(side*angle).translate(0,h+rise/2+.04,side*d/4),0xf1ded0,tileRoofs);
@@ -574,7 +642,19 @@ export function createScene(canvas, opts = {}) {
         }
         const entryW=commercial?Math.min(w*.52,3.15):.97,entryX=-w*.20;
         part(new THREE.BoxGeometry(entryW+.16,2.29,.12).translate(entryX,1.14,d/2+.05),0xd8d1bd);
-        part(new THREE.BoxGeometry(entryW,2.12,.10).translate(entryX,1.10,d/2+.13),commercial?0xa0aaa0:0x665a48,commercial?zincSurfaces:timber);
+        if (temple) {
+          const arch=new THREE.Shape();
+          arch.moveTo(-.66,0); arch.lineTo(-.66,1.63);
+          arch.quadraticCurveTo(0,2.39,.66,1.63);
+          arch.lineTo(.66,0); arch.closePath();
+          part(new THREE.ShapeGeometry(arch,12).translate(entryX,.14,d/2+.14),0x283330,winDark);
+          for(let bar=-4;bar<=4;bar++){
+            const height=1.66-Math.abs(bar)*.055;
+            part(new THREE.BoxGeometry(.027,height,.025).translate(entryX+bar*.13,.14+height/2,d/2+.17),0xa1a296,metal);
+          }
+        } else {
+          part(new THREE.BoxGeometry(entryW,2.12,.10).translate(entryX,1.10,d/2+.13),commercial?0xa0aaa0:0x665a48,commercial?zincSurfaces:timber);
+        }
         if(commercial) {
           part(new THREE.BoxGeometry(Math.min(w-.18,7.2),.08,1.05).rotateX(.10).translate(0,2.65,d/2+.48),0xa1a49a,zincSurfaces);
           part(new THREE.BoxGeometry(w-.2,.35,.08).translate(0,2.97,d/2+.08),0x607a68);
@@ -733,8 +813,8 @@ export function createScene(canvas, opts = {}) {
       const shell = new THREE.Mesh(new THREE.BoxGeometry(.46, .64, .065), lampHeadM); shell.position.y = 2.15; sign.add(shell);
       const c2 = document.createElement('canvas'); c2.width = 512; c2.height = 704; const x = c2.getContext('2d');
       x.fillStyle = '#f2efe6'; x.fillRect(0, 0, 512, 704); x.fillStyle = ROUTES[i].css; x.fillRect(0, 0, 512, 30); x.fillRect(0, 644, 512, 60);
-      x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#182322'; x.font = '600 60px "Archivo", sans-serif'; x.fillText('ROTA', 256, 130);
-      x.font = '800 340px "Archivo", sans-serif'; x.fillText(ROUTES[i].k, 256, 385);
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#182322'; x.font = '600 60px "IBM Plex Sans", sans-serif'; x.fillText('ROTA', 256, 130);
+      x.font = '800 340px "IBM Plex Sans", sans-serif'; x.fillText(ROUTES[i].k, 256, 385);
       const t = new THREE.CanvasTexture(c2); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(4, ren.capabilities.getMaxAnisotropy());
       const faceMat = new THREE.MeshBasicMaterial({ map: t });
       for (const side of [-1, 1]) { const face = new THREE.Mesh(new THREE.PlaneGeometry(.425, .6), faceMat); face.position.set(0, 2.15, side * .034); face.rotation.y = side < 0 ? Math.PI : 0; sign.add(face); }
@@ -878,7 +958,7 @@ export function createScene(canvas, opts = {}) {
       s.pt += dt; const k = Math.min(1, s.pt / .9); s.pulse.scale.setScalar(.3 + k * 2.6); s.pulse.material.opacity = (1 - k) * .9; });
     sv += ((mode === 'sensor' ? 1 : 0) - sv) * Math.min(1, dt * 3);
     if (mode === 'zonas') hemi.intensity += .45;
-    ren.toneMappingExposure = (mode === 'zonas' ? 1.45 : 1.35) - sv * .05; if (sv > .01) { scene.fog.density = THREE.MathUtils.lerp(scene.fog.density, .025, sv); hemi.intensity = Math.max(.75,hemi.intensity); }
+    ren.toneMappingExposure = (mode === 'zonas' ? 1.52 : 1.43) - sv * .05; if (sv > .01) { scene.fog.density = THREE.MathUtils.lerp(scene.fog.density, .025, sv); hemi.intensity = Math.max(.75,hemi.intensity); }
     svRoot.visible = svPts.visible = sv > .02; svPts.material.opacity = sv;
     // cachorro atravessando a rota em foco no sentido contrário (o ultrassom contaria; a classificação do radar ignora)
     const S = sensors[focus], objs = [];
@@ -926,7 +1006,7 @@ export function createScene(canvas, opts = {}) {
   if (!manual) { new ResizeObserver(resize).observe(canvas); resize(); }
   let sites = null, scenario = opts.scenario || 'praca', manualNow = 0;
   const ready = Promise.all([fetch(opts.sites || 'sites.json').then(r => r.json()), loadModels(opts.models || 'assets/models/'), fetch(new URL('pedestre.json', new URL(opts.models || 'assets/models/', document.baseURI))).then(r => { if (!r.ok) throw new Error('Modelo do pedestre indisponível'); return r.json(); }), loadPBR(new URL('assets/pbr-sanmartin/', document.baseURI).href),fetch(new URL('assets/pbr-sanmartin/pedestrian-paths.json',document.baseURI)).then(r=>{if(!r.ok)throw new Error('Trajetórias pedonais indisponíveis');return r.json();}),fetch(new URL('assets/pbr-sanmartin/pedestrian-camera.json',document.baseURI)).then(r=>{if(!r.ok)throw new Error('Percurso da câmera indisponível');return r.json();})])
-    .then(([d, m, person, materials, paths, cameraPath]) => { preparedCamera=cameraPath;preparedPaths=paths;sites = d; MODELS = m; PBR = materials; applyUrbanPBR(MODELS,PBR); PERSON_ASSET = person; pool.forEach((old, i) => { scene.remove(old.g); old.mats.forEach(mat => mat.dispose()); const p = makePerson(i === 3); p.g.visible = false; scene.add(p.g); pool[i] = p; }); build(sites[scenario]); reset(); });
+    .then(async ([d, m, person, materials, paths, cameraPath]) => { await labelFont; preparedCamera=cameraPath;preparedPaths=paths;sites = d; MODELS = m; PBR = materials; applyUrbanPBR(MODELS,PBR); PERSON_ASSET = person; pool.forEach((old, i) => { scene.remove(old.g); old.mats.forEach(mat => mat.dispose()); const p = makePerson(i === 3); p.g.visible = false; scene.add(p.g); pool[i] = p; }); build(sites[scenario]); reset(); });
   function frame(now) { requestAnimationFrame(frame); if (!active || document.hidden) { last = now; return; } const dt = Math.min(.05, (now - last) / 1000); last = now; tick(dt, now); }
   if (!manual) requestAnimationFrame(frame);
   return {

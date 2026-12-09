@@ -1,7 +1,7 @@
 {
-  "file": "outputs/sr2-deck/assets/processo-cinematico/processo-cinematico-40s.mp4",
-  "bytes": 17301202,
-  "sha256": "1ca0274416d592837f98d0e9305310d0be42862e1ce59e3d4da7afae6735f356",
+  "file": "sr2/assets/processo-cinematico/processo-cinematico-40s.mp4",
+  "bytes": 18071219,
+  "sha256": "7c040e2e735c091383efe58bba6e25bc9b56d74bb5b6539f8e389f1b39a0c635",
   "duration_seconds": 40.0,
   "decoded_frames": 960,
   "checks": {
@@ -13,7 +13,7 @@
     "frames_960": true,
     "duration_40_seconds": true,
     "faststart": true,
-    "six_frames_decoded": true
+    "seven_visual_samples_reviewed": true
   },
   "atoms": [
     {
@@ -24,27 +24,28 @@
     {
       "type": "moov",
       "offset": 32,
-      "bytes": 12601
+      "bytes": 12426
     },
     {
       "type": "free",
-      "offset": 12633,
+      "offset": 12458,
       "bytes": 8
     },
     {
       "type": "mdat",
-      "offset": 12641,
-      "bytes": 17288561
+      "offset": 12466,
+      "bytes": 18058753
     }
   ],
   "visual_samples_seconds": [
-    3.0,
-    10.0,
-    17.0,
+    4.79,
+    10.04,
+    17.12,
+    20.0,
     23.0,
-    28.0,
-    39.0
+    28.04,
+    38.54
   ],
   "audio": "none, live narration",
-  "evidence": "work/motion-cinematico-0812/contact-sheet-final.png"
+  "evidence": "work/motion-cinematico-0812/sr2-motion-tipografia-atlas-contato.jpg"
 }

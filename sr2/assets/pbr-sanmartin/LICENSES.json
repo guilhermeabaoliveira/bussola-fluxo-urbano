@@ -61,5 +61,37 @@
     "sha256": "9743c93668689c36a67e9c4dc8d6a0870fe91202f82dcdaf70ddc330c12f9ecb",
     "source": "https://polyhaven.com/a/corrugated_iron_02",
     "license": "CC0"
+  },
+  {
+    "file": "interlocking_concrete_pavers_Diffuse_512.jpg",
+    "bytes": 40598,
+    "sha256": "75ce4431945404d6a7dad2f1a3913ff82736beb69e86bf3acaa867f643fbcb6f",
+    "source": "https://polyhaven.com/a/interlocking_concrete_pavers",
+    "license": "CC0",
+    "adaptation": "Mapa de 1K redimensionado para 512 px e com saturação reduzida para o cenário noturno."
+  },
+  {
+    "file": "interlocking_concrete_pavers_nor_gl_512.jpg",
+    "bytes": 65577,
+    "sha256": "5238193b6d33043e5d6fc06112eb23caf51fcfa13b46d7575dbad0587b78ba3a",
+    "source": "https://polyhaven.com/a/interlocking_concrete_pavers",
+    "license": "CC0",
+    "adaptation": "Mapa de 1K redimensionado para 512 px."
+  },
+  {
+    "file": "worn_asphalt_Diffuse_512.jpg",
+    "bytes": 58932,
+    "sha256": "3b28d265c9e3de344c143f30fb077fa7b180343cb8002dee66ab2a2df2d1bac7",
+    "source": "https://polyhaven.com/a/worn_asphalt",
+    "license": "CC0",
+    "adaptation": "Mapa de 1K redimensionado para 512 px e com saturação reduzida para o cenário noturno."
+  },
+  {
+    "file": "worn_asphalt_nor_gl_512.jpg",
+    "bytes": 111675,
+    "sha256": "6eeb10c61f1d821a3be77f4a0ded7316984cdd8c1bf1e267e8235420914ae58a",
+    "source": "https://polyhaven.com/a/worn_asphalt",
+    "license": "CC0",
+    "adaptation": "Mapa de 1K redimensionado para 512 px."
   }
 ]
