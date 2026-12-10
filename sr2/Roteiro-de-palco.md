@@ -30,11 +30,11 @@ Pedro · 30 s. Na pesquisa de campo do grupo, por volta das 23 h, iluminação e
 
 ### 04. Construção da ideia · 1:15–1:55
 
-Pedro · 40 s. 0–8 s: A pesquisa combinou fontes, perspectivas no tempo e o recorte do problema. 8–16 s: O Team Canvas alinhou o grupo; o 6-3-5 foi adaptado para desenvolver as ideias coletivamente. 16–24 s: A matriz de impacto e esforço tornou os compromissos explícitos; a Bússola apareceu entre as ideias de maior esforço. 24–32 s: O benchmark comparou referências de interação. 32–40 s: A modelagem prática levou a escolha à cadeia sensor, Arduino e indicação. Diagramas reconstituem os métodos registrados; não são reproduções dos templates nem novas avaliações.
+Pedro · 40 s. 0–6 s: pesquisa e Praça San Martin. 6–11 s: Team Canvas e 6-3-5. 11–17 s: matriz de impacto e esforço. 17–23,67 s: Ivy, Guarddy, LidEye e Totem Compass. 23,67–28 s: Hi-Link LD6001C, radar serial de 60 GHz para contar entradas e saídas em passagem coberta, sem captar imagens. 28–40 s: modelagem da maquete, resposta do ponteiro, cabos e vinil com início na bússola e rotas A, B e C. A aplicação do radar em rua aberta precisa de validação.
 
 ### 05. Possíveis soluções · 1:55–2:25
 
-Pedro · 30 s. Na ideação apareceram mapas, alertas, sensores e totens. O benchmark reuniu Ivy, Totem Compass e Guarddy. Para a Bússola, escolhemos uma informação acessível no próprio espaço: sem cadastro, consulta ao telefone ou pareamento. A sinalização física ganha uma resposta que pode mudar com a leitura. Isso descreve nossa escolha de interação, não uma alegação de novidade mundial.
+Pedro · 30 s. Na ideação apareceram mapas, alertas, sensores e totens. O benchmark reuniu Ivy, Totem Compass, Guarddy e LidEye. Para a Bússola, escolhemos uma informação acessível no próprio espaço: sem cadastro, consulta ao telefone ou pareamento. A sinalização física ganha uma resposta que pode mudar com a leitura. Isso descreve nossa escolha de interação, não uma alegação de novidade mundial.
 
 ### 06. A solução · 2:25–2:55
 
@@ -50,7 +50,7 @@ Guilherme · 30 s. Olhamos a maturidade do MVP em cinco dimensões: time, proble
 
 ### 09. Arduino · 4:00–4:50
 
-Guilherme · 50 s. A placa de MDF representa uma passagem e intercepta a leitura lateral do ultrassom. O código confirma a entrada e rearma depois da saída. Em MODO_MAQUETE=true, o indicador responde à passagem, sem esperar uma janela de dez segundos. A usa D2/D3, B D4/D5, C D6/D7. Servo em D9, alimentado por fonte externa de 5 V com GND comum. A opção sem motor usa LEDs D9/D10/D11 e resistores de 300 Ω; funciona com power bank USB, sem computador. Essas saídas são alternativas, não se ligam juntas aos mesmos pinos. Mostrar a montagem que estiver efetivamente preparada e operante. O teste físico integral com três canais não é comprovado pela simulação do Tinkercad.
+Guilherme · 50 s. A placa de MDF representa uma passagem. Os três ultrassons têm o mesmo intervalo de aproximadamente 66 ms, com disparos intercalados. Uma rota ocupada move o ponteiro para A, B ou C. Com duas ou três, ele vai ao neutro de 15°. Na MostraTec, o power bank alimenta a UNO pelo USB e o servo pela segunda porta, com GND comum. Os três sketches foram compilados. O comando do D9 foi verificado em emulação e o conjunto precisa de ensaio físico.
 
 ### 10. Escolha do sensor · 4:50–5:30
 
@@ -89,8 +89,8 @@ Os diagramas são SVGs editáveis e também estão incorporados no HTML. Não s�
 - A base da maquete é de **600 × 400 mm**, em MDF de **3 mm**. O cenário urbano é outra escala de explicação.
 - Os **HC-SR04 ficam restritos à maquete**. Medem distância ao alvo; não identificam uma pessoa nem a direção do deslocamento com um único sensor por rota.
 - A placa de MDF é um alvo controlado de passagem. Sua função é permitir uma demonstração repetível da leitura e da resposta; não deve ser apresentada como uma pessoa reconhecida eletronicamente.
-- `MODO_MAQUETE=true` comanda o indicador por passagem confirmada. O rearme após a saída evita tratar a mesma permanência como várias passagens. A proposta urbana compara zonas em uma janela comum; não apresentar a espera de 10 s como comportamento da demonstração imediata.
-- A: TRIG D2/ECHO D3; B: D4/D5; C: D6/D7. Servo D9, fonte externa de **5 V** e **GND comum**. Ângulos de referência: **40°, 90°, 140°**; conferir montagem mecânica do horn e do ponteiro.
+- Cada canal amostra a cada 66 ms. Duas ou três presenças levam ao neutro de 15°.
+- A: TRIG D2/ECHO D3; B: D4/D5; C: D6/D7. Servo D9, 5 V na segunda saída do power bank e **GND comum**. Ângulos de referência: **40°, 90°, 140°**; conferir montagem mecânica do horn e do ponteiro.
 - Alternativa sem motor: LEDs **D9/D10/D11**, cada um com resistor de **300 Ω**. Alimentação USB por power bank; o computador não precisa executar a lógica.
 - Anteparos organizam os canais da maquete. Sua presença não constitui prova universal de isolamento acústico. Para uma demonstração física, usar os resultados de ensaios realmente realizados, sem transformar a simulação de três sensores em comprovação de bancada.
 - RCWL-0516 entrega detecção simples de movimento por saída binária; não fornece, por si, classificação humana ou trajetória espacial.
@@ -142,3 +142,5 @@ Referências registradas em 18/10 e 05–06/12/2026. Os subtotais não incluem f
 2. Ensaiar a quarta tela inteira: cinco etapas de 8 s, pausa e reinício. O cronômetro da fala já inclui seus 40 s.
 3. Preparar a demonstração Arduino efetivamente disponível; não executar uma versão de servo com alimentação inadequada.
 4. Conferir o site e os materiais publicados separadamente. Esta revisão local não afirma publicação externa nem comprova ensaio físico.
+
+[Fontes do motion de 40 s](assets/processo-cinematico/Fontes-SR2-Blender.md)

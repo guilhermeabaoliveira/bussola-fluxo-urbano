@@ -25,9 +25,9 @@ Todas as conexões usadas ficam entre os contatos 1 e 25 de cada trilho, para n�
 | UNO 5 V | P+20 | 5 V sensores |
 | UNO GND | N-19 | GND |
 | Servo sinal | UNO D9 | Sinal |
-| Servo positivo | Fonte externa +5 V | 5 V servo |
+| Servo positivo | USB 2 +5 V do power bank | 5 V servo |
 | Servo GND | N-24 | GND |
-| Fonte externa negativo | N-23 | GND |
+| USB 2 negativo do power bank | N-23 | GND |
 
 ## Teste com uma unidade
 
@@ -35,8 +35,10 @@ Use apenas o sensor A: VCC em P+5, GND em N-4, TRIG em D2 e ECHO em D3; UNO 5 V 
 
 ## Três sensores
 
-A pinagem permanece D2/D3, D4/D5, D6/D7, servo D9. LED D10 é opcional e está desativado no perfil atual. O positivo da fonte externa do servo não deve ser unido ao 5 V da UNO. O negativo da fonte se conecta ao GND comum. Confirmar tensão, polaridade e capacidade da fonte no componente real.
+Na MostraTec, um único power bank de 5 V alimenta as duas ramificações. Conecte a UNO pelo cabo USB em uma porta. Na outra, use um adaptador USB de alimentação para levar +5 V ao fio vermelho do SG90 e o negativo ao GND comum. O fio de sinal liga-se ao D9. A UNO fornece 5 V aos três sensores. Os dois positivos ficam em ramificações separadas.
 
-Os limiares de 9/12 cm e a janela fixa de 10 s do firmware foram preservados. Alvos controlados demonstram passagens na maquete; o HC-SR04 não identifica pessoas ou animais. Disparo sequencial e anteparos reduzem interferência, mas a ausência de contagem cruzada deve ser verificada na bancada.
+Cada HC-SR04 dispara no mesmo ritmo, aproximadamente a cada 66 ms, com 22 ms entre rotas. O programa lê o ECHO sem bloquear e usa 47 ms para reunir os estados. Uma rota presente comanda A (40°), B (90°) ou C (140°). Duas ou três presenças comandam 15°, posição neutra. Sem presença, conserva-se o último comando.
+
+[Diagrama ampliável](../arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg)
 
 Os contatos nomeados no 3D correspondem a este mapa proposto. Os circuitos de [uma unidade](https://www.tinkercad.com/things/9I4VWpiVhHj/editel) e [três unidades](https://www.tinkercad.com/things/b0Wd2hCfCxH/editel) foram salvos e reabertos na conta da equipe em 18/11/2026. A montagem de três sensores usa fonte externa de 5 V para o servo. O código compilou e a Serial registrou eventos A/B/C, com escolhas A, B e C em janelas diferentes. Isso é evidência de simulação ideal, não de isolamento acústico ou bancada física. O circuito original foi preservado.

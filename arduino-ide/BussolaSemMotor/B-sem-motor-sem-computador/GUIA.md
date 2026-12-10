@@ -10,7 +10,7 @@ A fiação dos sensores e dos LEDs é **idêntica à da variante A** (veja `../A
 
 ## O que o programa B acrescenta
 
-A contagem é cópia literal do original. No modo maquete (padrão, `MODO_MAQUETE=true`), cada passagem acende na hora o LED da rota dela. A decisão por janela de 10 s fica para `MODO_MAQUETE=false`, a regra da escala real. Só a sinalização é nova:
+O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 66 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro.
 
 | Situação | O que se vê |
 |---|---|
@@ -106,7 +106,7 @@ A tarde do evento (13/12, cerca de 6 h) gasta menos de 15% de um power bank de 1
 
 [Abrir a montagem B](https://www.tinkercad.com/things/hmuALp1Ltpg/editel). Imagem: `Montagem-Tinkercad.jpg`. É a montagem A com uma bateria de 9 V (no lugar das 6 pilhas AA) ligada assim: positivo → chave deslizante → **Vin**, negativo → **GND** da barra POWER. O código B compilou e rodou: apareceram "Bussola autonoma…" e `PRONTO`, e uma passagem na rota A acendeu o LED A (`A=1 B=0 C=0 -> A`, captura em `Tinkercad-simulacao-rota-A.jpg`).
 
-**Modo maquete, simulado em 07/12/2026.** O código atual (`MODO_MAQUETE=true`) foi colado na cópia B, compilou e rodou. Apareceram "Bussola autonoma…" e `PRONTO:modo maquete, LED segue cada passagem`. Cada passagem acendeu o LED da rota na hora: `EVENTO;8080;A;1` → LED A (direita); `EVENTO;10947;C;1` → LED C (esquerda); `EVENTO;13815;B;1` → LED B (meio). O relatório `A=1 B=0 C=1 -> NEUTRO: empate sem anterior elegivel` saiu só na Serial e não mudou o LED aceso. As capturas estão em `Tinkercad-modo-maquete-A.jpg`, `-C.jpg` e `-B.jpg`.
+**Modo maquete, simulado em 07/12/2026.** O código daquela revisão (`MODO_MAQUETE=true`) foi colado na cópia B, compilou e rodou. Apareceram "Bussola autonoma…" e `PRONTO:modo maquete, LED segue cada passagem`. Cada passagem acendeu o LED da rota na hora: `EVENTO;8080;A;1` → LED A (direita); `EVENTO;10947;C;1` → LED C (esquerda); `EVENTO;13815;B;1` → LED B (meio). O relatório `A=1 B=0 C=1 -> NEUTRO: empate sem anterior elegivel` saiu só na Serial e não mudou o LED aceso. As capturas estão em `Tinkercad-modo-maquete-A.jpg`, `-C.jpg` e `-B.jpg`.
 
 O Tinkercad não tem power bank e mantém a placa ligada de qualquer jeito. Por isso, a simulação mostra a ligação correta, mas **não prova** autonomia.
 

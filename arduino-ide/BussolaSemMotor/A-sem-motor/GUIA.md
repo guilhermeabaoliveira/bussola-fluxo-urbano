@@ -6,7 +6,7 @@
 
 Sketch: `A-sem-motor.ino`. Diagrama: `Vista-de-montagem.svg` e `Mapa-de-ligacoes.svg`. Materiais: `lista-de-materiais.csv`.
 
-Esta variante troca o ponteiro com servo por três LEDs, um na ponta de cada seta da rosa. A contagem continua igual. No modo maquete (padrão, `MODO_MAQUETE=true`), cada passagem acende na hora o LED daquela rota e apaga os outros. Com `MODO_MAQUETE=false` vale a regra da escala real: ao fechar cada janela de 10 s acende só o LED da rota com mais passagens, e no neutro todos ficam apagados, o equivalente aos 15° do servo.
+O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 66 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro.
 
 ## Ligações
 
@@ -62,7 +62,7 @@ Saem da lista da montagem com servo: **fonte 5 V 5 A (R$ 49,90) e adaptador P4 (
 
 [Abrir a montagem A](https://www.tinkercad.com/things/45OkR0UliSD/editel) (cópia do circuito de 18/11; o original não foi alterado). Imagem: `Montagem-Tinkercad.jpg`. O código compilou e rodou no simulador. Uma passagem em cada sensor acendeu o LED da rota certa ao fechar a janela: A → LED da direita (D9), B → LED do meio (D10), C → LED da esquerda (D11). As capturas estão em `Tinkercad-simulacao-rota-A.jpg`, `-B.jpg` e `-C.jpg`. Esse primeiro teste usou a versão anterior do código (janela de 10 s).
 
-**Modo maquete, simulado em 07/12/2026.** O código atual (`MODO_MAQUETE=true`) foi colado na cópia, compilou e rodou. A Serial mostrou `PRONTO:modo maquete, LED segue cada passagem`. Em seguida, cada passagem acendeu o LED da rota **na hora**, sem esperar a janela: `EVENTO;60385;A;1` → LED da direita (A); `EVENTO;94734;C;1` → LED da esquerda (C); `EVENTO;98882;B;1` → LED do meio (B). O relatório da janela continuou só na Serial (`A=1 B=0 C=0 -> A` e depois `A=0 B=1 C=1 -> NEUTRO: empate sem anterior elegivel`) e não apagou nem trocou o LED aceso. As capturas estão em `Tinkercad-modo-maquete-A.jpg`, `-C.jpg` e `-B.jpg`. Nesse teste, o alvo de cada sensor foi aproximado a cerca de 7 cm e afastado pelo modelo do simulador, em vez de arrastar com o mouse.
+**Modo maquete, simulado em 07/12/2026.** O código daquela revisão (`MODO_MAQUETE=true`) foi colado na cópia, compilou e rodou. A Serial mostrou `PRONTO:modo maquete, LED segue cada passagem`. Em seguida, cada passagem acendeu o LED da rota **na hora**, sem esperar a janela: `EVENTO;60385;A;1` → LED da direita (A); `EVENTO;94734;C;1` → LED da esquerda (C); `EVENTO;98882;B;1` → LED do meio (B). O relatório da janela continuou só na Serial (`A=1 B=0 C=0 -> A` e depois `A=0 B=1 C=1 -> NEUTRO: empate sem anterior elegivel`) e não apagou nem trocou o LED aceso. As capturas estão em `Tinkercad-modo-maquete-A.jpg`, `-C.jpg` e `-B.jpg`. Nesse teste, o alvo de cada sensor foi aproximado a cerca de 7 cm e afastado pelo modelo do simulador, em vez de arrastar com o mouse.
 
 Na protoboard do Tinkercad, cada LED tem o catodo na coluna da esquerda e o anodo na da direita, e o resistor de 300 Ω vai do anodo até a coluna onde chega o fio roxo:
 

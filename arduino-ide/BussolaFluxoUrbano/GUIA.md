@@ -1,6 +1,6 @@
-# Bússola · Protótipo com três sensores
+# Bússola · Três sensores em tempo real
 
-Abra [BussolaFluxoUrbano.ino](BussolaFluxoUrbano.ino) na Arduino IDE. A maquete usa o mesmo sketch na SR2 e na MostraTec. [Esquema ampliável do servo e da alimentação](MostraTec-servo-D9.svg)
+[Sketch para Arduino UNO](BussolaFluxoUrbano.ino) · [Diagrama ampliável da MostraTec](MostraTec-servo-D9.svg)
 
 | Componente | Ligação à UNO |
 |---|---|
@@ -9,27 +9,30 @@ Abra [BussolaFluxoUrbano.ino](BussolaFluxoUrbano.ino) na Arduino IDE. A maquete 
 | HC-SR04 C | TRIG D6, ECHO D7 |
 | SG90 | Sinal D9 |
 
-O SG90 já contém o motor. O ponteiro encaixa no braço plástico do servo, chamado horn, que gira junto com o eixo. Confira o curso com o ponteiro leve e sem encostar no mostrador.
+## Montagem sem computador
 
-[Abrir a cópia MostraTec no Tinkercad](https://www.tinkercad.com/things/5Hztxkx20sU/editel). O sketch da cópia foi compilado no simulador, com uma passagem observada em cada rota. O power bank é mostrado no esquema físico.
+O ATmega328P da UNO guarda o sketch compilado na memória flash. Carregue uma vez pela Arduino IDE. Depois, a placa executa o programa sempre que recebe energia.
 
-## Cabo do servo e alimentação
+Na MostraTec, um único power bank de 5 V alimenta as duas ramificações. Conecte a UNO pelo cabo USB em uma porta. Na outra, use um adaptador USB de alimentação para levar +5 V ao fio vermelho do SG90 e o negativo ao GND comum. O fio de sinal liga-se ao D9. A UNO fornece 5 V aos três sensores. Os dois positivos ficam em ramificações separadas. Monte o ponteiro leve no braço do servo e confira o curso mecânico.
 
-- **Sinal**, laranja, amarelo ou branco conforme o servo → **D9** da UNO.
-- **Positivo**, normalmente vermelho → **+5 V da fonte regulada externa**. Se passar pela protoboard, use uma fileira exclusiva do servo.
-- **Terra**, geralmente marrom ou preto → **trilho GND da protoboard**. Ligue nesse mesmo trilho o negativo da fonte externa, o GND da UNO e os terras dos sensores. Os três VCC dos sensores vão ao 5 V da UNO.
+Na SR2, o USB do computador pode alimentar a UNO e exibir o Monitor Serial. Com o power bank, o Arduino inicia assim que recebe energia. Faça uma prova em repouso e durante movimentação do servo antes da MostraTec.
 
-Na **SR2**, o computador alimenta a UNO pelo USB e permite ver a Serial. Na **MostraTec**, carregue o sketch uma vez com a opção **Carregar** da IDE. Ele fica na memória flash do ATmega328P da UNO e inicia quando ela recebe energia. Desplugue o PC e conecte o cabo USB a um power bank de 5 V. O servo continua na fonte externa regulada de 5 V. Teste o power bank com a maquete em repouso, pois alguns desligam com carga baixa.
+## Resposta das três rotas
 
-## Teste das três rotas
+Cada HC-SR04 dispara no mesmo ritmo, aproximadamente a cada 66 ms, com 22 ms entre rotas. O programa lê o ECHO sem bloquear e usa 47 ms para reunir os estados. Uma rota presente comanda A (40°), B (90°) ou C (140°). Duas ou três presenças comandam 15°, posição neutra. Sem presença, conserva-se o último comando.
 
-1. No modo maquete padrão, abra o Monitor Serial a **115200 baud**. Passe uma placa ou a mão a cerca de **6–10 cm** de cada sensor, segurando brevemente. Confira `PASSAGEM A`, `B` e `C`, e o destino físico da agulha. Os comandos são A 40°, B 90° e C 140°. O sentido visual depende de como o servo e o horn estão montados.
-2. A primeira leitura próxima dispara o evento. Cada sensor é disparado a cada 75 ms, de forma intercalada. O comando do ponteiro sai ao fim da rodada A/B/C. A agulha demora o tempo mecânico do servo para chegar à posição.
-3. Segure o alvo perto. O evento é único. Para repetir, retire a mão até pelo menos 12 cm e dê tempo para duas leituras livres. Um sensor sem eco pode ficar livre sem travar os demais. O estado “sem eco perto” sozinho também pode indicar alvo fora da faixa de teste ou sinal desconectado.
-4. Se houver duas ou três presenças na mesma rodada com uma entrada nova, a Serial indica `SIMULTANEO` e o ponteiro **mantém o último rumo**. Se ainda não havia rumo, permanece na posição inicial. A amostragem é sequencial. Passagens muito rápidas perto da divisão entre duas rodadas podem ser percebidas em rodadas distintas.
-5. Se uma via continuar sem leitura com um alvo na frente, desligue a alimentação e troque só o módulo com o de uma via que funciona. Se a falha acompanhar o módulo, o suspeito é o sensor. Se ficar na via, confira TRIG/ECHO e se o 5 V e o GND chegam naquela seção do trilho. Identifique as rotas por pino antes de trocar as letras dos adesivos.
+1. Alinhe os três HC-SR04 e use o mesmo alvo plano em cada passagem. Teste a 6, 8 e 10 cm. Recuar a pelo menos 12 cm ou sair da faixa por duas leituras rearma a rota.
+2. Abra a Serial a 115200 baud. Compare os três valores de \`eco_us\` e os contadores \`total\`. A máscara \`P=7\` indica as três rotas ocupadas e \`D=N\` indica neutro.
+3. Se um módulo apresentar eco baixo, repita na mesma distância e troque só esse módulo com o de outra rota. Se a diferença acompanhar o sensor, verifique orientação, alvo e o módulo. Se ficar na rota, verifique alimentação, GND, cabos e pinagem.
+4. O comando de D9 foi conferido em emulação do binário AVR. Os seis casos de disparo distribuídos pelo ciclo deram 60–123 ms até a atualização do sinal. A montagem física e a resposta mecânica precisam de ensaio na bancada.
 
-A alternativa `MODO_MAQUETE=false` preserva o modo de janela de 10 segundos.
+A cópia MostraTec no Tinkercad é da revisão anterior. Na configuração do simulador, o SG90 pode receber 5 V no trilho da UNO e compartilhar o GND. Para a maquete física, use as duas saídas do power bank conforme o diagrama. [Cópia MostraTec no Tinkercad](https://www.tinkercad.com/things/5Hztxkx20sU/editel)
+
+## Arduino e bateria
+
+Uma [placa compatível UNO R3 SMD da MakerHero](https://www.makerhero.com/produto/placa-uno-r3-smd-cabo-usb-para-arduino/) foi encontrada por **R$ 38,90**. Um [power bank 2Plug SL10 de 10.000 mAh na Kalunga](https://www.kalunga.com.br/prod/carregador-portatil-power-bank-usb-10000mah-branco-sl10-2plug-cx-1-un/746188) foi encontrado por **R$ 109,90**. Total de **R$ 148,80**, antes do adaptador e do frete.
+
+Para estimar autonomia, se a bateria tiver 37 Wh nominais e entregar 80% dessa energia no USB, sobram cerca de 29,6 Wh. A 5 V e 300 mA médios, isso dá cerca de 20 h. Registre a corrente média e teste a parada automática do seu power bank para estimar a autonomia da montagem real.
 
 ## Atualização de 18/11/2026
 
@@ -37,4 +40,4 @@ Sensor confirmado nas fotos: HC-SR04 de quatro pinos, 5 V. Uma unidade funcionou
 
 ## Circuito salvo e conferido em 18/11
 
-[Abrir montagem no Tinkercad](https://www.tinkercad.com/things/b0Wd2hCfCxH/editel). Três HC-SR04 de quatro pinos, fonte externa de 5 V para servo e GND comum. O firmware compacto compilou; Serial confirmou A=1 B=0 C=0 → A, A=0 B=1 C=0 → B e A=0 B=0 C=1 → C em janelas diferentes. Esse registro de 18/11 corresponde ao modo anterior por janela; não substitui a explicação do modo maquete atual acima e não equivale a ensaio físico.
+[Abrir montagem no Tinkercad](https://www.tinkercad.com/things/b0Wd2hCfCxH/editel). Três HC-SR04 de quatro pinos, fonte externa de 5 V para servo e GND comum. O firmware compacto compilou; Serial confirmou A=1 B=0 C=0 → A, A=0 B=1 C=0 → B e A=0 B=0 C=1 → C em janelas diferentes. Esse registro de 18/11 corresponde ao modo anterior por janela e foi realizado em simulação.

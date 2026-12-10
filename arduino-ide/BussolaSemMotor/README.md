@@ -13,7 +13,7 @@ Revisão de 06/12/2026. Duas montagens **adicionais** da maquete de três sensor
 | [A-sem-motor/](A-sem-motor/GUIA.md) | Servo trocado por 3 LEDs, um por rota | LED da rota vencedora aceso | USB do computador (gravar e ler a Serial) |
 | [B-sem-motor-sem-computador/](B-sem-motor-sem-computador/GUIA.md) | Mesma montagem, programa autônomo para o evento | Igual à A, mais avisos de partida, espera e falha | Power bank no USB; reserva com 6 pilhas AA no P4 |
 
-Os sensores ficam nos mesmos pinos (TRIG D2/D4/D6, ECHO D3/D5/D7), com o mesmo perfil de 9/12 cm, duas amostras e janela de 10 s. **Modo maquete (padrão):** com `MODO_MAQUETE=true`, cada passagem contada leva o indicador para aquela rota na hora, cerca de 0,4 s depois de a placa chegar ao sensor. A janela de 10 s continua contando e imprimindo o relatório na Serial, mas não move o indicador. Com `false`, vale a regra da escala real: o indicador só muda quando a janela de 10 s fecha. O verificador `verificar_estatico.py` confere que a lógica de contagem é cópia literal do firmware original.
+O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 66 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro.
 
 ## 1. Qual era o motor caro?
 
@@ -31,7 +31,7 @@ A documentação do repositório especifica **um único motor, o microservo SG90
 - O programa compilado fica na **memória flash**, que não é volátil. Ao ligar a placa, ela executa o sketch sozinha. Sem energia, só a RAM é apagada, ou seja, as contagens daquele momento. Fonte oficial: [Arduino Memory Guide](https://docs.arduino.cc/learn/programming/memory-guide/).
 - A UNO R3 funciona com **5 V no USB**, vindos de um carregador ou power bank, ou com fonte externa no **conector P4 / VIN, na faixa recomendada de 7 a 12 V**. Fontes oficiais: [Powering Alternatives for Arduino Boards](https://docs.arduino.cc/learn/electronics/power-pins/) e [datasheet A000066 da UNO R3](https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf).
 - Ressalva honesta: nesta sessão, o leitor automático não conseguiu extrair o texto dessas páginas da Arduino (vieram vazias ou como PDF binário). Os trechos citados vieram do índice de busca das próprias páginas oficiais, consultado em 06/12/2026.
-- **O motor dependia de computador?** Também não. Na montagem atual, o SG90 é alimentado pela fonte externa de 5 V e recebe só o sinal do D9. O computador alimentava a UNO pelo USB e mostrava a Serial. Bastaria trocar o computador por um carregador USB. A diferença é que a variante com servo exige **duas** fontes (USB da UNO e fonte do servo); as variantes sem motor exigem **uma**.
+- **O motor dependia de computador?** O ATmega328P da UNO guarda o sketch compilado na memória flash. Carregue uma vez pela Arduino IDE. Depois, a placa executa o programa sempre que recebe energia. Na MostraTec, um único power bank de 5 V alimenta as duas ramificações. Conecte a UNO pelo cabo USB em uma porta. Na outra, use um adaptador USB de alimentação para levar +5 V ao fio vermelho do SG90 e o negativo ao GND comum. O fio de sinal liga-se ao D9. A UNO fornece 5 V aos três sensores. Os dois positivos ficam em ramificações separadas.
 
 ## 3. LEDs simples ou anel WS2812? Escolha: 3 LEDs
 
