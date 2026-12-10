@@ -14,7 +14,7 @@ const unsigned int SAIDA_US = 560;          // Cerca de 9,7 cm, antes do fundo.
 const byte AMOSTRAS_LIVRES = 2;
 
 const byte PINO_SERVO = 9;
-const byte ANGULOS[] = {40, 90, 140};
+const byte ANGULOS[] = {140, 90, 40}; // A, B e C, na montagem fisica.
 const byte POSICAO_NEUTRA = 15; // Posição distinta de B (90°).
 Servo ponteiro;
 

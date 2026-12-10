@@ -15,7 +15,7 @@
 <text x="238" y="437" font-family="Arial" font-size="29" font-weight="700" fill="#173534">Rota A</text>
 <text x="353" y="437" font-family="Arial" font-size="33" font-weight="700" fill="#173534">D2</text>
 <text x="523" y="437" font-family="Arial" font-size="33" font-weight="700" fill="#173534">D3</text>
-<text x="683" y="437" font-family="Arial" font-size="33" font-weight="700" fill="#173534">40°</text>
+<text x="683" y="437" font-family="Arial" font-size="33" font-weight="700" fill="#173534">140°</text>
 <rect x="88" y="490" width="902" height="95" rx="16" fill="#daefea"/>
 <g transform="translate(110 509)"><rect width="108" height="56" rx="7" fill="#134865"/><circle cx="28" cy="28" r="18" fill="#f0f6fa" stroke="#6c9aaa" stroke-width="6"/><circle cx="80" cy="28" r="18" fill="#f0f6fa" stroke="#6c9aaa" stroke-width="6"/></g>
 <text x="238" y="549" font-family="Arial" font-size="29" font-weight="700" fill="#173534">Rota B</text>
@@ -27,7 +27,7 @@
 <text x="238" y="661" font-family="Arial" font-size="29" font-weight="700" fill="#173534">Rota C</text>
 <text x="353" y="661" font-family="Arial" font-size="33" font-weight="700" fill="#173534">D6</text>
 <text x="523" y="661" font-family="Arial" font-size="33" font-weight="700" fill="#173534">D7</text>
-<text x="683" y="661" font-family="Arial" font-size="33" font-weight="700" fill="#173534">140°</text>
+<text x="683" y="661" font-family="Arial" font-size="33" font-weight="700" fill="#173534">40°</text>
 <text x="89" y="775" font-family="Arial" font-size="29" font-weight="700" fill="#173534">Sensores · alimentação comum</text>
 <text x="89" y="817" font-family="Arial" font-size="25" font-weight="400" fill="#173534">VCC dos três módulos → trilho de 5 V da UNO.</text>
 <text x="89" y="855" font-family="Arial" font-size="25" font-weight="400" fill="#173534">GND dos três módulos → trilho de GND comum.</text>

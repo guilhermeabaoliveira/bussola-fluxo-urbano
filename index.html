@@ -126,7 +126,7 @@ const unsigned int SAIDA_US = 560;          // Cerca de 9,7 cm, antes do fundo.
 const byte AMOSTRAS_LIVRES = 2;
 
 const byte PINO_SERVO = 9;
-const byte ANGULOS[] = {40, 90, 140};
+const byte ANGULOS[] = {140, 90, 40}; // A, B e C, na montagem fisica.
 const byte POSICAO_NEUTRA = 15; // Posição distinta de B (90°).
 Servo ponteiro;
 
@@ -255,7 +255,7 @@ void loop() {
   <article class="arduino-practice" id="sem-motor" aria-labelledby="sem-motor-title">
     <h3 id="sem-motor-title">AV2 · três sensores e servo</h3>
     <p>Três HC-SR04 e um servo SG90. Sensores A em D2/D3, B em D4/D5 e C em D6/D7. O sinal do servo vai ao D9. Conecte a UNO por USB e selecione 9600 baud no Monitor Serial.</p>
-    <p>Uma rota detectada comanda A (40°), B (90°) ou C (140°). Com duas ou três rotas ativas, o ponteiro vai ao neutro de 15°. Para o teste, aproxime um alvo plano a 6–8 cm.</p>
+    <p>Uma rota detectada comanda A (140°), B (90°) ou C (40°). Com duas ou três rotas ativas, o ponteiro vai ao neutro de 15°. Para o teste, aproxime um alvo plano a 6–8 cm.</p>
     <div class="sketch-grid">
       <div class="sketch-media">
         <figure>
@@ -286,7 +286,7 @@ const unsigned int SAIDA_US = 560;          // Cerca de 9,7 cm, antes do fundo.
 const byte AMOSTRAS_LIVRES = 2;
 
 const byte PINO_SERVO = 9;
-const byte ANGULOS[] = {40, 90, 140};
+const byte ANGULOS[] = {140, 90, 40}; // A, B e C, na montagem fisica.
 const byte POSICAO_NEUTRA = 15; // Posição distinta de B (90°).
 Servo ponteiro;
 

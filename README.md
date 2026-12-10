@@ -136,7 +136,7 @@ A usa D2/D3, B usa D4/D5 e C usa D6/D7. O SG90 move o ponteiro com o sinal no D9
 
 [Ligação do servo e do power bank](arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg) · [Como gravar e ensaiar](arduino-ide/BussolaFluxoUrbano/GUIA.md)
 
-Cada HC-SR04 dispara aproximadamente a cada 60,3 ms, com 20,1 ms entre canais. O ECHO é lido sem bloquear e o indicador muda assim que uma leitura altera o estado. Uma rota presente comanda A (40°), B (90°) ou C (140°). Duas ou três presenças comandam 15°, posição neutra. Sem presença, conserva-se o último comando.
+Cada HC-SR04 dispara aproximadamente a cada 60,3 ms, com 20,1 ms entre canais. O ECHO é lido sem bloquear e o indicador muda assim que uma leitura altera o estado. Uma rota presente comanda A (140°), B (90°) ou C (40°). Duas ou três presenças comandam 15°, posição neutra. Sem presença, conserva-se o último comando.
 
 
 [![Montagem original do Tinkercad em alta resolução: três HC-SR04, UNO, servo e alimentação separada](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.png)](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg)
@@ -168,7 +168,7 @@ const unsigned int SAIDA_US = 560;          // Cerca de 9,7 cm, antes do fundo.
 const byte AMOSTRAS_LIVRES = 2;
 
 const byte PINO_SERVO = 9;
-const byte ANGULOS[] = {40, 90, 140};
+const byte ANGULOS[] = {140, 90, 40}; // A, B e C, na montagem fisica.
 const byte POSICAO_NEUTRA = 15; // Posição distinta de B (90°).
 Servo ponteiro;
 
@@ -291,7 +291,7 @@ void loop() {
 
 ### AV2 · três sensores e servo
 
-Três HC-SR04 e um servo SG90. Sensores A em D2/D3, B em D4/D5 e C em D6/D7. O sinal do servo vai ao D9. Conecte a UNO por USB e selecione 9600 baud no Monitor Serial. Uma rota detectada comanda A (40°), B (90°) ou C (140°). Com duas ou três rotas ativas, o ponteiro vai ao neutro de 15°. Para o teste, aproxime um alvo plano a 6–8 cm.
+Três HC-SR04 e um servo SG90. Sensores A em D2/D3, B em D4/D5 e C em D6/D7. O sinal do servo vai ao D9. Conecte a UNO por USB e selecione 9600 baud no Monitor Serial. Uma rota detectada comanda A (140°), B (90°) ou C (40°). Com duas ou três rotas ativas, o ponteiro vai ao neutro de 15°. Para o teste, aproxime um alvo plano a 6–8 cm.
 
 [![Montagem do AV2 com três HC-SR04 e servo SG90](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.png)](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.svg)
 
@@ -318,7 +318,7 @@ const unsigned int SAIDA_US = 560;          // Cerca de 9,7 cm, antes do fundo.
 const byte AMOSTRAS_LIVRES = 2;
 
 const byte PINO_SERVO = 9;
-const byte ANGULOS[] = {40, 90, 140};
+const byte ANGULOS[] = {140, 90, 40}; // A, B e C, na montagem fisica.
 const byte POSICAO_NEUTRA = 15; // Posição distinta de B (90°).
 Servo ponteiro;
 

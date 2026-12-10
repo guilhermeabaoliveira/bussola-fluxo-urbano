@@ -21,7 +21,7 @@ Na SR2, o USB do computador pode alimentar a UNO e exibir o Monitor Serial. Com 
 
 O SG90 é o único atuador desta montagem. No ensaio do SR2, o USB da UNO pode ficar no computador para acompanhar a Serial. Na MostraTec, a flash executa o mesmo sketch com a alimentação do power bank. A alternativa usa três LEDs e dispensa o servo.
 
-Cada HC-SR04 dispara aproximadamente a cada 60,3 ms, com 20,1 ms entre canais. O ECHO é lido sem bloquear e o indicador muda assim que uma leitura altera o estado. Uma rota presente comanda A (40°), B (90°) ou C (140°). Duas ou três presenças comandam 15°, posição neutra. Sem presença, conserva-se o último comando.
+Cada HC-SR04 dispara aproximadamente a cada 60,3 ms, com 20,1 ms entre canais. O ECHO é lido sem bloquear e o indicador muda assim que uma leitura altera o estado. Uma rota presente comanda A (140°), B (90°) ou C (40°). Duas ou três presenças comandam 15°, posição neutra. Sem presença, conserva-se o último comando.
 
 1. Alinhe os três HC-SR04 e use o mesmo alvo plano em cada passagem. Teste a 6–8 cm. O sensor registra a entrada até cerca de 9 cm. Duas leituras a partir de 9,7 cm ou sem eco rearmam a rota.
 2. Abra a Serial a 9600 baud. Compare os três valores de \`eco_us\` e os contadores \`total\`. A máscara \`P=7\` indica as três rotas ocupadas e \`D=N\` indica neutro. `ang` mostra o ângulo comandado no D9.

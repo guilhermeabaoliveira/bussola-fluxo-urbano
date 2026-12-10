@@ -2,7 +2,7 @@
 
 Três HC-SR04 e um servo SG90. Sensores A em D2/D3, B em D4/D5 e C em D6/D7. O sinal do servo vai ao D9. Conecte a UNO por USB e selecione 9600 baud no Monitor Serial.
 
-Uma rota detectada comanda A (40°), B (90°) ou C (140°). Com duas ou três rotas ativas, o ponteiro vai ao neutro de 15°. Para o teste, aproxime um alvo plano a 6–8 cm. O sensor registra a entrada até cerca de 9 cm. Duas leituras a partir de 9,7 cm ou sem eco rearmam a rota. Os ecos de fundo observados na bancada ficaram perto de 600–632 µs.
+Uma rota detectada comanda A (140°), B (90°) ou C (40°). Com duas ou três rotas ativas, o ponteiro vai ao neutro de 15°. Para o teste, aproxime um alvo plano a 6–8 cm. O sensor registra a entrada até cerca de 9 cm. Duas leituras a partir de 9,7 cm ou sem eco rearmam a rota. Os ecos de fundo observados na bancada ficaram perto de 600–632 µs.
 
 Na Serial, `P` mostra as rotas ativas, `D` mostra a direção e `ang` mostra o ângulo enviado ao servo. Com as três rotas livres, `P=0` e o ponteiro conserva a última indicação.
 
