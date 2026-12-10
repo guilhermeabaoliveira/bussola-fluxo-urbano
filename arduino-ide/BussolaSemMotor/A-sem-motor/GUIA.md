@@ -6,7 +6,7 @@
 
 Sketch: `A-sem-motor.ino`. Diagrama: `Vista-de-montagem.svg` e `Mapa-de-ligacoes.svg`. Materiais: `lista-de-materiais.csv`.
 
-O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 66 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro.
+O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 60,3 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro.
 
 ## Ligações
 

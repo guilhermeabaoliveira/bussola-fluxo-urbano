@@ -42,7 +42,7 @@ Pedro · 30 s. A Bússola transforma as leituras de rotas em indicação. Na maq
 
 ### 07. Custo · 2:55–3:30
 
-Guilherme · 35 s. A eletrônica adicional estimada é de R$ 30,70 sem motor: dois HC-SR04 a R$ 9,40 e um pacote de jumpers de R$ 11,90. A alternativa com servo acrescenta alimentação externa com adaptador P4 de R$ 53,80 e soma R$ 84,50. MDF, acabamento e frete são separados. Em escala real, a referência de US$ 193,75 é de uma placa de avaliação IWRL6432BOOST; não é o preço da unidade urbana instalada. Referências de 18/10 e 05–06/12/2026, sujeitas a nova cotação.
+Guilherme · 35 s. O ponto urbano completo de três vias com mostrador mantém a estimativa de R$ 9 a 20,3 mil. Em passagens cobertas com infraestrutura existente, a rede de telemetria usa um radar por passagem. Dez passagens com dois gateways custariam R$ 28,1 a 63 mil com integração inicial. Cem passagens com oito gateways, R$ 125 a 264 mil e R$ 2,07 a 6,09 mil por mês. Quinhentas passagens com trinta gateways, R$ 537 mil a 1,12 milhão e R$ 7,97 a 23,96 mil por mês. São cenários de engenharia. A vistoria define locais e cobertura.
 
 ### 08. Maturidade MVP · 3:30–4:00
 
@@ -50,7 +50,7 @@ Guilherme · 30 s. Olhamos a maturidade do MVP em cinco dimensões: time, proble
 
 ### 09. Arduino · 4:00–4:50
 
-Guilherme · 50 s. A placa de MDF representa uma passagem. Os três ultrassons têm o mesmo intervalo de aproximadamente 66 ms, com disparos intercalados. Uma rota ocupada move o ponteiro para A, B ou C. Com duas ou três, ele vai ao neutro de 15°. Na MostraTec, o power bank alimenta a UNO pelo USB e o servo pela segunda porta, com GND comum. Os três sketches foram compilados. O comando do D9 foi verificado em emulação e o conjunto precisa de ensaio físico.
+Guilherme · 50 s. A placa de MDF representa uma passagem. Os três ultrassons têm o mesmo ciclo de aproximadamente 60,3 ms e os disparos são intercalados. O comando é atualizado assim que o eco muda o estado. Uma rota ocupada move o ponteiro para A, B ou C. Com duas ou três, ele vai ao neutro de 15°. Na MostraTec, o power bank alimenta a UNO pelo USB e o servo pela segunda porta, com GND comum. O SG90 é o único atuador. A variante com LEDs usa a mesma leitura. A resposta mecânica e os ecos cruzados precisam de ensaio físico.
 
 ### 10. Escolha do sensor · 4:50–5:30
 
@@ -62,7 +62,7 @@ Guilherme · 35 s. Cada rota tem uma região de interesse: A junto à curva esqu
 
 ### 12. Leitura sem câmera · 6:05–6:50
 
-Guilherme · 45 s. O radar emite ondas e analisa ecos. A diferença dos sinais permite obter distância, velocidade e ângulo; pontos sucessivos podem formar trajetórias. A demo do fabricante estuda classificação humana e não humana. Não basta comprar a placa para ter essa classificação pronta no Recife: algoritmo, configuração e ambiente importam. Os alvos e contagens desta cena são simulados, não leituras do hardware. O grupo não reproduziu a classificação externa apresentada pelo fabricante.
+Guilherme · 45 s. Para orientar quem está a pé basta saber quantas passagens recentes houve em cada direção. O Hi-Link LD6001C trabalha em 60–64 GHz e conta entradas e saídas em passagem sob teto, inclusive no escuro. Ele envia pela serial e permite transmitir totais com poucos dados e sem capturar imagens. A LidEye usa câmeras e IA para vigilância com contexto visual e alertas, outro tipo de serviço. A oferta consultada para esse radar é de módulo para integração. Nossa oportunidade é entregar a contagem calibrada e conectada à rede municipal. Calçada aberta tem requisitos próprios de alcance, proteção e ensaio.
 
 ### 13. Limitações · 6:50–7:35
 
@@ -89,7 +89,7 @@ Os diagramas são SVGs editáveis e também estão incorporados no HTML. Não s�
 - A base da maquete é de **600 × 400 mm**, em MDF de **3 mm**. O cenário urbano é outra escala de explicação.
 - Os **HC-SR04 ficam restritos à maquete**. Medem distância ao alvo; não identificam uma pessoa nem a direção do deslocamento com um único sensor por rota.
 - A placa de MDF é um alvo controlado de passagem. Sua função é permitir uma demonstração repetível da leitura e da resposta; não deve ser apresentada como uma pessoa reconhecida eletronicamente.
-- Cada canal amostra a cada 66 ms. Duas ou três presenças levam ao neutro de 15°.
+- Cada canal amostra a cada 60,3 ms e atualiza a indicação ao confirmar o eco. Duas ou três presenças levam ao neutro de 15°.
 - A: TRIG D2/ECHO D3; B: D4/D5; C: D6/D7. Servo D9, 5 V na segunda saída do power bank e **GND comum**. Ângulos de referência: **40°, 90°, 140°**; conferir montagem mecânica do horn e do ponteiro.
 - Alternativa sem motor: LEDs **D9/D10/D11**, cada um com resistor de **300 Ω**. Alimentação USB por power bank; o computador não precisa executar a lógica.
 - Anteparos organizam os canais da maquete. Sua presença não constitui prova universal de isolamento acústico. Para uma demonstração física, usar os resultados de ensaios realmente realizados, sem transformar a simulação de três sensores em comprovação de bancada.
@@ -144,3 +144,5 @@ Referências registradas em 18/10 e 05–06/12/2026. Os subtotais não incluem f
 4. Conferir o site e os materiais publicados separadamente. Esta revisão local não afirma publicação externa nem comprova ensaio físico.
 
 [Fontes do motion de 40 s](assets/processo-cinematico/Fontes-SR2-Blender.md)
+
+[Custos e estrutura da rede IoT](https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano/blob/main/docs/Rede-IoT-Recife.md)

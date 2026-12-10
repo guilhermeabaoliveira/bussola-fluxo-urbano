@@ -129,7 +129,7 @@ A usa D2/D3, B usa D4/D5 e C usa D6/D7. O SG90 move o ponteiro com o sinal no D9
 
 [Ligação do servo e do power bank](arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg) · [Como gravar e ensaiar](arduino-ide/BussolaFluxoUrbano/GUIA.md)
 
-Cada HC-SR04 dispara no mesmo ritmo, aproximadamente a cada 66 ms, com 22 ms entre rotas. O programa lê o ECHO sem bloquear e usa 47 ms para reunir os estados. Uma rota presente comanda A (40°), B (90°) ou C (140°). Duas ou três presenças comandam 15°, posição neutra. Sem presença, conserva-se o último comando.
+Cada HC-SR04 dispara aproximadamente a cada 60,3 ms, com 20,1 ms entre canais. O ECHO é lido sem bloquear e o indicador muda assim que uma leitura altera o estado. Uma rota presente comanda A (40°), B (90°) ou C (140°). Duas ou três presenças comandam 15°, posição neutra. Sem presença, conserva-se o último comando.
 
 
 [![Montagem original do Tinkercad em alta resolução: três HC-SR04, UNO, servo e alimentação separada](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.png)](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg)
@@ -155,9 +155,8 @@ Cada HC-SR04 dispara no mesmo ritmo, aproximadamente a cada 66 ms, com 22 ms ent
 const byte TRIG[] = {2, 4, 6};
 const byte ECHO[] = {3, 5, 7};
 const byte NUM_ROTAS = 3;
-const unsigned long SLOT_US = 22000UL;      // Cada módulo dispara a cada 66 ms.
+const unsigned long SLOT_US = 20100UL;      // Três slots dão 60,3 ms por HC-SR04.
 const unsigned long ECO_LIMITE_US = 3000UL; // Alcance útil de bancada de cerca de 48 cm.
-const unsigned long GRUPO_US = 47000UL;     // Confere as outras duas rotas antes de decidir.
 const unsigned int ECO_MIN_US = 116;        // Cerca de 2 cm.
 const unsigned int ENTRADA_US = 580;        // 10 cm.
 const unsigned int SAIDA_US = 696;          // 12 cm.
@@ -180,9 +179,7 @@ unsigned int ultimoEco[NUM_ROTAS] = {};
 unsigned int passagens[NUM_ROTAS] = {};
 unsigned long disparoUs = 0;
 unsigned long subidaUs = 0;
-unsigned long mudouUs = 0;
 unsigned long ultimaSerialMs = 0;
-bool aguardandoGrupo = false;
 int indicado = -1;
 
 void mostrarRota(int rotaEscolhida) {
@@ -196,7 +193,16 @@ void mostrarRota(int rotaEscolhida) {
 #endif
 }
 
-void registrarEco(unsigned int duracao, unsigned long agora) {
+void atualizarIndicador() {
+  if (presentes == 0) return; // Sem passagem, conserva a última indicação.
+  int destino = -1;
+  for (byte i = 0; i < NUM_ROTAS; ++i) {
+    if (presentes == (1 << i)) destino = i;
+  }
+  if (destino != indicado) mostrarRota(destino);
+}
+
+void registrarEco(unsigned int duracao) {
   ultimoEco[rota] = duracao;
   const byte bitRota = 1 << rota;
   const bool estavaOcupada = (presentes & bitRota) != 0;
@@ -210,10 +216,8 @@ void registrarEco(unsigned int duracao, unsigned long agora) {
   } else {
     livres[rota] = 0; // Histerese ou eco curto demais: mantém a presença anterior.
   }
-  if (estavaOcupada != ((presentes & bitRota) != 0) && !aguardandoGrupo) {
-    mudouUs = agora;
-    aguardandoGrupo = true;
-  }
+  // Assim que o estado muda, usa a leitura mais recente de cada rota.
+  if (estavaOcupada != ((presentes & bitRota) != 0)) atualizarIndicador();
   faseEco = 0;
   rota = (rota + 1) % NUM_ROTAS;
 }
@@ -225,7 +229,7 @@ void lerSensores(unsigned long agora) {
     const bool livreParaDisparar = digitalRead(ECHO[rota]) == LOW;
     disparoUs = micros();
     if (!livreParaDisparar) {
-      registrarEco(0, disparoUs);
+      registrarEco(0);
       return;
     }
     digitalWrite(TRIG[rota], HIGH);
@@ -236,7 +240,7 @@ void lerSensores(unsigned long agora) {
   }
 
   if (agora - disparoUs >= ECO_LIMITE_US) {
-    registrarEco(0, agora);
+    registrarEco(0);
     return;
   }
   const bool alto = digitalRead(ECHO[rota]) == HIGH;
@@ -244,21 +248,8 @@ void lerSensores(unsigned long agora) {
     subidaUs = agora;
     faseEco = 2;
   } else if (faseEco == 2 && !alto) {
-    registrarEco((unsigned int)(agora - subidaUs), agora);
+    registrarEco((unsigned int)(agora - subidaUs));
   }
-}
-
-void decidir(unsigned long agora) {
-  if (!aguardandoGrupo || agora - mudouUs < GRUPO_US) return;
-  aguardandoGrupo = false;
-  if (presentes == 0) return; // Ao terminar a passagem, conserva o último comando.
-  int destino = -1;
-  if ((presentes & (presentes - 1)) == 0) {
-    for (byte i = 0; i < NUM_ROTAS; ++i) {
-      if (presentes == (1 << i)) destino = i;
-    }
-  }
-  if (destino != indicado) mostrarRota(destino);
 }
 
 void diagnostico() {
@@ -295,11 +286,8 @@ void setup() {
 
 void loop() {
   lerSensores(micros());
-  // Fora do pulso de eco, a conversão para texto não prejudica a medição.
-  if (faseEco == 0) {
-    decidir(micros());
-    diagnostico();
-  }
+  // Deixa margem de execução antes do próximo disparo para o diagnóstico.
+  if (faseEco == 0 && micros() - disparoUs < SLOT_US - 1600UL) diagnostico();
 }
 ```
 <!-- /sketch -->
@@ -333,9 +321,8 @@ Mesmos sensores em D2/D3, D4/D5 e D6/D7. O servo vira três LEDs com resistor de
 const byte TRIG[] = {2, 4, 6};
 const byte ECHO[] = {3, 5, 7};
 const byte NUM_ROTAS = 3;
-const unsigned long SLOT_US = 22000UL;      // Cada módulo dispara a cada 66 ms.
+const unsigned long SLOT_US = 20100UL;      // Três slots dão 60,3 ms por HC-SR04.
 const unsigned long ECO_LIMITE_US = 3000UL; // Alcance útil de bancada de cerca de 48 cm.
-const unsigned long GRUPO_US = 47000UL;     // Confere as outras duas rotas antes de decidir.
 const unsigned int ECO_MIN_US = 116;        // Cerca de 2 cm.
 const unsigned int ENTRADA_US = 580;        // 10 cm.
 const unsigned int SAIDA_US = 696;          // 12 cm.
@@ -358,9 +345,7 @@ unsigned int ultimoEco[NUM_ROTAS] = {};
 unsigned int passagens[NUM_ROTAS] = {};
 unsigned long disparoUs = 0;
 unsigned long subidaUs = 0;
-unsigned long mudouUs = 0;
 unsigned long ultimaSerialMs = 0;
-bool aguardandoGrupo = false;
 int indicado = -1;
 
 void mostrarRota(int rotaEscolhida) {
@@ -374,7 +359,16 @@ void mostrarRota(int rotaEscolhida) {
 #endif
 }
 
-void registrarEco(unsigned int duracao, unsigned long agora) {
+void atualizarIndicador() {
+  if (presentes == 0) return; // Sem passagem, conserva a última indicação.
+  int destino = -1;
+  for (byte i = 0; i < NUM_ROTAS; ++i) {
+    if (presentes == (1 << i)) destino = i;
+  }
+  if (destino != indicado) mostrarRota(destino);
+}
+
+void registrarEco(unsigned int duracao) {
   ultimoEco[rota] = duracao;
   const byte bitRota = 1 << rota;
   const bool estavaOcupada = (presentes & bitRota) != 0;
@@ -388,10 +382,8 @@ void registrarEco(unsigned int duracao, unsigned long agora) {
   } else {
     livres[rota] = 0; // Histerese ou eco curto demais: mantém a presença anterior.
   }
-  if (estavaOcupada != ((presentes & bitRota) != 0) && !aguardandoGrupo) {
-    mudouUs = agora;
-    aguardandoGrupo = true;
-  }
+  // Assim que o estado muda, usa a leitura mais recente de cada rota.
+  if (estavaOcupada != ((presentes & bitRota) != 0)) atualizarIndicador();
   faseEco = 0;
   rota = (rota + 1) % NUM_ROTAS;
 }
@@ -403,7 +395,7 @@ void lerSensores(unsigned long agora) {
     const bool livreParaDisparar = digitalRead(ECHO[rota]) == LOW;
     disparoUs = micros();
     if (!livreParaDisparar) {
-      registrarEco(0, disparoUs);
+      registrarEco(0);
       return;
     }
     digitalWrite(TRIG[rota], HIGH);
@@ -414,7 +406,7 @@ void lerSensores(unsigned long agora) {
   }
 
   if (agora - disparoUs >= ECO_LIMITE_US) {
-    registrarEco(0, agora);
+    registrarEco(0);
     return;
   }
   const bool alto = digitalRead(ECHO[rota]) == HIGH;
@@ -422,21 +414,8 @@ void lerSensores(unsigned long agora) {
     subidaUs = agora;
     faseEco = 2;
   } else if (faseEco == 2 && !alto) {
-    registrarEco((unsigned int)(agora - subidaUs), agora);
+    registrarEco((unsigned int)(agora - subidaUs));
   }
-}
-
-void decidir(unsigned long agora) {
-  if (!aguardandoGrupo || agora - mudouUs < GRUPO_US) return;
-  aguardandoGrupo = false;
-  if (presentes == 0) return; // Ao terminar a passagem, conserva o último comando.
-  int destino = -1;
-  if ((presentes & (presentes - 1)) == 0) {
-    for (byte i = 0; i < NUM_ROTAS; ++i) {
-      if (presentes == (1 << i)) destino = i;
-    }
-  }
-  if (destino != indicado) mostrarRota(destino);
 }
 
 void diagnostico() {
@@ -473,11 +452,8 @@ void setup() {
 
 void loop() {
   lerSensores(micros());
-  // Fora do pulso de eco, a conversão para texto não prejudica a medição.
-  if (faseEco == 0) {
-    decidir(micros());
-    diagnostico();
-  }
+  // Deixa margem de execução antes do próximo disparo para o diagnóstico.
+  if (faseEco == 0 && micros() - disparoUs < SLOT_US - 1600UL) diagnostico();
 }
 ```
 <!-- /sketch -->
@@ -511,9 +487,8 @@ Mesma fiação da versão sem motor. O programa fica gravado na placa e roda soz
 const byte TRIG[] = {2, 4, 6};
 const byte ECHO[] = {3, 5, 7};
 const byte NUM_ROTAS = 3;
-const unsigned long SLOT_US = 22000UL;      // Cada módulo dispara a cada 66 ms.
+const unsigned long SLOT_US = 20100UL;      // Três slots dão 60,3 ms por HC-SR04.
 const unsigned long ECO_LIMITE_US = 3000UL; // Alcance útil de bancada de cerca de 48 cm.
-const unsigned long GRUPO_US = 47000UL;     // Confere as outras duas rotas antes de decidir.
 const unsigned int ECO_MIN_US = 116;        // Cerca de 2 cm.
 const unsigned int ENTRADA_US = 580;        // 10 cm.
 const unsigned int SAIDA_US = 696;          // 12 cm.
@@ -536,9 +511,7 @@ unsigned int ultimoEco[NUM_ROTAS] = {};
 unsigned int passagens[NUM_ROTAS] = {};
 unsigned long disparoUs = 0;
 unsigned long subidaUs = 0;
-unsigned long mudouUs = 0;
 unsigned long ultimaSerialMs = 0;
-bool aguardandoGrupo = false;
 int indicado = -1;
 
 void mostrarRota(int rotaEscolhida) {
@@ -552,7 +525,16 @@ void mostrarRota(int rotaEscolhida) {
 #endif
 }
 
-void registrarEco(unsigned int duracao, unsigned long agora) {
+void atualizarIndicador() {
+  if (presentes == 0) return; // Sem passagem, conserva a última indicação.
+  int destino = -1;
+  for (byte i = 0; i < NUM_ROTAS; ++i) {
+    if (presentes == (1 << i)) destino = i;
+  }
+  if (destino != indicado) mostrarRota(destino);
+}
+
+void registrarEco(unsigned int duracao) {
   ultimoEco[rota] = duracao;
   const byte bitRota = 1 << rota;
   const bool estavaOcupada = (presentes & bitRota) != 0;
@@ -566,10 +548,8 @@ void registrarEco(unsigned int duracao, unsigned long agora) {
   } else {
     livres[rota] = 0; // Histerese ou eco curto demais: mantém a presença anterior.
   }
-  if (estavaOcupada != ((presentes & bitRota) != 0) && !aguardandoGrupo) {
-    mudouUs = agora;
-    aguardandoGrupo = true;
-  }
+  // Assim que o estado muda, usa a leitura mais recente de cada rota.
+  if (estavaOcupada != ((presentes & bitRota) != 0)) atualizarIndicador();
   faseEco = 0;
   rota = (rota + 1) % NUM_ROTAS;
 }
@@ -581,7 +561,7 @@ void lerSensores(unsigned long agora) {
     const bool livreParaDisparar = digitalRead(ECHO[rota]) == LOW;
     disparoUs = micros();
     if (!livreParaDisparar) {
-      registrarEco(0, disparoUs);
+      registrarEco(0);
       return;
     }
     digitalWrite(TRIG[rota], HIGH);
@@ -592,7 +572,7 @@ void lerSensores(unsigned long agora) {
   }
 
   if (agora - disparoUs >= ECO_LIMITE_US) {
-    registrarEco(0, agora);
+    registrarEco(0);
     return;
   }
   const bool alto = digitalRead(ECHO[rota]) == HIGH;
@@ -600,21 +580,8 @@ void lerSensores(unsigned long agora) {
     subidaUs = agora;
     faseEco = 2;
   } else if (faseEco == 2 && !alto) {
-    registrarEco((unsigned int)(agora - subidaUs), agora);
+    registrarEco((unsigned int)(agora - subidaUs));
   }
-}
-
-void decidir(unsigned long agora) {
-  if (!aguardandoGrupo || agora - mudouUs < GRUPO_US) return;
-  aguardandoGrupo = false;
-  if (presentes == 0) return; // Ao terminar a passagem, conserva o último comando.
-  int destino = -1;
-  if ((presentes & (presentes - 1)) == 0) {
-    for (byte i = 0; i < NUM_ROTAS; ++i) {
-      if (presentes == (1 << i)) destino = i;
-    }
-  }
-  if (destino != indicado) mostrarRota(destino);
 }
 
 void diagnostico() {
@@ -651,18 +618,15 @@ void setup() {
 
 void loop() {
   lerSensores(micros());
-  // Fora do pulso de eco, a conversão para texto não prejudica a medição.
-  if (faseEco == 0) {
-    decidir(micros());
-    diagnostico();
-  }
+  // Deixa margem de execução antes do próximo disparo para o diagnóstico.
+  if (faseEco == 0 && micros() - disparoUs < SLOT_US - 1600UL) diagnostico();
 }
 ```
 <!-- /sketch -->
 
 </details>
 
-As duas versões sem motor foram montadas e simuladas no Tinkercad em 06 e 07/12/2026 (cópias; o circuito de 18/11 ficou intacto). O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 66 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro. Gravação em placa real e ensaio físico pendentes. Detalhes, custos e autonomia em [arduino-ide/BussolaSemMotor/README.md](arduino-ide/BussolaSemMotor/README.md).
+As duas versões sem motor foram montadas e simuladas no Tinkercad em 06 e 07/12/2026 (cópias; o circuito de 18/11 ficou intacto). O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 60,3 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro. Gravação em placa real e ensaio físico pendentes. Detalhes, custos e autonomia em [arduino-ide/BussolaSemMotor/README.md](arduino-ide/BussolaSemMotor/README.md).
 
 ## Evidências e limites
 

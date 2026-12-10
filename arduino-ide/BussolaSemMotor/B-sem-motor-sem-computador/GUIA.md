@@ -10,7 +10,7 @@ A fiação dos sensores e dos LEDs é **idêntica à da variante A** (veja `../A
 
 ## O que o programa B acrescenta
 
-O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 66 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro.
+O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 60,3 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro.
 
 | Situação | O que se vê |
 |---|---|

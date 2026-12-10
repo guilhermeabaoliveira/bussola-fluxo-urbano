@@ -13,7 +13,7 @@ Revisão de 06/12/2026. Duas montagens **adicionais** da maquete de três sensor
 | [A-sem-motor/](A-sem-motor/GUIA.md) | Servo trocado por 3 LEDs, um por rota | LED da rota vencedora aceso | USB do computador (gravar e ler a Serial) |
 | [B-sem-motor-sem-computador/](B-sem-motor-sem-computador/GUIA.md) | Mesma montagem, programa autônomo para o evento | Igual à A, mais avisos de partida, espera e falha | Power bank no USB; reserva com 6 pilhas AA no P4 |
 
-O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 66 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro.
+O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 60,3 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro.
 
 ## 1. Qual era o motor caro?
 

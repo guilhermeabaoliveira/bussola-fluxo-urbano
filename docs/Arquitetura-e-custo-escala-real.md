@@ -87,6 +87,8 @@ Para usar sensores externos integrados, trocar a linha dos radares e retirar som
 
 ## OPEX e operação em rede
 
+Veja o [cenário de telemetria para 10, 100 e 500 passagens cobertas](Rede-IoT-Recife.md).
+
 Modelo paramétrico, sem assumir tarifa ou plano: consumo médio do ponto 15–35 W → 10,8–25,2 kWh/mês em 30 dias. OPEX de energia = esse valor × tarifa local R$/kWh. Medir o consumo real; a fonte 60 W não implica 60 W constantes. Apenas como cenário, tarifa R$ 1/kWh produz R$ 10,80–25,20/mês.
 
 Reserva de manutenção 4–8% do CAPEX físico/ano → R$ 359,80–1.624,52/ano por ponto; é provisão de planejamento, não taxa de falhas observada. Abrange inspeção/limpeza/verificação do indicador; vandalismo e reposições extraordinárias podem ultrapassá-la.
