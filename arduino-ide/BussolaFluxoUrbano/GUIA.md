@@ -23,8 +23,8 @@ O SG90 é o único atuador desta montagem. No ensaio do SR2, o USB da UNO pode f
 
 Cada HC-SR04 dispara aproximadamente a cada 60,3 ms, com 20,1 ms entre canais. O ECHO é lido sem bloquear e o indicador muda assim que uma leitura altera o estado. Uma rota presente comanda A (40°), B (90°) ou C (140°). Duas ou três presenças comandam 15°, posição neutra. Sem presença, conserva-se o último comando.
 
-1. Alinhe os três HC-SR04 e use o mesmo alvo plano em cada passagem. Teste a 6, 8 e 10 cm. Recuar a pelo menos 12 cm ou sair da faixa por duas leituras rearma a rota.
-2. Abra a Serial a 9600 baud. Compare os três valores de \`eco_us\` e os contadores \`total\`. A máscara \`P=7\` indica as três rotas ocupadas e \`D=N\` indica neutro.
+1. Alinhe os três HC-SR04 e use o mesmo alvo plano em cada passagem. Teste a 6–8 cm. O sensor registra a entrada até cerca de 9 cm. Duas leituras a partir de 9,7 cm ou sem eco rearmam a rota.
+2. Abra a Serial a 9600 baud. Compare os três valores de \`eco_us\` e os contadores \`total\`. A máscara \`P=7\` indica as três rotas ocupadas e \`D=N\` indica neutro. `ang` mostra o ângulo comandado no D9.
 3. Se um módulo apresentar eco baixo, repita na mesma distância e troque só esse módulo com o de outra rota. Se a diferença acompanhar o sensor, verifique orientação, alvo e o módulo. Se ficar na rota, verifique alimentação, GND, cabos e pinagem.
 4. Em emulação do binário da UNO, o mesmo instante em relação ao ciclo de cada sensor deu diferença inferior a 0,02 ms na saída de LEDs. A saída variou de 1 a 61 ms entre as fases do ciclo. No SG90, o próximo pulso PWM acrescenta uma fase própria. Os pontos ensaiados deram cerca de 6–77 ms até o pulso de destino. Com três alvos simultâneos, observamos o neutro em cerca de 19 ms no caso ensaiado.
 

@@ -8,8 +8,9 @@ const byte NUM_ROTAS = 3;
 const unsigned long SLOT_US = 20100UL;      // Três slots dão 60,3 ms por HC-SR04.
 const unsigned long ECO_LIMITE_US = 3000UL; // Alcance útil de bancada de cerca de 48 cm.
 const unsigned int ECO_MIN_US = 116;        // Cerca de 2 cm.
-const unsigned int ENTRADA_US = 580;        // 10 cm.
-const unsigned int SAIDA_US = 696;          // 12 cm.
+// Na maquete, o eco de fundo observado ficou perto de 600–632 us.
+const unsigned int ENTRADA_US = 520;        // Cerca de 9 cm.
+const unsigned int SAIDA_US = 560;          // Cerca de 9,7 cm, antes do fundo.
 const byte AMOSTRAS_LIVRES = 2;
 
 const byte PINO_SERVO = 9;
@@ -28,9 +29,13 @@ unsigned long subidaUs = 0;
 unsigned long ultimaSerialMs = 0;
 int indicado = -1;
 
+byte anguloDaRota(int rotaEscolhida) {
+  return rotaEscolhida < 0 ? POSICAO_NEUTRA : ANGULOS[rotaEscolhida];
+}
+
 void mostrarRota(int rotaEscolhida) {
   indicado = rotaEscolhida;
-  ponteiro.write(rotaEscolhida < 0 ? POSICAO_NEUTRA : ANGULOS[rotaEscolhida]);
+  ponteiro.write(anguloDaRota(rotaEscolhida));
 }
 
 void atualizarIndicador() {
@@ -96,11 +101,12 @@ void diagnostico() {
   const unsigned long agora = millis();
   if (agora - ultimaSerialMs < 250UL) return;
   // Só transmite se a linha inteira couber no buffer. Não espera a Serial.
-  char linha[56];
-  const int n = snprintf(linha, sizeof linha, "eco_us=%u,%u,%u total=%u,%u,%u P=%u D=%c\n",
+  char linha[64];
+  const int n = snprintf(linha, sizeof linha, "eco_us=%u,%u,%u total=%u,%u,%u P=%u D=%c ang=%u\n",
                          ultimoEco[0], ultimoEco[1], ultimoEco[2],
                          passagens[0], passagens[1], passagens[2],
-                         (unsigned int)presentes, indicado < 0 ? 'N' : 'A' + indicado);
+                         (unsigned int)presentes, indicado < 0 ? 'N' : 'A' + indicado,
+                         (unsigned int)anguloDaRota(indicado));
   if (n > 0 && n < (int)sizeof linha && Serial.availableForWrite() >= n) {
     Serial.write((const uint8_t *)linha, n);
     ultimaSerialMs = agora;
