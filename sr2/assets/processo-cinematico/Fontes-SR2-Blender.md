@@ -8,3 +8,4 @@
 - Hi-Link LD6001C. Referência de um radar de 60 GHz para entradas e saídas em passagem sob teto. O modelo do filme é uma representação do módulo. [Hi-Link](https://www.hlktech.net/index.php?cateid=769&id=1311)
 - Maquete, desenhos, orientação A/B/C e vinil B01. Material do Grupo 12.
 - Newsreader e IBM Plex Sans. As mesmas famílias tipográficas usadas no Atlas.
+- Rosa dos ventos de Cícero Dias, sombrinha do frevo e logotipo da ARIES. Referências visuais fornecidas pela equipe para a passagem à modelagem. [ARIES](https://aries.org.br/)

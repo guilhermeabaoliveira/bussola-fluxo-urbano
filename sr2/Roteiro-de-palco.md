@@ -30,7 +30,7 @@ Pedro · 30 s. Na pesquisa de campo do grupo, por volta das 23 h, iluminação e
 
 ### 04. Construção da ideia · 1:15–1:55
 
-Pedro · 40 s. 0–6 s: pesquisa e Praça San Martin. 6–11 s: Team Canvas e 6-3-5. 11–17 s: matriz de impacto e esforço. 17–23,67 s: Ivy, Guarddy, LidEye e Totem Compass. 23,67–28 s: Hi-Link LD6001C, radar serial de 60 GHz para contar entradas e saídas em passagem coberta, sem captar imagens. 28–40 s: modelagem da maquete, resposta do ponteiro, cabos e vinil com início na bússola e rotas A, B e C. A aplicação do radar em rua aberta precisa de validação.
+Pedro · 40 s. 0–6 s: pesquisa e Praça San Martin. 6–11 s: Team Canvas e 6-3-5. 11–17 s: matriz de impacto e esforço. 17–23,67 s: Ivy, Guarddy, LidEye e Totem Compass. 23,67–25,42 s: Hi-Link LD6001C, radar serial de 60 GHz para passagem coberta. 25,42–28 s: rosa dos ventos de Cícero Dias, sombrinha do frevo e logo da ARIES convergem no mostrador. 28–40 s: modelagem da maquete, resposta do ponteiro, cabos e vinil com início na bússola e rotas A, B e C. A aplicação do radar em rua aberta precisa de validação.
 
 ### 05. Possíveis soluções · 1:55–2:25
 
