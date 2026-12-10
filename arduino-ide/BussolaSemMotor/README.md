@@ -1,5 +1,7 @@
 # Bússola sem motor — variantes A e B
 
+**AV2:** a montagem atual usa três HC-SR04 e servo, com o Monitor Serial em 9600 baud. Consulte o [guia e o código do AV2](A-sem-motor/GUIA.md). O registro com LEDs abaixo corresponde à montagem alternativa.
+
 **A · sem motor:** três HC-SR04 e três LEDs; USB do computador para alimentação e diagnóstico Serial. **B · sem motor e sem computador:** a mesma fiação, com power bank no USB e sinalização de partida e falha. Em ambas, quem executa a decisão é o Arduino; a variante B não usa IA, câmera nem nuvem.
 
 **Programa e dados:** o sketch fica gravado na memória flash. As contagens e o estado da rota ficam na RAM e são reiniciados quando a placa desliga ou reinicia. O código atual não salva histórico em EEPROM ou cartão. O computador é necessário para gravar o programa e é opcional para acompanhar o Monitor Serial.

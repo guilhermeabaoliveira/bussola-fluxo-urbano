@@ -1,9 +1,6 @@
-// Grupo 12 — três HC-SR04 com o mesmo perfil de bancada, em tempo real.
-// D2/D3 = A, D4/D5 = B, D6/D7 = C. Serial: 115200 baud.
-#define SAIDA_SERVO 1
-#if SAIDA_SERVO
+// Grupo 12 — três HC-SR04 e servo SG90 no D9.
+// D2/D3 = A, D4/D5 = B, D6/D7 = C. Monitor Serial: 9600 baud.
 #include <Servo.h>
-#endif
 
 const byte TRIG[] = {2, 4, 6};
 const byte ECHO[] = {3, 5, 7};
@@ -15,14 +12,10 @@ const unsigned int ENTRADA_US = 580;        // 10 cm.
 const unsigned int SAIDA_US = 696;          // 12 cm.
 const byte AMOSTRAS_LIVRES = 2;
 
-#if SAIDA_SERVO
 const byte PINO_SERVO = 9;
 const byte ANGULOS[] = {40, 90, 140};
 const byte POSICAO_NEUTRA = 15; // Posição distinta de B (90°).
 Servo ponteiro;
-#else
-const byte LEDS[] = {9, 10, 11};
-#endif
 
 byte rota = 0;
 byte faseEco = 0; // 0: aguardando disparo, 1: aguardando subida, 2: aguardando descida.
@@ -37,13 +30,7 @@ int indicado = -1;
 
 void mostrarRota(int rotaEscolhida) {
   indicado = rotaEscolhida;
-#if SAIDA_SERVO
   ponteiro.write(rotaEscolhida < 0 ? POSICAO_NEUTRA : ANGULOS[rotaEscolhida]);
-#else
-  for (byte i = 0; i < NUM_ROTAS; ++i) {
-    digitalWrite(LEDS[i], rotaEscolhida == i ? HIGH : LOW);
-  }
-#endif
 }
 
 void atualizarIndicador() {
@@ -121,18 +108,13 @@ void diagnostico() {
 }
 
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(9600);
   for (byte i = 0; i < NUM_ROTAS; ++i) {
     pinMode(TRIG[i], OUTPUT);
     digitalWrite(TRIG[i], LOW);
     pinMode(ECHO[i], INPUT);
-#if !SAIDA_SERVO
-    pinMode(LEDS[i], OUTPUT);
-#endif
   }
-#if SAIDA_SERVO
   ponteiro.attach(PINO_SERVO);
-#endif
   mostrarRota(-1);
   disparoUs = micros() - SLOT_US;
 }

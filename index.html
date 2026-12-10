@@ -110,12 +110,9 @@ void loop() {
           <span role="status"></span>
         </div>
         <!-- sketch:BussolaFluxoUrbano -->
-<pre tabindex="0" aria-label="Código do sketch BussolaFluxoUrbano"><code id="codigo-BussolaFluxoUrbano">// Grupo 12 — três HC-SR04 com o mesmo perfil de bancada, em tempo real.
-// D2/D3 = A, D4/D5 = B, D6/D7 = C. Serial: 115200 baud.
-#define SAIDA_SERVO 1
-#if SAIDA_SERVO
+<pre tabindex="0" aria-label="Código do sketch BussolaFluxoUrbano"><code id="codigo-BussolaFluxoUrbano">// Grupo 12 — três HC-SR04 e servo SG90 no D9.
+// D2/D3 = A, D4/D5 = B, D6/D7 = C. Monitor Serial: 9600 baud.
 #include &lt;Servo.h&gt;
-#endif
 
 const byte TRIG[] = {2, 4, 6};
 const byte ECHO[] = {3, 5, 7};
@@ -127,14 +124,10 @@ const unsigned int ENTRADA_US = 580;        // 10 cm.
 const unsigned int SAIDA_US = 696;          // 12 cm.
 const byte AMOSTRAS_LIVRES = 2;
 
-#if SAIDA_SERVO
 const byte PINO_SERVO = 9;
 const byte ANGULOS[] = {40, 90, 140};
 const byte POSICAO_NEUTRA = 15; // Posição distinta de B (90°).
 Servo ponteiro;
-#else
-const byte LEDS[] = {9, 10, 11};
-#endif
 
 byte rota = 0;
 byte faseEco = 0; // 0: aguardando disparo, 1: aguardando subida, 2: aguardando descida.
@@ -149,13 +142,7 @@ int indicado = -1;
 
 void mostrarRota(int rotaEscolhida) {
   indicado = rotaEscolhida;
-#if SAIDA_SERVO
   ponteiro.write(rotaEscolhida &lt; 0 ? POSICAO_NEUTRA : ANGULOS[rotaEscolhida]);
-#else
-  for (byte i = 0; i &lt; NUM_ROTAS; ++i) {
-    digitalWrite(LEDS[i], rotaEscolhida == i ? HIGH : LOW);
-  }
-#endif
 }
 
 void atualizarIndicador() {
@@ -233,18 +220,13 @@ void diagnostico() {
 }
 
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(9600);
   for (byte i = 0; i &lt; NUM_ROTAS; ++i) {
     pinMode(TRIG[i], OUTPUT);
     digitalWrite(TRIG[i], LOW);
     pinMode(ECHO[i], INPUT);
-#if !SAIDA_SERVO
-    pinMode(LEDS[i], OUTPUT);
-#endif
   }
-#if SAIDA_SERVO
   ponteiro.attach(PINO_SERVO);
-#endif
   mostrarRota(-1);
   disparoUs = micros() - SLOT_US;
 }
@@ -265,24 +247,15 @@ void loop() {
     </nav>
   </article>
   <article class="arduino-practice" id="sem-motor" aria-labelledby="sem-motor-title">
-    <h3 id="sem-motor-title">Três sensores sem motor · LEDs no lugar do servo</h3>
-    <p><strong>Diferencial:</strong> três sensores e três LEDs, sem motor; alimentação pelo USB do computador. O Arduino faz a decisão; o computador permite gravar o sketch e acompanhar a Serial. Mesmos sensores em D2/D3, D4/D5 e D6/D7; LEDs com 300 Ω em D9/D10/D11. Sem fonte separada.</p>
-    <p>O programa fica na memória flash. As contagens ficam na RAM e reiniciam ao desligar ou reiniciar a placa. Não há IA nem gravação de histórico nesta versão.</p>
+    <h3 id="sem-motor-title">AV2 · três sensores e servo</h3>
+    <p>Três HC-SR04 e um servo SG90. Sensores A em D2/D3, B em D4/D5 e C em D6/D7. O sinal do servo vai ao D9. Conecte a UNO por USB e selecione 9600 baud no Monitor Serial.</p>
+    <p>Uma rota detectada comanda A (40°), B (90°) ou C (140°). Com duas ou três rotas ativas, o ponteiro vai ao neutro de 15°. Para o teste, aproxime um alvo plano a 6–8 cm.</p>
     <div class="sketch-grid">
       <div class="sketch-media">
         <figure>
-          <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.svg"><img src="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.svg" alt="Montagem AV2 com três sensores, três LEDs em D9 a D11 e Arduino UNO ligado ao computador por USB." width="1600" height="1060" loading="lazy"></a>
-          <figcaption>Diagrama do AV2. Amplie para conferir a pinagem e as ligações do Arduino. <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.png" download>Baixar PNG em alta resolução</a>.</figcaption>
+          <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.svg"><img src="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.svg" alt="Pinagem dos três HC-SR04 e do servo SG90 no D9." width="1600" height="1060" loading="lazy"></a>
+          <figcaption>Pinagem do AV2. <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.png" download>Baixar PNG em alta resolução</a>.</figcaption>
         </figure>
-        <details>
-          <summary>Ver captura original do Tinkercad</summary>
-          <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-Tinkercad-HD.png"><img src="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-Tinkercad-HD.png" alt="Captura original do circuito de três HC-SR04 e três LEDs no Tinkercad." loading="lazy"></a>
-        </details>
-        <details>
-          <summary>Ver mapa visual das 22 ligações</summary>
-          <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Mapa-de-ligacoes.svg"><img src="arduino-ide/BussolaSemMotor/A-sem-motor/Mapa-de-ligacoes.svg" alt="Vinte e duas ligações: sensores em D2 a D7, trilhos P+ e N−, LEDs em D9, D10 e D11 e catodos no GND." loading="lazy"></a>
-          <p><a href="arduino-ide/BussolaSemMotor/A-sem-motor/GUIA.md">Consultar guia da prática ↗</a></p>
-        </details>
       </div>
       <div class="sketch-code">
         <div class="sketch-toolbar">
@@ -291,12 +264,9 @@ void loop() {
           <span role="status"></span>
         </div>
         <!-- sketch:A-sem-motor -->
-<pre tabindex="0" aria-label="Código do sketch A-sem-motor"><code id="codigo-A-sem-motor">// Grupo 12 — três HC-SR04 com o mesmo perfil de bancada, em tempo real.
-// D2/D3 = A, D4/D5 = B, D6/D7 = C. Serial: 115200 baud.
-#define SAIDA_SERVO 0
-#if SAIDA_SERVO
+<pre tabindex="0" aria-label="Código do sketch A-sem-motor"><code id="codigo-A-sem-motor">// Grupo 12 — três HC-SR04 e servo SG90 no D9.
+// D2/D3 = A, D4/D5 = B, D6/D7 = C. Monitor Serial: 9600 baud.
 #include &lt;Servo.h&gt;
-#endif
 
 const byte TRIG[] = {2, 4, 6};
 const byte ECHO[] = {3, 5, 7};
@@ -308,14 +278,10 @@ const unsigned int ENTRADA_US = 580;        // 10 cm.
 const unsigned int SAIDA_US = 696;          // 12 cm.
 const byte AMOSTRAS_LIVRES = 2;
 
-#if SAIDA_SERVO
 const byte PINO_SERVO = 9;
 const byte ANGULOS[] = {40, 90, 140};
 const byte POSICAO_NEUTRA = 15; // Posição distinta de B (90°).
 Servo ponteiro;
-#else
-const byte LEDS[] = {9, 10, 11};
-#endif
 
 byte rota = 0;
 byte faseEco = 0; // 0: aguardando disparo, 1: aguardando subida, 2: aguardando descida.
@@ -330,13 +296,7 @@ int indicado = -1;
 
 void mostrarRota(int rotaEscolhida) {
   indicado = rotaEscolhida;
-#if SAIDA_SERVO
   ponteiro.write(rotaEscolhida &lt; 0 ? POSICAO_NEUTRA : ANGULOS[rotaEscolhida]);
-#else
-  for (byte i = 0; i &lt; NUM_ROTAS; ++i) {
-    digitalWrite(LEDS[i], rotaEscolhida == i ? HIGH : LOW);
-  }
-#endif
 }
 
 void atualizarIndicador() {
@@ -414,18 +374,13 @@ void diagnostico() {
 }
 
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(9600);
   for (byte i = 0; i &lt; NUM_ROTAS; ++i) {
     pinMode(TRIG[i], OUTPUT);
     digitalWrite(TRIG[i], LOW);
     pinMode(ECHO[i], INPUT);
-#if !SAIDA_SERVO
-    pinMode(LEDS[i], OUTPUT);
-#endif
   }
-#if SAIDA_SERVO
   ponteiro.attach(PINO_SERVO);
-#endif
   mostrarRota(-1);
   disparoUs = micros() - SLOT_US;
 }
@@ -439,10 +394,10 @@ void loop() {
 <!-- /sketch -->
       </div>
     </div>
-    <nav class="sketch-links" aria-label="Arquivos de Três sensores sem motor · LEDs no lugar do servo">
+    <nav class="sketch-links" aria-label="Arquivos da montagem AV2 com servo">
       <a class="secondary" href="arduino-ide/BussolaSemMotor/A-sem-motor/A-sem-motor.ino" download>Baixar .ino <span aria-hidden="true">↓</span></a>
       <a class="secondary" href="arduino-ide/BussolaSemMotor/A-sem-motor/index.html">Mapa e guia da prática <span aria-hidden="true">↗</span></a>
-      <a class="secondary" href="https://www.tinkercad.com/things/45OkR0UliSD/editel">Abrir Tinkercad <span aria-hidden="true">↗</span></a>
+      <a class="secondary" href="https://www.tinkercad.com/things/2YuvWpiERtR/editel">Abrir Tinkercad <span aria-hidden="true">↗</span></a>
     </nav>
   </article>
   <article class="arduino-practice" id="sem-computador" aria-labelledby="sem-computador-title">
@@ -452,8 +407,8 @@ void loop() {
     <div class="sketch-grid">
       <div class="sketch-media">
         <figure>
-          <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-MostraTec-HD.svg"><img src="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-MostraTec-HD.svg" alt="Montagem MostraTec com três sensores, três LEDs em D9 a D11, power bank de 5 V e programa gravado no Arduino UNO." width="1600" height="1060" loading="lazy"></a>
-          <figcaption>Diagrama da MostraTec. Amplie para conferir a alimentação pelo power bank e a pinagem. <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-MostraTec-HD.png" download>Baixar PNG em alta resolução</a>.</figcaption>
+          <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-MostraTec-HD.svg"><img src="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-MostraTec-HD.svg" alt="Variante com LEDs em D9 a D11 e alimentação por power bank." width="1600" height="1060" loading="lazy"></a>
+          <figcaption>Diagrama da variante com LEDs e power bank. <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-MostraTec-HD.png" download>Baixar PNG em alta resolução</a>.</figcaption>
         </figure>
         <details>
           <summary>Ver captura original do Tinkercad</summary>
