@@ -26,7 +26,7 @@ Cada HC-SR04 dispara no mesmo ritmo, aproximadamente a cada 66 ms, com 22 ms ent
 3. Se um módulo apresentar eco baixo, repita na mesma distância e troque só esse módulo com o de outra rota. Se a diferença acompanhar o sensor, verifique orientação, alvo e o módulo. Se ficar na rota, verifique alimentação, GND, cabos e pinagem.
 4. O comando de D9 foi conferido em emulação do binário AVR. Os seis casos de disparo distribuídos pelo ciclo deram 60–123 ms até a atualização do sinal. A montagem física e a resposta mecânica precisam de ensaio na bancada.
 
-A cópia MostraTec no Tinkercad é da revisão anterior. Na configuração do simulador, o SG90 pode receber 5 V no trilho da UNO e compartilhar o GND. Para a maquete física, use as duas saídas do power bank conforme o diagrama. [Cópia MostraTec no Tinkercad](https://www.tinkercad.com/things/5Hztxkx20sU/editel)
+A cópia MostraTec foi reaberta com o sketch novo, SG90 no trilho de 5 V da UNO e GND comum. Com B sozinha, o Monitor Serial registrou P=2 D=B. Com os três alvos próximos, registrou P=7 D=N e o servo voltou ao repouso. O sketch comanda 15° no neutro. O braço virtual ficou perto de 18° no desenho do simulador. Para a maquete física, use as duas saídas do power bank conforme o diagrama. [Cópia MostraTec no Tinkercad](https://www.tinkercad.com/things/2YuvWpiERtR/editel)
 
 ## Arduino e bateria
 

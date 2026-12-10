@@ -62,7 +62,7 @@ Os três HC-SR04 usam 5 V e GND da UNO. O servo usa fonte regulada externa de 5 
 | Prática | Montagem e material de estudo | Simulação |
 |---|---|---|
 | Uma unidade | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/TesteHCSR04/) | [Abrir Tinkercad](https://www.tinkercad.com/things/9I4VWpiVhHj/editel) |
-| Três unidades e servo | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaFluxoUrbano/) | [Abrir Tinkercad](https://www.tinkercad.com/things/5Hztxkx20sU/editel) |
+| Três unidades e servo | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaFluxoUrbano/) | [Abrir Tinkercad](https://www.tinkercad.com/things/2YuvWpiERtR/editel) |
 | Três unidades e LEDs, sem motor | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaSemMotor/A-sem-motor/) | [Abrir Tinkercad](https://www.tinkercad.com/things/45OkR0UliSD/editel) |
 | Alternativa com LEDs e power bank | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/) | [Abrir Tinkercad](https://www.tinkercad.com/things/hmuALp1Ltpg/editel) |
 
@@ -138,7 +138,7 @@ Cada HC-SR04 dispara no mesmo ritmo, aproximadamente a cada 66 ms, com 22 ms ent
 
 [Captura original do Tinkercad](arduino-ide/BussolaFluxoUrbano/Montagem-exportada-Tinkercad.png) · [Diagrama de ligações](arduino-ide/BussolaFluxoUrbano/Vista-de-montagem.svg)
 
-[Mapa das 18 ligações](arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg) · [Abrir sketch .ino](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/5Hztxkx20sU/editel)
+[Mapa das 18 ligações](arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg) · [Abrir sketch .ino](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/2YuvWpiERtR/editel)
 
 <details>
 <summary>Código completo de BussolaFluxoUrbano.ino</summary>
