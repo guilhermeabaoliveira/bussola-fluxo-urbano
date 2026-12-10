@@ -50,14 +50,16 @@ Abra `http://127.0.0.1:8767/`. O servidor fica restrito ao próprio computador. 
 
 ## Montagem Arduino
 
+[Baixar os três sketches e diagramas da versão atual](https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano/releases/tag/arduino-uno-2026-12-10). Extraia o ZIP e abra o sketch desejado na Arduino IDE.
+
 | Componente | Pinos na UNO | Identificação no sketch |
 |---|---|---|
 | HC-SR04 · rota A | TRIG D2 / ECHO D3 | `TRIG[0]` / `ECHO[0]` |
 | HC-SR04 · rota B | TRIG D4 / ECHO D5 | `TRIG[1]` / `ECHO[1]` |
 | HC-SR04 · rota C | TRIG D6 / ECHO D7 | `TRIG[2]` / `ECHO[2]` |
-| Servo do ponteiro | Sinal D9 | `SERVO_PIN` |
+| Servo do ponteiro | Sinal D9 | `PINO_SERVO` |
 
-Os três HC-SR04 usam 5 V e GND da UNO. O servo usa fonte regulada externa de 5 V, com GND comum e positivos separados. O [mapa de montagem](docs/montagem.md) identifica cada fio e seu contato na protoboard.
+Os três HC-SR04 usam 5 V e GND da UNO. Na simulação atual com SG90, o servo usa o trilho de 5 V da UNO e GND comum. Na MostraTec, o mesmo power bank de 5 V alimenta a UNO e o servo por duas saídas USB, com GND comum. [Diagrama da montagem portátil](arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg)
 
 | Prática | Montagem e material de estudo | Simulação |
 |---|---|---|
@@ -125,7 +127,7 @@ void loop() {
 
 ### Três sensores e servo · SR2 e MostraTec
 
-A usa D2/D3, B usa D4/D5 e C usa D6/D7. O SG90 move o ponteiro com o sinal no D9 e uma fonte de 5 V com GND comum. Na MostraTec a UNO roda o mesmo sketch gravado em sua memória flash, com alimentação USB pelo power bank. Passagens simultâneas mantêm a última indicação.
+A usa D2/D3, B usa D4/D5 e C usa D6/D7. O SG90 move o ponteiro com o sinal no D9. Na MostraTec, a UNO executa o sketch gravado em sua memória flash assim que recebe alimentação pelo power bank.
 
 [Ligação do servo e do power bank](arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg) · [Como gravar e ensaiar](arduino-ide/BussolaFluxoUrbano/GUIA.md)
 
@@ -134,7 +136,7 @@ Cada HC-SR04 dispara aproximadamente a cada 60,3 ms, com 20,1 ms entre canais. O
 
 [![Montagem original do Tinkercad em alta resolução: três HC-SR04, UNO, servo e alimentação separada](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.png)](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg)
 
-*Montagem do editor Tinkercad em 3200 px de largura. Clique para abrir o original vetorial ampliável e conferir os detalhes dos componentes e fios.*
+*Registro ampliável da montagem de 18/11. A ligação atual está no diagrama da MostraTec e na cópia atual do Tinkercad.*
 
 [Captura original do Tinkercad](arduino-ide/BussolaFluxoUrbano/Montagem-exportada-Tinkercad.png) · [Diagrama de ligações](arduino-ide/BussolaFluxoUrbano/Vista-de-montagem.svg)
 
@@ -626,7 +628,7 @@ void loop() {
 
 </details>
 
-As duas versões sem motor foram montadas e simuladas no Tinkercad em 06 e 07/12/2026 (cópias; o circuito de 18/11 ficou intacto). O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 60,3 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro. Gravação em placa real e ensaio físico pendentes. Detalhes, custos e autonomia em [arduino-ide/BussolaSemMotor/README.md](arduino-ide/BussolaSemMotor/README.md).
+Os sketches das duas montagens com LEDs foram atualizados no Tinkercad em 10/12/2026. Em ambas, o novo programa rodou em simulação e continuou no editor após reabrir o circuito. O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 60,3 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro. Gravação em placa real e ensaio físico pendentes. Detalhes, custos e autonomia em [arduino-ide/BussolaSemMotor/README.md](arduino-ide/BussolaSemMotor/README.md).
 
 ## Evidências e limites
 

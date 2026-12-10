@@ -77,7 +77,9 @@ Um power bank de **10 000 mAh** (células de 3,7 V, cerca de 37 Wh) entrega na p
 
 Bateria de 9 V no P4: **não recomendada para a tarde inteira**. Uma bateria alcalina de 9 V tem algumas centenas de mAh, e o regulador linear da UNO puxa os mesmos ~80 a 130 mA, o que dá poucas horas. É uma estimativa sem datasheet conferido nesta sessão. Seis pilhas AA em série (9 V) têm várias vezes essa capacidade.
 
-## 6. Tinkercad (montado e simulado em 06/12/2026)
+## 6. Tinkercad
+
+Em 10/12/2026, as montagens A e B receberam os sketches de 60,3 ms por sensor. Ambas rodaram e exibiram `P=0 D=N` no Monitor Serial com as rotas livres. O código continuou salvo após reabrir. As capturas e os eventos da tabela abaixo registram os ensaios iniciais de dezembro.
 
 Os dois circuitos foram montados no Tinkercad a partir de **cópias** do circuito de 3 sensores de 18/11. O original `b0Wd2hCfCxH` não foi alterado.
 
