@@ -52,7 +52,10 @@ Abra `http://127.0.0.1:8767/`. O servidor fica restrito ao próprio computador. 
 
 [Baixar os três sketches e diagramas da versão atual](https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano/releases/tag/arduino-uno-2026-12-10). Extraia o ZIP e abra o sketch desejado na Arduino IDE.
 
-[Diagrama AV2 · Arduino no USB do computador](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.svg) · [Diagrama MostraTec · power bank no USB](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-MostraTec-HD.svg)
+| Montagem | Código Arduino | Imagem |
+| --- | --- | --- |
+| AV2 · USB do computador | [Sketch .ino](arduino-ide/BussolaSemMotor/A-sem-motor/A-sem-motor.ino) | [PNG 3200 × 2120](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.png) · [SVG ampliável](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.svg) |
+| MostraTec · power bank | [Sketch .ino](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/B-sem-motor-sem-computador.ino) | [PNG 3200 × 2120](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-MostraTec-HD.png) · [SVG ampliável](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-MostraTec-HD.svg) |
 
 | Componente | Pinos na UNO | Identificação no sketch |
 |---|---|---|
