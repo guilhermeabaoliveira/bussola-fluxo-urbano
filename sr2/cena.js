@@ -360,10 +360,10 @@ export function createScene(canvas, opts = {}) {
     g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 3;
     for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, r1 = i % 6 ? 480 : 462; g.beginPath(); g.moveTo(c + Math.sin(a) * r1, c - Math.cos(a) * r1); g.lineTo(c + Math.sin(a) * 498, c - Math.cos(a) * 498); g.stroke(); }
     if (roseImg) g.drawImage(roseImg, c - 350, c - 350, 700, 700);
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 104px "IBM Plex Sans", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 104px Montserrat, sans-serif';
     ROUTES.forEach((r, i) => { const radius = i === 1 ? 337 : 381, x = c + Math.sin(dialAngles[i]) * radius, y = c - Math.cos(dialAngles[i]) * radius; g.fillStyle = '#f5e8d0'; g.fillText(r.k, x, y); });
     dialTex.needsUpdate = true; }
-  const labelFont = document.fonts.load('700 50px "IBM Plex Sans"', 'ROTA ABC').catch(() => []);
+  const labelFont = document.fonts.load('700 50px Montserrat', 'ROTA ABC').catch(() => []);
   { const img = new Image(); img.onload = () => { roseImg = img; labelFont.then(drawDial); }; img.src = opts.rose || 'assets/rosa.png'; }
 
   const pool = Array.from({ length: 6 }, (_, i) => { const p = makePerson(i === 3); p.g.visible = false; scene.add(p.g); return p; });
@@ -376,7 +376,7 @@ export function createScene(canvas, opts = {}) {
   const svRoot = new THREE.Group(); scene.add(svRoot);
   const labelTex = (txt, col) => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
     g.fillStyle = 'rgba(8,12,14,.82)'; g.fillRect(0, 22, 512, 84); g.fillStyle = col; g.fillRect(0, 22, 10, 84);
-    g.font = '700 50px "IBM Plex Sans", sans-serif'; g.fillStyle = '#f4f1ea'; g.textBaseline = 'middle'; g.fillText(txt, 30, 66); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+    g.font = '700 50px Montserrat, sans-serif'; g.fillStyle = '#f4f1ea'; g.textBaseline = 'middle'; g.fillText(txt, 30, 66, c.width - 60); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
   function svBox(w, h, l, col) { const m = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, l)), new THREE.LineBasicMaterial({ color: col, transparent: true, fog: false })); m.visible = false; return m; }
   const svObjs = [0, 1, 2].map(i => { const box = svBox(.62, 1.86, .62, 0x3ed68c), lab = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, fog: false }));
     lab.scale.set(1.6, .4, 1); lab.visible = false; const trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 40 }, () => V())), new THREE.LineBasicMaterial({ color: 0x3ed68c, transparent: true, fog: false }));
@@ -813,8 +813,8 @@ export function createScene(canvas, opts = {}) {
       const shell = new THREE.Mesh(new THREE.BoxGeometry(.46, .64, .065), lampHeadM); shell.position.y = 2.15; sign.add(shell);
       const c2 = document.createElement('canvas'); c2.width = 512; c2.height = 704; const x = c2.getContext('2d');
       x.fillStyle = '#f2efe6'; x.fillRect(0, 0, 512, 704); x.fillStyle = ROUTES[i].css; x.fillRect(0, 0, 512, 30); x.fillRect(0, 644, 512, 60);
-      x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#182322'; x.font = '600 60px "IBM Plex Sans", sans-serif'; x.fillText('ROTA', 256, 130);
-      x.font = '800 340px "IBM Plex Sans", sans-serif'; x.fillText(ROUTES[i].k, 256, 385);
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#182322'; x.font = '600 60px Montserrat, sans-serif'; x.fillText('ROTA', 256, 130);
+      x.font = '800 340px Montserrat, sans-serif'; x.fillText(ROUTES[i].k, 256, 385);
       const t = new THREE.CanvasTexture(c2); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(4, ren.capabilities.getMaxAnisotropy());
       const faceMat = new THREE.MeshBasicMaterial({ map: t });
       for (const side of [-1, 1]) { const face = new THREE.Mesh(new THREE.PlaneGeometry(.425, .6), faceMat); face.position.set(0, 2.15, side * .034); face.rotation.y = side < 0 ? Math.PI : 0; sign.add(face); }
