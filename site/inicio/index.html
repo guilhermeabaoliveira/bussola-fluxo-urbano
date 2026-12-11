@@ -10,7 +10,7 @@
 body{margin:0;line-height:1.5}
 </style>
 <link rel="stylesheet" href="../../aquarela.css">
-<link rel="stylesheet" href="abertura.css">
+<link rel="stylesheet" href="abertura.css?v=home-estatica">
 </head>
 <body>
 <main class="wrap">
@@ -22,37 +22,21 @@ body{margin:0;line-height:1.5}
     <div class="opening-art">
       <img src="../assets/maquete-colagem/f12.webp" width="960" height="608" alt="Maquete de MDF com as três rotas, colagens do Recife Antigo e o totem da Bússola" fetchpriority="high">
     </div>
-    <button class="opening-motion" type="button" hidden>Reproduzir abertura</button>
+
   </section>
 
-  <section class="presentation" aria-labelledby="maquete-title">
-    <div>
-      <h2 id="maquete-title">A maquete funcional</h2>
-      <p>Três rotas em MDF, sensores ultrassônicos e um ponteiro que responde a cada passagem demonstrada.</p>
-    </div>
-    <div class="presentation-links">
-      <a href="../../sr1/" target="_blank" rel="noopener">Histórico do projeto ↗</a>
-      <a href="../../atlas-3d/?colagem=1" target="_blank" rel="noopener">Atlas com colagem impressa ↗</a>
-    </div>
-  </section>
+  <nav class="presentation presentation-links" aria-label="Atalhos do projeto">
+    <a href="https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano" target="_blank" rel="noopener">Repositório do projeto no GitHub ↗</a>
+    <a href="../../sr2/" target="_blank" rel="noopener">Apresentação em render ↗</a>
+    <a href="https://sites.google.com/cesar.school/projetos-1-grupo-12/sr2?authuser=1" target="_blank" rel="noopener">Histórico do projeto ↗</a>
+    <a href="../../atlas-3d/?colagem=1" target="_blank" rel="noopener">Atlas com colagem impressa ↗</a>
+  </nav>
 
   <nav class="partes" aria-label="Visualizações da maquete">
     <a class="parte a" href="../../atlas-3d/" target="_blank" rel="noopener"><strong>Atlas 3D</strong><span>Componentes e ligações, com cada montagem selecionável.</span><em>Abrir Atlas ↗</em></a>
     <a class="parte b" href="../../atlas-mdf/" target="_blank" rel="noopener"><strong>Montagem MDF</strong><span>Peças de corte e encaixes em vista explodida.</span><em>Abrir montagem ↗</em></a>
     <a class="parte c" href="../../colagens-personalizadas/" target="_blank" rel="noopener"><strong>Colagens</strong><span>Artes do Recife Antigo aplicadas à maquete.</span><em>Abrir colagens ↗</em></a>
   </nav>
-  <a class="repository" href="https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano" target="_blank" rel="noopener noreferrer">Repositório do protótipo ↗</a>
-
-  <section class="presentation render-preview" id="render" aria-labelledby="render-title">
-    <div>
-      <h2 id="render-title">Apresentação em render</h2>
-      <p>Versão interativa do cenário urbano para revisão do grupo.</p>
-    </div>
-    <div class="presentation-links">
-      <a href="../../sr2/" target="_blank" rel="noopener">Abrir render em tela cheia ↗</a>
-    </div>
-  </section>
 </main>
-<script src="abertura.js" defer></script>
 </body>
 </html>

@@ -6,26 +6,15 @@
 .opening h1{font-size:clamp(3.125rem,6.25vw,6.1rem);margin:14px 0 0;max-width:11ch;line-height:.92;text-wrap:initial}
 .opening-art{position:relative;display:grid;place-items:center;margin-right:4%;filter:drop-shadow(3px 18px 16px #05090890)}
 .opening-art img{width:100%;height:auto;display:block}
-.opening-motion{position:absolute;z-index:2;bottom:14px;right:14px;min-height:44px;border:1px solid var(--aq-rule);border-radius:4px;background:var(--aq-panel);color:var(--aq-ink);font:inherit;padding:5px 13px;cursor:pointer}
-.opening-motion:hover{background:var(--aq-brush)}
-.is-playing .opening-copy{animation:letterpress 1.25s .1s both}
-.is-playing .opening-art{animation:pigment 2.7s cubic-bezier(.18,.69,.31,1) both}
-.is-paused :is(.opening-copy,.opening-art){animation-play-state:paused}
-@keyframes letterpress{from{opacity:.4;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes pigment{from{opacity:.32;transform:translate(3%,2%) scale(.96)}to{opacity:1;transform:none}}
 .presentation{margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:clamp(16px,3vw,32px);align-items:center;padding:clamp(16px,3vw,34px);border:1px solid;border-radius:8px}
 .presentation h2{font-size:clamp(1.65rem,3vw,2.5rem);margin:0}
 .presentation p{margin:8px 0 14px}
 .presentation a{display:inline-block;padding:11px 13px;border:1px solid;border-radius:4px;text-decoration:none;font-weight:600}
-.presentation-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
-.render-preview{margin-top:28px}
-.aq-site .render-preview .presentation-links a{background:var(--aq-accent);color:var(--aq-on);border-color:var(--aq-accent)}
-.aq-site .render-preview .presentation-links a:hover{background:#d2e7d5;color:#122219}
+.presentation.presentation-links{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;padding:12px}
 .partes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
 .parte{padding:clamp(15px,2.5vw,27px);display:grid;align-content:start;gap:7px;border:1px solid;border-top:3px solid;border-radius:7px;text-decoration:none}
 .partes .parte.a{border-top-color:#71927f}.partes .parte.b{border-top-color:#748c9e}.partes .parte.c{border-top-color:#927795}
 .parte strong{font-size:1.5rem}.parte em{font-style:normal;font-weight:600;margin-top:5px}
 .aq-site .partes .parte:hover{background:var(--aq-brush)}
-.repository{display:inline-block;margin-top:18px;text-underline-offset:4px}
-@media(max-width:650px){.wrap{padding:12px}.opening{grid-template-columns:1fr}.opening-copy{padding:23px 18px 0}.opening h1{font-size:clamp(2.7rem,10vw,4.2rem)}.opening-art{width:min(92%,400px);margin:0 auto 48px}.opening-motion{bottom:10px;right:10px}.presentation,.partes{grid-template-columns:1fr}.presentation-links{justify-content:flex-start}}
-@media(prefers-reduced-motion:reduce){.is-playing .opening-copy{animation:none}.is-playing .opening-art{animation-duration:.01s}}
+@media(max-width:650px){.wrap{padding:12px}.opening{grid-template-columns:1fr}.opening-copy{padding:23px 18px 0}.opening h1{font-size:clamp(2.7rem,10vw,4.2rem)}.opening-art{width:min(92%,400px);margin:0 auto 16px}.presentation,.partes{grid-template-columns:1fr}.presentation-links{justify-content:flex-start}}
+@media(max-width:650px){.presentation.presentation-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;align-items:stretch}.presentation-links a{display:grid;place-items:center;padding:8px;font-size:.86rem}}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR" class="aquarela aq-site">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solução · Bússola de Fluxo Urbano</title>
+<link rel="stylesheet" href="../../aquarela.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 var(--sans,system-ui,sans-serif)}
+.wrap{max-width:1120px;margin:auto;padding:14px clamp(14px,4vw,36px) 24px}
+header{padding:24px 8px;text-align:center;background:radial-gradient(ellipse at bottom,#203329,transparent 80%);border-bottom:1px solid var(--aq-rule)}
+h1,h2,h3{font-family:var(--display,Georgia,serif);font-weight:600;line-height:1.12;margin:0}
+h1{font-size:clamp(36px,6vw,58px)}
+h2{font-size:clamp(27px,4vw,41px)}
+h3{font-size:clamp(19px,2.5vw,24px)}
+.summary{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:18px;padding:22px 0}
+.summary img{display:block;width:100%;height:auto;max-height:250px;object-fit:contain}
+p{color:var(--aq-mute);margin:9px 0 0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.steps article{padding:14px;border-radius:6px;border:1px solid var(--aq-rule);background:var(--aq-panel)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.links a{display:inline-flex;align-items:center;min-height:42px;padding:6px 12px;border:1px solid var(--aq-rule);border-radius:5px;color:var(--aq-accent);font-weight:600;text-decoration:none}
+.links a:hover{background:var(--aq-brush)}
+.links a:focus-visible{outline:2px solid var(--aq-accent);outline-offset:3px}
+@media(max-width:660px){.summary,.steps{grid-template-columns:1fr}.summary img{max-height:160px}.summary{gap:12px;padding-block:16px}header{padding:14px 8px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header><h1>Solução</h1></header>
+  <section aria-labelledby="bussola" class="summary">
+    <div>
+      <h2 id="bussola">Bússola de Fluxo Urbano</h2>
+      <p>Um totem que ajuda quem anda à noite a saber em quais direções houve passagem recente. O ponteiro fica na bifurcação, onde a pessoa escolhe o caminho. A indicação de fluxo serve como uma informação a mais para a decisão.</p>
+    </div>
+    <img alt="Maquete da Bússola com as rotas A, B e C e o ponteiro no totem" src="../assets/maquete-colagem/f00.webp" width="960" height="600">
+  </section>
+  <section class="steps" aria-label="Como funciona">
+    <article><h3>Maquete funcional</h3><p>Três sensores HC-SR04 leem as rotas A, B e C. O Arduino move o ponteiro com um servo. Quando duas ou três rotas são acionadas, o ponteiro vai ao neutro.</p></article>
+    <article><h3>Contagem sem câmera</h3><p>Na evolução para passagens cobertas, o radar Hi-Link de 60 GHz conta entradas e saídas pelas trajetórias, inclusive no escuro, e envia as contagens pela serial.</p></article>
+    <article><h3>Indicação e rede IoT</h3><p>A proposta reúne a leitura no próprio local com contagens agregadas para o planejamento urbano. A implantação externa ainda depende de validar instalação, precisão e operação no local.</p></article>
+  </section>
+  <nav class="links" aria-label="Conheça o protótipo">
+    <a href="../sr2/" target="_blank" rel="noopener">Materiais do SR2 ↗</a>
+    <a href="../../atlas-3d/" target="_blank" rel="noopener">Atlas 3D ↗</a>
+    <a href="../../arduino-ide/BussolaFluxoUrbano/" target="_blank" rel="noopener">Circuito com três sensores ↗</a>
+  </nav>
+</main>
+</body>
+</html>

@@ -21,63 +21,76 @@ h1,h2{font-stretch:125%;font-weight:800;line-height:1.04;margin:0}
 .resumo p:last-child{margin:0;color:#d9dcd6;font-size:17px}
 h2{font-size:clamp(26px,3.2vw,38px);margin:0 0 8px}
 .intro{max-width:760px;margin:0 0 18px;color:#d9dcd6}
-/* Lista corrida, como um índice: título, o que é, e o link. */
-.materiais{list-style:none;margin:0;padding:0;border-top:1px solid #2a3032}
-.materiais li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:6px 24px;align-items:baseline;padding:14px 0;border-bottom:1px solid #2a3032}
-.materiais strong{font-stretch:112%;font-size:18px;line-height:1.2}
-.materiais strong::before{content:"";display:inline-block;width:9px;height:9px;margin-right:10px;border-radius:50%;background:var(--rota,#5b605f);vertical-align:.12em}
-.materiais span{color:#b8bdbb}
-.materiais a{font-weight:700;white-space:nowrap;text-underline-offset:4px}
 .a{--rota:#3ed68c}.b{--rota:#58c4f6}.c{--rota:#b992ff}.d{--rota:#f2efe6}
-.previa{margin-top:48px}
+.previa{margin-top:18px}
 .previa iframe{display:block;width:100%;height:680px;border:0;border-radius:10px;background:#0b0f10}
 .poster{display:none;position:relative;text-decoration:none;color:#131617}
 .poster img{display:block;width:100%;height:auto}
 .poster span{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;padding:11px 18px;border-radius:99px;background:#f2efe6;font-weight:700}
 .nota{margin:24px 0 0;color:#9aa19f;font-size:14.5px;max-width:860px}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (max-width:860px){.materiais li{grid-template-columns:1fr auto}.materiais span{grid-column:1/-1;grid-row:2}}
 /* No celular, a prévia viva vira um atalho: um quadro 3D dentro do Google Sites prende a rolagem. */
 @media (max-width:700px){.resumo{grid-template-columns:1fr;gap:18px}.previa iframe{display:none}.poster{display:block}}
 @media (max-width:560px){.wrap{padding:22px 16px 28px}}
+
+.sr2-title{display:grid;place-items:center;min-height:100px;margin-bottom:20px;text-align:center;background:radial-gradient(ellipse at bottom,#203329,transparent 75%);border-bottom:1px solid var(--aq-rule)}
+.sr2-title h1{color:var(--aq-ink);font:600 clamp(38px,6vw,62px)/1 var(--display,Georgia,serif)}
+.wrap{padding-block:12px 22px}
+.resumo{grid-template-columns:minmax(200px,.8fr) minmax(0,1.2fr);gap:20px;margin-bottom:24px}
+.resumo img{max-height:220px;object-fit:contain}
+.resumo h2{font-size:clamp(24px,3.3vw,40px)}
+.resumo p:last-of-type{margin:0 0 12px;color:var(--aq-mute)}
+.sr2-links{justify-content:flex-start}
+.sr2-links a{display:inline-flex;align-items:center;padding:7px 10px;min-height:40px;border:1px solid var(--aq-rule);border-radius:4px;color:var(--aq-accent);font-size:14px;font-weight:600;text-decoration:none}
+.sr2-links a:hover,.resource-grid a:hover{background:var(--aq-brush)}
+.previa summary{cursor:pointer;font-weight:600;color:var(--aq-accent)}
+.previa iframe[hidden],.previa .poster[hidden]{display:none}
+@media(max-width:700px){.resumo{grid-template-columns:1fr}.resumo img{max-height:155px}.sr2-title{min-height:72px}.previa .load-model{display:none}}
+.resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.resource-grid a{display:flex;flex-direction:column;gap:3px;height:100%;padding:11px 12px;border:1px solid var(--aq-rule);border-top:2px solid var(--rota,var(--aq-rule));border-radius:6px;background:var(--aq-panel);text-decoration:none}
+.resource-grid strong{line-height:1.23}
+.resource-grid span{color:var(--aq-mute);font-size:13px;line-height:1.35}
+@media(max-width:720px){.sr2-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sr2-links a{font-size:12px}.resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.resource-grid strong{font-size:14px}.resource-grid a{padding:8px 9px}}
 </style>
 <link rel="stylesheet" href="../design.css?v=0812-final">
 <link rel="stylesheet" href="../../aquarela.css">
 </head>
 <body>
 <main class="wrap">
-<section class="resumo">
-  <img src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f00.webp?v=0812k" width="960" height="600" alt="A maquete de 600 por 400 milímetros com as colagens impressas e o totem com a rosa dos ventos">
+<header class="sr2-title"><h1>SR2</h1></header>
+<section class="resumo" aria-labelledby="sr2-resumo">
+  <img src="../assets/maquete-colagem/f00.webp?v=0812k" width="960" height="600" alt="A maquete de 600 por 400 milímetros com as colagens impressas e o totem com a rosa dos ventos">
   <div>
     <p class="sobre">Bússola de Fluxo Urbano · Status Report 2 · Grupo 12</p>
-    <h1>Explore a Bússola de Fluxo Urbano</h1>
-    <p>Nesta etapa, a Bússola de Fluxo Urbano ganha uma maquete de 600 × 400 mm, documentação da montagem e demonstrações interativas. Explore o Atlas 3D, a blueprint, o explainer e as práticas de Arduino com um e três sensores HC-SR04. O cronograma registra como a equipe organizou o trabalho até chegar ao protótipo funcional.</p>
+    <h2 id="sr2-resumo">Explore a Bússola de Fluxo Urbano</h2>
+    <p>Explore a maquete de MDF de 600 × 400 mm, a montagem das três rotas e o circuito que move o ponteiro.</p>
+      <nav class="presentation-links sr2-links" aria-label="Atalhos do projeto">
+      <a href="https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano" target="_blank" rel="noopener">Repositório do projeto no GitHub ↗</a>
+      <a href="../../sr2/" target="_blank" rel="noopener">Apresentação em render ↗</a>
+    </nav>
   </div>
 </section>
 
-<h2>Explore o protótipo.</h2>
-<p class="intro">Da apresentação da proposta às conexões do Arduino: escolha uma etapa para entender a maquete da Bússola de Fluxo Urbano. Os materiais abrem em uma nova aba.</p>
+<h2 id="materiais">Explore o protótipo</h2>
 
-<ul class="materiais" aria-label="Materiais do SR2">
-  <li><strong>Filme da construção da ideia</strong><span>40 segundos de pesquisa, ideação, benchmark e modelagem com as rotas A, B e C.</span><a href="../../sr2/assets/processo-cinematico/SR2-motion-arte-e-modelagem-marca-hd-40s.mp4" target="_blank" rel="noopener noreferrer">Assistir ↗<span class="sr-only"> ao filme da construção da ideia</span></a></li>
-  <li class="a"><strong>Atlas 3D da maquete</strong><span>Gire a maquete com a colagem, troque entre as montagens e examine cada peça e ligação.</span><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/" target="_blank" rel="noopener noreferrer">Abrir ↗<span class="sr-only">: Atlas 3D da maquete</span></a></li>
-  <li class="b"><strong>Montagem MDF</strong><span>As peças de corte em MDF 3 mm, por conjunto, com vista explodida.</span><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-mdf/" target="_blank" rel="noopener noreferrer">Abrir ↗<span class="sr-only">: Montagem MDF</span></a></li>
-  <li class="c"><strong>Colagens</strong><span>O acabamento inspirado no Recife Antigo, arte por arte.</span><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/colagens-personalizadas/" target="_blank" rel="noopener noreferrer">Abrir ↗<span class="sr-only">: Colagens</span></a></li>
-  <li><strong>Demonstração da maquete</strong><span>A montagem e o percurso interativo do protótipo.</span><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/apresentacao/index.html" target="_blank" rel="noopener noreferrer">Abrir ↗<span class="sr-only">: Demonstração da maquete</span></a></li>
-  <li><strong>Blueprint interativa</strong><span>A leitura, a contagem, a comparação entre rotas e o comando do ponteiro.</span><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/blueprint/index.html" target="_blank" rel="noopener noreferrer">Abrir ↗<span class="sr-only">: Blueprint interativa</span></a></li>
-  <li><strong>Explainer e PDF</strong><span>A documentação visual e técnica completa do protótipo.</span><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/explainer/index.html" target="_blank" rel="noopener noreferrer">Abrir ↗<span class="sr-only">: Explainer e PDF</span></a></li>
-  <li><strong>Arduino · um sensor</strong><span>Código, guia em PDF e circuito Tinkercad para conferir o HC-SR04 de quatro pinos.</span><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/TesteHCSR04/index.html" target="_blank" rel="noopener noreferrer">Abrir ↗<span class="sr-only">: Arduino · um sensor</span></a></li>
-  <li><strong>Arduino · três sensores</strong><span>Rotas A, B e C com servo, alimentação e mapa das ligações.</span><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaFluxoUrbano/index.html" target="_blank" rel="noopener noreferrer">Abrir ↗<span class="sr-only">: Arduino · três sensores</span></a></li>
-  <li><strong>Repositório do projeto</strong><span>Arquivos, modelos, códigos e documentação.</span><a href="https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano" target="_blank" rel="noopener noreferrer">Abrir ↗<span class="sr-only">: Repositório do projeto</span></a></li>
+<ul class="resource-grid" aria-labelledby="materiais">
+  <li><a href="../../sr2/assets/processo-cinematico/SR2-motion-arte-e-modelagem-marca-hd-40s.mp4?v=totem-cristal" target="_blank" rel="noopener noreferrer"><strong>Filme da construção da ideia</strong><span>40 segundos da pesquisa à modelagem.</span></a></li>
+  <li class="a"><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/" target="_blank" rel="noopener noreferrer"><strong>Atlas 3D da maquete</strong><span>Peças, ligações e montagens em 3D.</span></a></li>
+  <li class="b"><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-mdf/" target="_blank" rel="noopener noreferrer"><strong>Montagem MDF</strong><span>Peças de MDF de 3 mm em vista explodida.</span></a></li>
+  <li class="c"><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/colagens-personalizadas/" target="_blank" rel="noopener noreferrer"><strong>Colagens</strong><span>As artes do Recife Antigo na maquete.</span></a></li>
+  <li><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/apresentacao/index.html" target="_blank" rel="noopener noreferrer"><strong>Demonstração da maquete</strong><span>Percurso interativo do protótipo.</span></a></li>
+  <li><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/blueprint/index.html" target="_blank" rel="noopener noreferrer"><strong>Blueprint interativa</strong><span>Contagem por rota e resposta do ponteiro.</span></a></li>
+  <li><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/explainer/index.html" target="_blank" rel="noopener noreferrer"><strong>Explainer e PDF</strong><span>Documentação visual e técnica.</span></a></li>
+  <li><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/TesteHCSR04/index.html" target="_blank" rel="noopener noreferrer"><strong>Arduino · um sensor</strong><span>Código e circuito de teste do HC-SR04.</span></a></li>
+  <li><a href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaFluxoUrbano/index.html" target="_blank" rel="noopener noreferrer"><strong>Arduino · três sensores</strong><span>Circuito com servo e ligações A, B e C.</span></a></li>
 </ul>
 
-<section class="previa" aria-label="Prévia da maquete">
-  <h2>A montagem, por dentro.</h2>
+<details class="previa">
+  <summary>Ver a maquete em 3D nesta página</summary>
   <p class="intro">Abra o Atlas para girar a maquete. No computador, você também pode carregar a prévia aqui; no celular, o modelo abre em sua própria página.</p>
   <iframe id="atlas-live" hidden title="Maquete 3D da Bússola de Fluxo Urbano com a colagem impressa" data-src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/index.html?colagem=1" allowfullscreen loading="lazy"></iframe>
   <a class="poster" href="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/index.html?colagem=1" target="_blank" rel="noopener noreferrer"><img src="https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/site/assets/maquete-colagem/f12.webp" width="960" height="600" alt="A maquete com as colagens impressas, vista de lado" loading="lazy"><span>Abrir o Atlas 3D ↗</span></a>
   <button class="load-model" type="button" data-load-frame disabled aria-controls="atlas-live">Carregar prévia 3D aqui</button>
-</section>
+</details>
 <p class="nota">A maquete representa passagens controladas com sensores HC-SR04. O ultrassom mede distância e não identifica pessoas. A demonstração digital explica a lógica; os ensaios físicos verificam o comportamento da montagem.</p>
 </main>
 <script>
