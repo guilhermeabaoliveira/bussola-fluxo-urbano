@@ -233,6 +233,66 @@ pre b{color:var(--A);font-weight:400}
 .plate .live div,.plate .qr-mini small,.plate .fim-qr{color:var(--mute)}
 .plate .qr-mini:focus-visible,.plate .fim-qr:focus-visible{outline:2px solid #b9d8c1;outline-offset:5px;border-radius:3px}
 button,input,select,textarea{font-family:var(--sans)}
+
+/* Caixas da apresentação com conteúdo rolável em telas pequenas. */
+.plate.copy-panel{max-height:100%;min-height:0;overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#809b8a transparent}
+.copy-panel:focus-visible,.copy-panel summary:focus-visible{outline:2px solid #b9d8c1;outline-offset:-3px}
+.copy-panel a:not(.qr-mini,.fim-qr){color:#a7e8ce;text-underline-offset:3px}
+.panel-kicker{color:#a7d3bf;font-weight:700}
+.panel-list{margin:10px 0 0;padding-left:1.15em;font-size:clamp(13px,1.1vw,16px);line-height:1.45}
+.panel-list li+li{margin-top:.55em}
+.panel-list li::marker{color:#83c9ab}
+.panel-heading-photo{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,34%);gap:12px;align-items:center}
+.panel-figure{margin:0}
+.panel-heading-photo .panel-figure img{aspect-ratio:auto;width:100%}
+.panel-figure img{display:block;width:auto;max-width:100%;height:auto;max-height:128px;object-fit:contain;border-radius:5px}
+.panel-figure figcaption,.panel-small{font-size:12px;line-height:1.4;color:var(--mute)}
+.panel-figure figcaption{margin-top:4px}
+.panel-highlight{margin-top:14px;padding:10px 12px;border-left:2px solid #83c9ab;background:#17251f;font-size:clamp(13px,1.15vw,16px);line-height:1.4}
+.copy-panel .cost-details{gap:8px;padding-top:10px}
+.copy-panel .cost-details strong{font-size:clamp(16px,1.4vw,20px)}
+.copy-panel .cost-scope{margin-top:10px}
+.copy-panel .cost-includes{margin:6px 0 12px}
+.copy-panel .sensor-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.copy-panel .sensor-cards article{padding:7px;min-width:0;border-radius:6px}
+.copy-panel .sensor-cards img{display:block;width:100%;height:clamp(60px,12vh,120px);padding:4px;border-radius:4px}
+.copy-panel .sensor-cards h3{overflow-wrap:anywhere}
+.copy-panel .bench-sensor{width:auto;max-width:100%;max-height:128px;margin:8px 0 10px}
+.radar-copy .bench-sensor{float:right;margin:6px 0 8px 14px;max-width:32%;max-height:122px}
+.panel-details{clear:both;margin-top:10px;color:var(--mute);font-size:13px}
+.panel-details summary{cursor:pointer;width:fit-content;padding:5px 0;color:#a7e8ce}
+.panel-details .live b{font-size:24px}
+.copy-panel .fim-top{display:flex;align-items:center;gap:clamp(8px,1.4vw,18px)}
+.closing-logo{width:clamp(52px,8vw,95px);height:auto;flex:none;object-fit:contain}
+@media (max-width:820px),(max-width:950px) and (max-height:520px){
+  .slide[data-pos] .plate.copy-panel{box-sizing:border-box;max-height:48vh;max-height:48dvh;padding:12px 14px;min-width:0}
+  .copy-panel :is(h1,h2){font-size:clamp(17px,4.9vw,23px)}
+  .copy-panel .lead{font-size:13px}
+  .panel-list,.panel-highlight{font-size:13px;line-height:1.35}
+  .panel-figure img{max-height:94px}
+  .copy-panel .sensor-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+  .copy-panel .sensor-cards img{height:49px;margin-bottom:4px}
+  .copy-panel .bench-sensor{max-height:83px;margin:6px 0}
+  .radar-copy .bench-sensor{margin:6px 0 7px 10px}
+  .copy-panel .cost-details div{display:flex;align-items:baseline;gap:8px}
+  .copy-panel .cost-details span{font-size:12px}
+  .copy-panel .cost-details strong{font-size:14px}
+  .copy-panel .cost-includes{font-size:13px}
+  .copy-panel.urban-cost h2{margin-bottom:6px}
+  .copy-panel .cost-main{font-size:29px}
+  .copy-panel .cost-unit{font-size:13px;margin-bottom:3px}
+  .copy-panel .five h3{min-height:0;font-size:13px}
+  .copy-panel .five h3 i{display:inline-grid;width:18px;height:18px;margin:0 4px 0 0}
+  .copy-panel .five .ev{font-size:12px;line-height:1.4;margin-top:4px}
+  .copy-panel .five{gap:8px}
+}
+@media (max-height:300px),(max-width:520px) and (max-height:460px){
+  .slide[data-pos] .plate.copy-panel{max-width:100%}
+  .slide[data-pos] :is(.copy-panel > .panel-list,.copy-panel > .panel-figure,.copy-panel > .panel-kicker,.copy-panel > .panel-highlight,.copy-panel > .limits-visual,.copy-panel > .five,.copy-panel > .sensor-cards,.copy-panel > .cost-details,.copy-panel > .contatos,.copy-panel > pre,.copy-panel > img){display:revert}
+  .slide .copy-panel :is(.five,.sensor-cards,.cost-details,.contatos,.panel-heading-photo){display:grid}
+  .slide .copy-panel :is(.qr-mini,.fim-qr,.signal-chain){display:flex}
+  .slide .copy-panel :is(.lead,.cost-unit,.cost-main,.cost-includes,.cost-scope,.panel-small,.panel-details){display:block}
+}
 </style>
 </head>
 <body>
@@ -243,67 +303,159 @@ button,input,select,textarea{font-family:var(--sans)}
 <a id="view-mode" href="?leve=1">Modo leve</a>
 <div id="light-stage" hidden aria-label="Demonstração esquemática em modo leve"></div>
 
-<section class="slide" data-sc="praca" data-mode="ped" data-t="0" data-pos="bl" data-stop="Gancho"
-  data-notes="Pedro · 25 s. Imagine chegar aqui sozinho às onze da noite. Você conhece os caminhos, mas não enxerga o movimento depois de cada curva. Qual escolheria? A nossa pergunta é: como tornar essa informação visível no momento da decisão? O QR abre o site do projeto. A praça e as passagens da cena são uma representação conceitual, não uma instalação ou medição ao vivo.">
-  <div class="plate"><h1>Qual caminho você escolheria agora?</h1><p class="lead">Recife · 23 h</p><a class="qr-mini" href="https://sites.google.com/cesar.school/projetos-1-grupo-12/" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" class="qr" role="img" aria-label="QR code: acompanhar no celular pelo site do projeto"><path class="qrline" stroke="#131617" d="M0 0.5h7m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3m2 0h2m1 0h7m-33 1h1m5 0h1m2 0h3m3 0h2m1 0h1m3 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m2 0h7m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m3 0h3m1 0h3m1 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h5m3 0h1m3 0h2m-22 1h1m1 0h5m2 0h1m3 0h1m3 0h1m4 0h1m3 0h5m-31 1h2m1 0h1m3 0h1m3 0h1m1 0h1m2 0h4m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m-31 1h1m3 0h5m1 0h6m2 0h1m7 0h1m1 0h2m-32 1h4m3 0h1m3 0h3m6 0h3m5 0h5m-33 1h1m2 0h1m2 0h2m1 0h2m3 0h2m1 0h2m1 0h1m4 0h1m2 0h2m-30 1h1m1 0h2m1 0h1m1 0h2m4 0h1m1 0h1m1 0h5m1 0h1m1 0h2m4 0h2m-31 1h1m3 0h1m1 0h1m2 0h2m2 0h1m1 0h1m4 0h1m2 0h2m1 0h1m1 0h2m-32 1h1m4 0h1m1 0h3m1 0h2m2 0h1m3 0h1m1 0h2m2 0h2m1 0h3m-28 1h4m1 0h2m2 0h2m1 0h3m4 0h1m1 0h2m1 0h2m3 0h1m-33 1h3m1 0h2m1 0h2m2 0h2m1 0h1m1 0h5m2 0h1m1 0h3m1 0h2m1 0h1m-32 1h3m2 0h1m1 0h2m3 0h1m1 0h2m4 0h2m1 0h1m2 0h2m1 0h2m-32 1h2m6 0h3m2 0h1m1 0h2m3 0h3m3 0h7m-33 1h1m1 0h1m2 0h3m1 0h2m1 0h2m1 0h1m1 0h4m3 0h2m1 0h3m-30 1h4m3 0h2m1 0h2m3 0h1m1 0h1m1 0h2m1 0h2m2 0h2m1 0h1m2 0h1m-33 1h1m3 0h1m1 0h1m1 0h3m3 0h3m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-32 1h1m2 0h1m3 0h4m3 0h1m1 0h1m2 0h8m1 0h3m1 0h1m-33 1h1m1 0h5m3 0h3m1 0h1m2 0h2m3 0h7m3 0h1m-25 1h2m4 0h1m1 0h1m1 0h4m1 0h2m3 0h1m1 0h3m-33 1h7m3 0h2m1 0h4m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m3 0h1m4 0h6m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m1 0h2m1 0h2m5 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h3m6 0h1m1 0h2m2 0h3m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h1m2 0h1m1 0h1m3 0h2m1 0h1m-30 1h1m5 0h1m2 0h1m1 0h1m1 0h1m6 0h3m2 0h2m1 0h3m-31 1h7m1 0h2m1 0h1m3 0h1m1 0h1m1 0h1m2 0h6m3 0h1"/></svg><span><b>Acompanhe no celular</b><br>site do projeto, com a maquete em 3D</span></a></div>
+<section class="slide" data-sc="praca" data-mode="ped" data-t="0" data-pos="bl" data-stop="Abertura"
+  data-notes="Pedro · 25 s. Apresente a Bússola de Fluxo Urbano, do Grupo 12 de Projetos I, e mostre o QR para a turma acompanhar pelo celular ou explorar a maquete em 3D.">
+  <div class="plate copy-panel" tabindex="0"><h1>Bússola de Fluxo Urbano - SR2</h1><p class="lead">2026.2 | Grupo 12 | Projetos I</p><a class="qr-mini" href="https://sites.google.com/cesar.school/projetos-1-grupo-12/" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" class="qr" role="img" aria-label="QR code: acompanhar no celular pelo site do projeto"><path class="qrline" stroke="#131617" d="M0 0.5h7m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3m2 0h2m1 0h7m-33 1h1m5 0h1m2 0h3m3 0h2m1 0h1m3 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m2 0h7m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m3 0h3m1 0h3m1 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h5m3 0h1m3 0h2m-22 1h1m1 0h5m2 0h1m3 0h1m3 0h1m4 0h1m3 0h5m-31 1h2m1 0h1m3 0h1m3 0h1m1 0h1m2 0h4m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m-31 1h1m3 0h5m1 0h6m2 0h1m7 0h1m1 0h2m-32 1h4m3 0h1m3 0h3m6 0h3m5 0h5m-33 1h1m2 0h1m2 0h2m1 0h2m3 0h2m1 0h2m1 0h1m4 0h1m2 0h2m-30 1h1m1 0h2m1 0h1m1 0h2m4 0h1m1 0h1m1 0h5m1 0h1m1 0h2m4 0h2m-31 1h1m3 0h1m1 0h1m2 0h2m2 0h1m1 0h1m4 0h1m2 0h2m1 0h1m1 0h2m-32 1h1m4 0h1m1 0h3m1 0h2m2 0h1m3 0h1m1 0h2m2 0h2m1 0h3m-28 1h4m1 0h2m2 0h2m1 0h3m4 0h1m1 0h2m1 0h2m3 0h1m-33 1h3m1 0h2m1 0h2m2 0h2m1 0h1m1 0h5m2 0h1m1 0h3m1 0h2m1 0h1m-32 1h3m2 0h1m1 0h2m3 0h1m1 0h2m4 0h2m1 0h1m2 0h2m1 0h2m-32 1h2m6 0h3m2 0h1m1 0h2m3 0h3m3 0h7m-33 1h1m1 0h1m2 0h3m1 0h2m1 0h2m1 0h1m1 0h4m3 0h2m1 0h3m-30 1h4m3 0h2m1 0h2m3 0h1m1 0h1m1 0h2m1 0h2m2 0h2m1 0h1m2 0h1m-33 1h1m3 0h1m1 0h1m1 0h3m3 0h3m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-32 1h1m2 0h1m3 0h4m3 0h1m1 0h1m2 0h8m1 0h3m1 0h1m-33 1h1m1 0h5m3 0h3m1 0h1m2 0h2m3 0h7m3 0h1m-25 1h2m4 0h1m1 0h1m1 0h4m1 0h2m3 0h1m1 0h3m-33 1h7m3 0h2m1 0h4m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m3 0h1m4 0h6m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m1 0h2m1 0h2m5 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h3m6 0h1m1 0h2m2 0h3m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h1m2 0h1m1 0h1m3 0h2m1 0h1m-30 1h1m5 0h1m2 0h1m1 0h1m1 0h1m6 0h3m2 0h2m1 0h3m-31 1h7m1 0h2m1 0h1m3 0h1m1 0h1m1 0h1m2 0h6m3 0h1"/></svg><span>Acompanhe a apresentação pelo celular ou explore nossa maquete em 3D!</span></a></div>
 </section>
 
-<section class="slide" data-sc="praca" data-mode="contra" data-t="8" data-pos="bl" data-stop="Grupo e projeto"
-  data-notes="Pedro · 20 s. Somos o Grupo 12: oito estudantes de Computação e Design. A Bússola de Fluxo Urbano é uma indicação física de movimento para quem está a pé. A maquete permite demonstrar a cadeia de leitura, processamento e resposta; o estudo urbano investiga a aplicação em escala real."><div class="plate"><h2>Bússola de<br>Fluxo Urbano</h2><p class="lead">O movimento de cada via vira uma indicação na bifurcação.</p></div></section>
+<section class="slide" data-sc="praca" data-mode="contra" data-t="8" data-pos="bl" data-stop="Gancho"
+  data-notes="Pedro · 20 s. Abra com a pergunta e dê espaço para a plateia pensar. O caso de Rhuan Henrique ocorreu na Bomba do Hemetério. O registro de uma câmera ajuda a reconstituir o ocorrido. Pergunte qual informação sobre movimento poderia estar disponível antes da escolha do caminho.">
+  <div class="plate copy-panel" tabindex="0">
+    <div class="panel-heading-photo">
+      <div><h2>Qual o caminho mais seguro?</h2>
+    <p class="panel-kicker">Caso Rhuan Henrique</p></div>
+    <figure class="panel-figure">
+      <img src="assets/caixas/bomba-do-hemeterio.webp" alt="Imagem da câmera de segurança em um trecho da Bomba do Hemetério, às 03h05">
+    </figure>
+    </div>
+    <ul class="panel-list">
+      <li>Morto em 27 de julho de 2025, por volta das 03h05, no horário da gravação.</li>
+      <li>A rua estava vazia de outros pedestres no trecho filmado.</li>
+      <li>Um jovem vulnerável em deslocamento na madrugada.</li>
+      <li>Câmeras de segurança registraram a ocorrência.</li>
+      <li>Que informação sobre a movimentação na rua ele poderia ter antes de entrar?</li>
+    </ul>
+    <p class="panel-small">Caso real na Bomba do Hemetério, Recife. <a href="https://www.diariodepernambuco.com.br/vida-urbana/2025/07/amp/7795377-jovem-de-18-anos-e-morto-em-perseguicao-com-30-tiros-na-bomba-do-hemeterio-no-recife.html">Reportagem</a></p>
+  </div>
+</section>
 
-<section class="slide" data-sc="praca" data-mode="alto" data-t="12" data-pos="tr" data-stop="Necessidade"
-  data-notes="Pedro · 30 s. Na pesquisa de campo do grupo, por volta das 23 h, iluminação e visibilidade de movimento eram informações diferentes. É possível ver o chão sem saber se há passagem depois da curva. O recorte é apoiar essa decisão. Movimento não significa garantia de segurança; nossa proposta comunica uso recente do espaço, sem classificar uma rota como segura.">
-  <div class="plate"><h2>O movimento fica depois da curva.</h2><p class="lead">A decisão acontece antes.</p></div>
+<section class="slide" data-sc="praca" data-mode="alto" data-t="12" data-pos="tr" data-stop="O problema"
+  data-notes="Pedro · 30 s. Mostre o problema de visibilidade no entorno e de informação antes da bifurcação. Homicídio oculto é a categoria de subnotificação no Atlas da Violência. A Bússola exibe movimento recente como uma informação para a decisão de quem caminha à noite.">
+  <div class="plate copy-panel" tabindex="0">
+    <h2>O problema em questão</h2>
+    <ul class="panel-list">
+      <li><b>Vulnerabilidade noturna.</b> Pouca luz dificulta ver obstáculos e perceber o entorno, sobretudo para crianças e idosos.</li>
+      <li><b>Homicídios ocultos.</b> Em 2024, o Ipea estimou 7.083 casos (14,3% do total) a partir de mortes violentas inicialmente classificadas com causa indeterminada. <a href="https://repositorio.ipea.gov.br/server/api/core/bitstreams/6e855a6f-1a5d-494d-90aa-753862e10369/content">Atlas da Violência</a></li>
+      <li><b>A realidade no Recife.</b> Em trechos escuros e pouco movimentados, quem anda a pé pode chegar à bifurcação sem saber onde houve passagem recente.</li>
+    </ul>
+  </div>
 </section>
 
 <section class="slide" data-sc="praca" data-mode="alto" data-t="16" data-pos="b" data-stop="Construção da ideia" data-shift="0,.22" data-notes="Pedro · 40 s. 0–6 s: pesquisa e Praça San Martin. 6–11 s: Team Canvas e 6-3-5. 11–17 s: matriz de impacto e esforço. 17–23,67 s: Ivy, Guarddy, LidEye e Totem Compass. 23,67–25,42 s: Hi-Link LD6001C, radar serial de 60 GHz para passagem coberta. 25,42–28 s: rosa dos ventos de Cícero Dias, sombrinha do frevo e logo da ARIES convergem no mostrador. 28–40 s: modelagem da maquete, resposta do ponteiro, cabos e vinil com início na bússola e rotas A, B e C. A aplicação do radar em rua aberta precisa de validação."><div class="plate process"><div class="process-heading"><h2>Da pesquisa à maquete.</h2><span id="process-time">00 / 40 s</span></div><div class="process-stage"><video id="process-video" preload="metadata" playsinline muted poster="assets/processo-cinematico/SR2-blender-planta-revisada.jpg" aria-label="Da pesquisa à maquete: filme de 40 segundos"><source src="assets/processo-cinematico/SR2-motion-arte-e-modelagem-marca-hd-40s.mp4" type="video/mp4"></video><img id="process-fallback" src="assets/processo-cinematico/SR2-blender-planta-revisada.jpg" alt="Maquete da Bússola de Fluxo Urbano" hidden><p id="process-error" hidden>O vídeo não carregou. Recarregue a apresentação ou abra o arquivo MP4 do pacote offline.</p></div><div class="process-track" role="progressbar" aria-label="Sequência da construção da ideia" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><span id="process-fill"></span></div><div class="process-controls"><button id="process-play" type="button" aria-label="Pausar sequência de 40 segundos">Pausar</button><button id="process-restart" type="button">Reiniciar</button><div class="process-steps"><button type="button" data-step="0" aria-pressed="true">1. Pesquisa</button><button type="button" data-step="1" aria-pressed="false">2. Ideação</button><button type="button" data-step="2" aria-pressed="false">3. Priorização</button><button type="button" data-step="3" aria-pressed="false">4. Benchmark</button><button type="button" data-step="4" aria-pressed="false">5. Modelagem</button></div></div></div></section>
 
 <section class="slide" data-sc="praca" data-mode="radar" data-t="9" data-pos="l" data-stop="Possíveis soluções"
   data-notes="Pedro · 30 s. Ivy Compass otimiza rotas de entrega; Totem Compass indica onde estão amigos pareados; Guarddy ilustra o acompanhamento individual; LidEye usa câmeras com IA no Recife. Nossa proposta é mostrar onde houve passagem recente no próprio espaço público. A versão urbana estuda radar mmWave com leitura serial, contagem agregada por rota e resposta local do ponteiro. O protótipo demonstra a interação com ultrassom e servo.">
-  <div class="plate"><h2>Orientação para quem?</h2><div class="limits-visual"><div><b>Ivy Compass · entregas</b><span>Otimização de rotas para uma operação logística.</span></div><div><b>Totem Compass · encontrar pessoas</b><span>Dispositivos pareados indicam a direção de amigos, sem rede celular ou Wi-Fi.</span></div><div><b>Guarddy · acompanhamento individual</b><span>Relógio com GPS, conexão celular e aplicativo do responsável.</span></div><div><b>LidEye · monitoramento no Recife</b><span>Câmeras com IA no espaço público.</span></div></div><p class="lead">Bússola urbana · contagem por rota sem câmera e indicação no próprio totem.</p></div>
+  <div class="plate copy-panel" tabindex="0"><h2>Orientação para quem?</h2><div class="limits-visual"><div><b>Ivy Compass · entregas</b><span>Otimização de rotas para uma operação logística.</span></div><div><b>Totem Compass · encontrar pessoas</b><span>Dispositivos pareados indicam a direção de amigos, sem rede celular ou Wi-Fi.</span></div><div><b>Guarddy · acompanhamento individual</b><span>Relógio com GPS, conexão celular e aplicativo do responsável.</span></div><div><b>LidEye · monitoramento no Recife</b><span>Câmeras com IA no espaço público.</span></div></div>
+    <div class="panel-highlight"><b>Bússola de Fluxo Urbano · contagem de passagens</b>
+      <p>Contagem sem câmera e orientação de pedestres à noite. O ponteiro no totem indica em quais direções houve movimento recente.</p></div></div>
 </section>
 
-<section class="slide" data-sc="praca" data-mode="totem" data-t="6" data-pos="l" data-stop="A solução"
-  data-notes="Pedro · 30 s. A Bússola transforma as leituras de rotas em indicação. Na maquete, a passagem da placa comanda o indicador imediatamente. Na proposta urbana, comparamos passagens recentes em uma janela comum. Os números desta cena são simulados. O indicador não reconhece a identidade de quem passou e não declara uma rota segura. Guilherme vai abrir a lógica dessa resposta.">
-  <div class="plate"><h2>O mostrador acompanha o fluxo.</h2><span class="tag est">Passagens simuladas</span><div class="routes" id="cnt"><span class="r"><i style="background:var(--A)"></i>A <b>0</b></span><span class="r"><i style="background:var(--B)"></i>B <b>0</b></span><span class="r"><i style="background:var(--C)"></i>C <b>0</b></span></div></div>
+<section class="slide" data-sc="praca" data-mode="totem" data-t="6" data-pos="l" data-stop="Recife em dados"
+  data-notes="Pedro · 30 s. Compare indicadores com seus respectivos períodos. A SDS-PE contabiliza crimes violentos letais intencionais na capital, e o Ipea estima homicídios com outro método. A charge de Jean Galvão abre a discussão sobre como a violência aparece no cotidiano.">
+  <div class="plate copy-panel" tabindex="0">
+    <div class="panel-heading-photo">
+      <div><h2>Recife em dados</h2></div>
+    <figure class="panel-figure">
+      <img src="assets/caixas/charge-jean-galvao.webp" alt="Charge que mostra um apresentador dizendo: Estamos de volta com o programa">
+      <figcaption>“A TV e a violência” · Jean Galvão</figcaption>
+    </figure>
+    </div>
+    <ul class="panel-list">
+      <li><b>Roubos e furtos de celulares.</b> 10º lugar em 2024 no ranking nacional de municípios com mais de 100 mil habitantes. <a href="https://forumseguranca.org.br/wp-content/uploads/2025/07/anuario-2025.pdf?hl=pt-BR#page=100">FBSP</a></li>
+      <li><b>Crimes violentos letais intencionais.</b> 291 vítimas entre janeiro e agosto de 2026. <a href="https://www.sds.pe.gov.br/images/indicadores/CVLI/CVLI_MENSAL_POR_REGI%C3%83O.pdf">SDS-PE</a></li>
+      <li><b>Taxa de homicídios.</b> 45,5 por 100 mil habitantes e 722 homicídios estimados em 2024. <a href="https://repositorio.ipea.gov.br/server/api/core/bitstreams/6e855a6f-1a5d-494d-90aa-753862e10369/content#page=31">Ipea</a></li>
+    </ul>
+  </div>
 </section>
 
 <section class="slide" data-sc="praca" data-mode="planta" data-t="20" data-pos="r" data-stop="Custo" data-larga
-  data-notes="Guilherme · 35 s. O ponto urbano completo de três vias com mostrador mantém a estimativa de R$ 9 a 20,3 mil. Em passagens cobertas com infraestrutura existente, a rede de telemetria usa um radar por passagem. Dez passagens com dois gateways custariam R$ 28,1 a 63 mil com integração inicial. Cem passagens com oito gateways, R$ 125 a 264 mil e R$ 2,07 a 6,09 mil por mês. Quinhentas passagens com trinta gateways, R$ 537 mil a 1,12 milhão e R$ 7,97 a 23,96 mil por mês. São cenários de engenharia. A vistoria define locais e cobertura."><div class="plate urban-cost"><h2>Quanto custa implantar?</h2><p class="cost-unit">Um ponto urbano · três vias</p><div class="cost-main">R$ 9–20,3 mil</div><p class="cost-includes">Radares, processamento local, energia, cabos, indicador, estrutura e instalação.</p><div class="cost-details"><div><span>Rede IoT coberta · 100 passagens</span><strong>R$ 125–264 mil</strong></div><div><span>Operação mensal · 100 passagens</span><strong>R$ 2,07–6,09 mil</strong></div></div><p class="cost-scope"><a href="https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano/blob/main/docs/Rede-IoT-Recife.md" target="_blank" rel="noopener">Custos e premissas para 10, 100 e 500 passagens</a>.</p></div></section>
+  data-notes="Guilherme · 35 s. Separe a bifurcação urbana completa da rede com 100 passagens cobertas. O piso urbano é R$ 9 mil instalado e o cenário superior é R$ 20,3 mil. Na rede coberta, a simulação cobra R$ 8 mil ao mês. Descontada a operação direta, sobram R$ 1.910 a R$ 5.930 antes de tributos, despesas indiretas e investimento.">
+  <div class="plate urban-cost copy-panel" tabindex="0">
+    <h2>Quanto custa implantar?</h2>
+    <p class="cost-unit">Piso instalado · 1 bifurcação urbana, 3 vias</p>
+    <div class="cost-main">R$ 9.000</div>
+    <p class="cost-includes">Inclui três radares, processamento local, energia, cabos, ponteiro, estrutura e instalação. O cenário com maior custo de integração chega a R$ 20.300. <a href="https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano/blob/main/docs/Arquitetura-e-custo-escala-real.md">Composição do ponto urbano</a></p>
+    <div class="cost-details">
+      <div><span>Rede IoT · 100 passagens cobertas</span><strong>R$ 125–264 mil</strong></div>
+      <div><span>Operação mensal · 100 passagens</span><strong>R$ 2.070–6.090</strong></div>
+      <div><span>Sobra sobre o custo direto mensal</span><strong>R$ 1.910–5.930</strong></div>
+    </div>
+    <p class="panel-small">Exemplo com receita de R$ 8.000/mês (R$ 80 por passagem), antes de tributos, despesas indiretas e investimento.</p>
+    <p class="cost-scope"><a href="https://github.com/guilhermeabaoliveira/bussola-fluxo-urbano/blob/main/docs/Rede-IoT-Recife.md" target="_blank" rel="noopener">Custos e premissas para 10, 100 e 500 passagens</a>.</p>
+  </div>
+</section>
 
 <section class="slide" data-sc="praca" data-mode="alto" data-t="4" data-pos="b" data-stop="Maturidade MVP" data-shift="0,.22"
-  data-notes="Guilherme · 30 s. A maturidade é analisada em cinco eixos: alinhamento e maturidade de time; validação do problema e endereçamento; prontidão tecnológica e prototipagem; validação comercial e tração; capacidade de escala e fit com ecossistema. No projeto, as evidências atuais são responsabilidades distribuídas, pesquisa documentada, teste físico de um HC-SR04 e documentação da integração. A arquitetura de implantação e o orçamento são estimativas. O próximo salto é testar o conjunto, validar a compreensão da indicação e negociar um piloto com quem opera o espaço. Não afirmar receita, cartas de intenção, mercado dimensionado ou validação urbana sem evidência. Estes eixos orientam a análise; não constituem uma nota oficial do SR2.">
-  <div class="plate matur"><h2>Maturidade do produto</h2><div class="five"><div><h3><i>1</i>Alinhamento e maturidade de time</h3><p class="ev">Responsabilidades distribuídas entre as frentes do projeto.</p></div><div><h3><i>2</i>Validação do problema e endereçamento</h3><p class="ev">Pesquisa documentada sobre orientação de pedestres no espaço urbano.</p></div><div><h3><i>3</i>Prontidão tecnológica e prototipagem</h3><p class="ev">Um sensor testado; código e integração de três canais documentados.</p></div><div><h3><i>4</i>Validação comercial e tração</h3><p class="ev">Próximo marco: apresentar e negociar um piloto com o operador do espaço.</p></div><div><h3><i>5</i>Capacidade de escala e fit com ecossistema</h3><p class="ev">Arquitetura em rede e estimativa de implantação por ponto urbano.</p></div></div></div>
+  data-notes="Guilherme · 30 s. Apresente a evidência em cada eixo: organização da equipe, pesquisa documental, três canais funcionais na maquete, orçamento da operação e arquitetura IoT. A comparação de custo é uma hipótese a validar em piloto.">
+  <div class="plate matur copy-panel" tabindex="0">
+    <h2>Maturidade do produto</h2>
+    <div class="five">
+      <div><h3><i>1</i>Alinhamento de maturidade de time</h3><p class="ev">Autodesignação ativa para autonomia e prestação de contas, com liderança servidora.</p></div>
+      <div><h3><i>2</i>Validação do problema e endereçamento</h3><p class="ev">Desk research como guia da pesquisa documental sobre deslocamento noturno.</p></div>
+      <div><h3><i>3</i>Prontidão tecnológica e prototipagem</h3><p class="ev">Três HC-SR04 detectam passagens na maquete, e o servo move o ponteiro. O Hi-Link de 60 GHz foi escolhido para evoluir a contagem em passagens cobertas.</p></div>
+      <div><h3><i>4</i>Validação comercial e tração</h3><p class="ev">Orçamos a rede por passagem para testar a vantagem de custo frente à vigilância por câmeras com IA.</p></div>
+      <div><h3><i>5</i>Capacidade de escala e fit com ecossistema</h3><p class="ev">Produto figital com ponteiro no espaço público e dados agregados que podem ampliar a rede IoT do Recife.</p></div>
+    </div>
+  </div>
 </section>
 
 <section class="slide" data-sc="praca" data-mode="radar" data-t="1" data-pos="r" data-stop="Arduino"
   data-notes="Guilherme · 50 s. A placa de MDF representa uma passagem. Os três ultrassons têm o mesmo ciclo de aproximadamente 60,3 ms e os disparos são intercalados. O comando é atualizado assim que o eco muda o estado. Uma rota ocupada move o ponteiro para A, B ou C. Com duas ou três, ele vai ao neutro de 15°. Na MostraTec, o power bank alimenta a UNO pelo USB e o servo pela segunda porta, com GND comum. O SG90 é o único atuador. A variante com LEDs usa a mesma leitura. A resposta mecânica e os ecos cruzados precisam de ensaio físico.">
-  <div class="plate bench-slide"><span class="tag ok">Funcionamento da maquete</span><img class="bench-sensor" src="assets/ideacao/hc-sr04_modulo_dwivedi.jpg" alt="HC-SR04 de quatro pinos: VCC, TRIG, ECHO e GND"><h2>A passagem aciona o indicador.</h2><div class="signal-chain"><div><b>01</b><span>Alvo de MDF</span></div><i>→</i><div><b>02</b><span>HC-SR04</span></div><i>→</i><div><b>03</b><span>Arduino</span></div><i>→</i><div><b>04</b><span>Ponteiro ou LED</span></div></div><pre>TRIG / ECHO<br>A: <b>D2 / D3</b>  B: <b>D4 / D5</b>  C: <b>D6 / D7</b></pre><p class="lead">Duas ou três rotas ocupadas levam o ponteiro ao neutro.</p></div>
+  <div class="plate bench-slide copy-panel" tabindex="0"><span class="tag ok">Funcionamento da maquete</span><img class="bench-sensor" src="assets/caixas/hc-sr04.webp" alt="HC-SR04 de quatro pinos: VCC, TRIG, ECHO e GND"><h2>A passagem aciona o indicador.</h2><div class="signal-chain"><div><b>01</b><span>Alvo de MDF</span></div><i>→</i><div><b>02</b><span>HC-SR04</span></div><i>→</i><div><b>03</b><span>Arduino</span></div><i>→</i><div><b>04</b><span>Ponteiro ou LED</span></div></div><pre>TRIG / ECHO<br>A: <b>D2 / D3</b>  B: <b>D4 / D5</b>  C: <b>D6 / D7</b></pre><p class="lead">Duas ou três rotas ocupadas levam o ponteiro ao neutro.</p></div>
 </section>
 
 <section class="slide" data-sc="praca" data-mode="radar" data-t="26" data-pos="b" data-stop="Escolha do sensor" data-shift="0,.22"
-  data-notes="Guilherme · 40 s. O HC-SR04 mede distância e atende à maquete, mas não reconhece pessoas. O RCWL-0516 sinaliza movimento em uma saída binária; trocar ultrassom por esse Doppler simples não resolve a classificação. O estudo mmWave FMCW trabalha com distância, velocidade e ângulo, permitindo estudar pontos e trajetórias com algoritmos. A fotografia mostra a placa de avaliação AOPEVM. A BOOST é outra placa de avaliação; a WMOD é uma possibilidade de integração. Radar em estudo; mmWave mais cotado, não é decisão. Fotos reais: HC-SR04 e RCWL por Suyash Dwivedi, CC BY-SA 4.0; AOPEVM © Texas Instruments. Créditos e links no roteiro.">
-  <div class="plate sens"><div class="sens-topo"><h2>Distância, movimento ou trajetória?</h2><span class="tag est">Leitura por radar</span></div><div class="sensor-cards"><article><img src="assets/ideacao/hc-sr04_modulo_dwivedi.jpg" alt="Foto real do módulo ultrassônico HC-SR04"><h3>HC-SR04</h3><strong>Distância</strong><p>Ultrassom · maquete</p></article><article><img src="assets/ideacao/rcwl-0516_doppler_dwivedi.jpg" alt="Foto real do radar de movimento RCWL-0516"><h3>RCWL-0516</h3><strong>Movimento: sim ou não</strong><p>Doppler · saída binária</p></article><article><img src="assets/ideacao/iwrl6432aopevm_angled_ti.png" alt="Foto oficial da placa de avaliação Texas Instruments IWRL6432AOPEVM"><h3>IWRL6432AOPEVM</h3><strong>Distância, velocidade e ângulo</strong><p>mmWave FMCW · avaliação</p></article></div></div>
+  data-notes="Guilherme · 40 s. Compare os quatro dispositivos. HC-SR04 mede distância na maquete. RCWL-0516 sinaliza movimento. A placa TI mede distância, velocidade e ângulo. O LD6001C, selecionado para passagens cobertas, conta cruzamentos por sentido e entrega os dados pela serial.">
+  <div class="plate sens copy-panel" tabindex="0"><div class="sens-topo"><h2>Distância, movimento ou trajetória?</h2></div><div class="sensor-cards"><article><img src="assets/caixas/hc-sr04.webp" alt="Foto real do módulo ultrassônico HC-SR04"><h3>HC-SR04</h3><strong>Distância</strong><p>Ultrassom · maquete</p></article><article><img src="assets/caixas/rcwl-0516.webp" alt="Foto real do radar de movimento RCWL-0516"><h3>RCWL-0516</h3><strong>Movimento: sim ou não</strong><p>Doppler · saída binária</p></article><article><img src="assets/ideacao/iwrl6432aopevm_angled_ti.png" alt="Foto oficial da placa de avaliação Texas Instruments IWRL6432AOPEVM"><h3>IWRL6432AOPEVM</h3><strong>Distância, velocidade e ângulo</strong><p>mmWave FMCW · avaliação</p></article><article><img src="assets/caixas/hlk-ld6001c.webp" alt="Módulo Hi-Link HLK-LD6001C de contagem de entradas e saídas"><h3>Hi-Link LD6001C</h3><strong>Entradas e saídas</strong><p>60 GHz · evolução sob teto</p></article></div></div>
 </section>
 
-<section class="slide" data-sc="praca" data-mode="zonas" data-t="14" data-pos="r" data-stop="Três zonas"
-  data-notes="Guilherme · 35 s. Cada rota tem uma região de interesse: A junto à curva esquerda, B no trecho central e C junto à curva direita. A proposta é separar as passagens por zona antes de comparar o movimento. Posição, orientação e alcance compõem a instalação. Os volumes mostrados são conceituais, não resultados de cobertura medidos. Na maquete os anteparos organizam os canais; essa solução não prova por si só o comportamento acústico de qualquer instalação." data-shift="-.16,0">
-  <div class="plate"><span class="tag est">Escala real em estudo</span><h2>Uma região de leitura por rota.</h2><div class="routes"><span class="r"><i style="background:var(--A)"></i>A · curva esquerda</span><span class="r"><i style="background:var(--B)"></i>B · trecho central</span><span class="r"><i style="background:var(--C)"></i>C · curva direita</span></div></div>
+<section class="slide" data-sc="praca" data-mode="zonas" data-t="14" data-pos="r" data-stop="Sem câmera"
+  data-notes="Guilherme · 35 s. Apresente cinco motivos para escolher radar quando o serviço é contar: minimização de dados na coleta, leitura no escuro, pacotes pequenos, operação local durante perda de rede e crescimento por módulos." data-shift="-.16,0">
+  <div class="plate copy-panel" tabindex="0">
+    <h2>Por que escolher um sensor sem câmera de vigilância e sem IA?</h2>
+    <ul class="panel-list">
+      <li><b>Privacidade desde a coleta.</b> O radar conta passagens sem gravar rostos ou placas.</li>
+      <li><b>Leitura no escuro.</b> A contagem depende do eco de rádio, dispensando iluminação para o sensor.</li>
+      <li><b>Menos dados na rede.</b> Totais por sentido usam menos banda e armazenamento que vídeo contínuo.</li>
+      <li><b>Resposta no próprio ponto.</b> O processamento local permite que o ponteiro funcione durante uma queda de conexão, enquanto houver energia.</li>
+      <li><b>Escala modular.</b> A rede pode crescer uma passagem por vez, usando infraestrutura existente onde for possível.</li>
+    </ul>
+  </div>
 </section>
 
-<section class="slide" data-sc="praca" data-mode="sensor" data-t="4" data-pos="tl" data-stop="Leitura sem câmera"
-  data-notes="Guilherme · 45 s. Para orientar quem está a pé basta saber quantas passagens recentes houve em cada direção. O Hi-Link LD6001C trabalha em 60–64 GHz e conta entradas e saídas em passagem sob teto, inclusive no escuro. Ele envia pela serial e permite transmitir totais com poucos dados e sem capturar imagens. A LidEye usa câmeras e IA para vigilância com contexto visual e alertas, outro tipo de serviço. A oferta consultada para esse radar é de módulo para integração. Nossa oportunidade é entregar a contagem calibrada e conectada à rede municipal. Calçada aberta tem requisitos próprios de alcance, proteção e ensaio.">
-  <div class="plate bench-slide"><h2>Contagem sem câmera.</h2><span class="tag est">Radar em estudo</span><img class="bench-sensor" src="assets/ideacao/ld2450_hilink_frente.png" alt="Foto oficial do módulo Hi-Link HLK-LD2450, vista frontal das antenas e processador"><div class="limits-visual"><div><b>Hi-Link LD6001C</b><span>60–64 GHz · conta os dois sentidos sob teto, inclusive no escuro.</span></div><div><b>Totais por rota na rede da cidade</b><span>Processamento no ponto e pacotes pequenos. O radar dispensa imagem e vídeo para essa contagem.</span></div><div><b>Videomonitoramento com IA</b><span>A LidEye usa contexto visual para vigilância, alertas e apuração.</span></div></div><div class="live"><div><b id="sp">0</b>pessoas na simulação</div><div><b id="si">0</b>outros alvos simulados</div></div></div>
+<section class="slide" data-sc="praca" data-mode="sensor" data-t="4" data-pos="tl" data-stop="Evolução Hi-Link"
+  data-notes="Guilherme · 45 s. O LD6001C é a evolução escolhida para a contagem em passagens cobertas. Ele acompanha trajetórias e envia entradas e saídas por TTL. Reflexos em movimento podem conter assinaturas micro-Doppler. Separar pessoas de outros alvos por essa técnica requer dados, firmware e validação. A simulação da cena ilustra o conceito.">
+  <div class="plate bench-slide copy-panel radar-copy" tabindex="0">
+    <h2>Hi-Link LD6001C · evolução para a rede IoT</h2>
+    <img class="bench-sensor" src="assets/caixas/hlk-ld6001c.webp" alt="Placa Hi-Link HLK-LD6001C, módulo de 60 GHz com contagem direcional">
+    <ul class="panel-list">
+      <li><b>Do eco à contagem.</b> O radar de 60–64 GHz mede reflexos de rádio. Instalado sob teto, acompanha trajetórias e conta a entrada ou a saída quando o alvo cruza a zona configurada. Envia os totais pela serial TTL. <a href="https://www.hlktech.net/index.php?cateid=769&amp;id=1311">Hi-Link</a></li>
+      <li><b>Como diferenciar alvos.</b> O corpo reflete ondas, e o movimento dos membros gera pequenas variações de frequência (micro-Doppler). Cruzar essa assinatura com trajetória ou altura pode ajudar a separar pessoas de outros alvos. É uma técnica a validar no local. <a href="https://ieee-sensorsalert.org/articles/micro-doppler-based-target-recognition-with-radars-a-review/">Estudo IEEE</a></li>
+      <li><b>Oportunidade no Brasil.</b> Já existem contadores de fluxo sem vídeo convencional, com tecnologias como <a href="https://www.footfallcam.com/pt/Product/FootfallCam-3D-Mini">sensores 3D</a> e <a href="https://bumbeelabs.com/pt-br/contador-de-fluxo-de-pessoas/">sinais Wi-Fi</a>. A aposta é levar o mmWave de baixo custo a passagens cobertas e a comércios menores.</li>
+    </ul>
+    <details class="panel-details"><summary>Ver os alvos da simulação 3D</summary>
+      <div class="live"><div><b id="sp">0</b>pessoas simuladas</div><div><b id="si">0</b>outros alvos simulados</div></div>
+    </details>
+  </div>
 </section>
 
-<section class="slide" data-sc="praca" data-mode="contra" data-t="8" data-pos="bl" data-stop="Limitações"
-  data-notes="Guilherme · 45 s. A maquete responde a alvos controlados; a aplicação urbana enfrenta pessoas juntas, animais, oclusão, intempéries e manutenção. São camadas diferentes de problema. Para o usuário, também precisamos verificar se o mostrador é compreendido sem uma explicação prévia. A evidência atual sustenta o estudo e a demonstração da cadeia, não uma implantação validada. A informação de movimento complementa a decisão e não garante segurança.">
-  <div class="plate urban-install"><h2>Do teste controlado à rua.</h2><div class="limits-visual"><div><b>Identificar passagens</b><span>Separar pessoas próximas e rejeitar animais exige classificação e teste em campo.</span></div><div><b>Instalar e alimentar</b><span>Radar a 2,2–3 m; zona inicial de 1–6 m. Energia em 24 V, conversão local e proteção contra chuva.</span></div><div><b>Operar sem computador</b><span>Processamento embarcado em cada via. Eventos seguem por RS-485 ao controlador do ponteiro.</span></div></div><p class="installation-note">Parâmetros iniciais de implantação; alcance e classificação precisam ser validados no local.</p></div>
+<section class="slide" data-sc="praca" data-mode="contra" data-t="8" data-pos="bl" data-stop="Posicionamento"
+  data-notes="Guilherme · 45 s. A proposta é vender inteligência de fluxo para decisões de bairro e comércio. Para essa métrica, o radar oferece contagem no escuro sem vídeo contínuo. Câmeras servem quando é necessário apurar uma ocorrência. O piloto vai medir precisão, custo e operação externa.">
+  <div class="plate copy-panel" tabindex="0">
+    <h2>Por que escolher radar no lugar de uma câmera com IA?</h2>
+    <p class="lead">Para orientar no escuro e planejar onde investir, a cidade precisa saber <b>onde e quando as pessoas passam</b>. A Bússola transforma o movimento recente em indicação no totem e dados agregados para planejamento urbano e comércio.</p>
+    <ul class="panel-list">
+      <li><b>Câmera com IA.</b> Oferece contexto visual para apuração. Exige gerenciar as imagens que coleta.</li>
+      <li><b>Óptico 3D / ToF.</b> Conta pela profundidade. A instalação depende das condições de luz e da proteção exigida pelo equipamento.</li>
+      <li><b>Radar mmWave.</b> Mede movimento no escuro, sem filmar. O processamento local e o envio de contagens reduzem o volume de dados.</li>
+    </ul>
+    <p class="panel-small">O custo em escala é uma projeção. Precisão, chuva e instalação externa entram na validação do piloto.</p>
+  </div>
 </section>
 
 <section class="slide" data-sc="praca" data-mode="alto" data-t="26" data-pos="r" data-stop="Encerramento"
   data-notes="Pedro · 25 s. A Bússola de Fluxo Urbano apresenta uma informação de movimento no lugar onde a escolha acontece. A maquete torna visível a ligação entre passagem e resposta. O estudo de sensores delimita o que muda ao levar essa função para a rua. Somos o Grupo 12. No QR estão o processo e os materiais do projeto. Obrigado.">
-  <div class="plate fim"><div class="fim-top"><div><h1>Bússola de<br>Fluxo Urbano</h1><p class="lead">Grupo 12 · Computação + Design</p></div></div><ul class="contatos"><li><b>Guilherme Alcântara</b><a href="mailto:gabao@cesar.school">gabao@cesar.school</a></li><li><b>Pedro Henrique Veloso</b><a href="mailto:phfv2@cesar.school">phfv2@cesar.school</a></li><li><b>Maria Alice Alcantara</b><a href="mailto:mara@cesar.school">mara@cesar.school</a></li><li><b>Enzo Leal Cavalcanti</b><a href="mailto:elc@cesar.school">elc@cesar.school</a></li><li><b>Samuel Bernardi Sá</b><a href="mailto:sbs@cesar.school">sbs@cesar.school</a></li><li><b>Mateus Dias Dino</b><a href="mailto:mdd@cesar.school">mdd@cesar.school</a></li><li><b>João Guilherme Gomes</b><a href="mailto:jgsg@cesar.school">jgsg@cesar.school</a></li><li><b>João Victor Maranhão</b><a href="mailto:jvtam@cesar.school">jvtam@cesar.school</a></li></ul><a class="fim-qr" href="https://sites.google.com/cesar.school/projetos-1-grupo-12/" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" class="qr" role="img" aria-label="QR code do site do projeto no Google Sites"><path class="qrline" stroke="#131617" d="M0 0.5h7m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3m2 0h2m1 0h7m-33 1h1m5 0h1m2 0h3m3 0h2m1 0h1m3 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m2 0h7m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m3 0h3m1 0h3m1 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h5m3 0h1m3 0h2m-22 1h1m1 0h5m2 0h1m3 0h1m3 0h1m4 0h1m3 0h5m-31 1h2m1 0h1m3 0h1m3 0h1m1 0h1m2 0h4m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m-31 1h1m3 0h5m1 0h6m2 0h1m7 0h1m1 0h2m-32 1h4m3 0h1m3 0h3m6 0h3m5 0h5m-33 1h1m2 0h1m2 0h2m1 0h2m3 0h2m1 0h2m1 0h1m4 0h1m2 0h2m-30 1h1m1 0h2m1 0h1m1 0h2m4 0h1m1 0h1m1 0h5m1 0h1m1 0h2m4 0h2m-31 1h1m3 0h1m1 0h1m2 0h2m2 0h1m1 0h1m4 0h1m2 0h2m1 0h1m1 0h2m-32 1h1m4 0h1m1 0h3m1 0h2m2 0h1m3 0h1m1 0h2m2 0h2m1 0h3m-28 1h4m1 0h2m2 0h2m1 0h3m4 0h1m1 0h2m1 0h2m3 0h1m-33 1h3m1 0h2m1 0h2m2 0h2m1 0h1m1 0h5m2 0h1m1 0h3m1 0h2m1 0h1m-32 1h3m2 0h1m1 0h2m3 0h1m1 0h2m4 0h2m1 0h1m2 0h2m1 0h2m-32 1h2m6 0h3m2 0h1m1 0h2m3 0h3m3 0h7m-33 1h1m1 0h1m2 0h3m1 0h2m1 0h2m1 0h1m1 0h4m3 0h2m1 0h3m-30 1h4m3 0h2m1 0h2m3 0h1m1 0h1m1 0h2m1 0h2m2 0h2m1 0h1m2 0h1m-33 1h1m3 0h1m1 0h1m1 0h3m3 0h3m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-32 1h1m2 0h1m3 0h4m3 0h1m1 0h1m2 0h8m1 0h3m1 0h1m-33 1h1m1 0h5m3 0h3m1 0h1m2 0h2m3 0h7m3 0h1m-25 1h2m4 0h1m1 0h1m1 0h4m1 0h2m3 0h1m1 0h3m-33 1h7m3 0h2m1 0h4m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m3 0h1m4 0h6m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m1 0h2m1 0h2m5 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h3m6 0h1m1 0h2m2 0h3m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h1m2 0h1m1 0h1m3 0h2m1 0h1m-30 1h1m5 0h1m2 0h1m1 0h1m1 0h1m6 0h3m2 0h2m1 0h3m-31 1h7m1 0h2m1 0h1m3 0h1m1 0h1m1 0h1m2 0h6m3 0h1"/></svg><span><b style="color:var(--ink);font-size:16px">Site do projeto</b><br>processo, maquete e códigos, no Google Sites</span></a><p class="meta">Obrigado · CESAR School · Projetos I · 2026.2</p></div>
+  <div class="plate fim copy-panel" tabindex="0"><div class="fim-top"><img class="closing-logo" src="assets/caixas/bussola-estampa.png" alt=""><div><h1>Bússola de<br>Fluxo Urbano</h1><p class="lead">Grupo 12 · Computação + Design</p></div></div><ul class="contatos"><li><b>Guilherme Alcântara</b><a href="mailto:gabao@cesar.school">gabao@cesar.school</a></li><li><b>Pedro Henrique Veloso</b><a href="mailto:phfv2@cesar.school">phfv2@cesar.school</a></li><li><b>Maria Alice Alcantara</b><a href="mailto:mara@cesar.school">mara@cesar.school</a></li><li><b>Enzo Leal Cavalcanti</b><a href="mailto:elc@cesar.school">elc@cesar.school</a></li><li><b>Samuel Bernardi Sá</b><a href="mailto:sbs@cesar.school">sbs@cesar.school</a></li><li><b>Mateus Dias Dino</b><a href="mailto:mdd@cesar.school">mdd@cesar.school</a></li><li><b>João Guilherme Gomes</b><a href="mailto:jgsg@cesar.school">jgsg@cesar.school</a></li><li><b>João Victor Maranhão</b><a href="mailto:jvtam@cesar.school">jvtam@cesar.school</a></li></ul><a class="fim-qr" href="https://sites.google.com/cesar.school/projetos-1-grupo-12/" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" class="qr" role="img" aria-label="QR code do site do projeto no Google Sites"><path class="qrline" stroke="#131617" d="M0 0.5h7m2 0h2m1 0h1m1 0h1m1 0h1m1 0h3m2 0h2m1 0h7m-33 1h1m5 0h1m2 0h3m3 0h2m1 0h1m3 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m2 0h7m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m3 0h3m1 0h3m1 0h2m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m1 0h2m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h5m3 0h1m3 0h2m-22 1h1m1 0h5m2 0h1m3 0h1m3 0h1m4 0h1m3 0h5m-31 1h2m1 0h1m3 0h1m3 0h1m1 0h1m2 0h4m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m-31 1h1m3 0h5m1 0h6m2 0h1m7 0h1m1 0h2m-32 1h4m3 0h1m3 0h3m6 0h3m5 0h5m-33 1h1m2 0h1m2 0h2m1 0h2m3 0h2m1 0h2m1 0h1m4 0h1m2 0h2m-30 1h1m1 0h2m1 0h1m1 0h2m4 0h1m1 0h1m1 0h5m1 0h1m1 0h2m4 0h2m-31 1h1m3 0h1m1 0h1m2 0h2m2 0h1m1 0h1m4 0h1m2 0h2m1 0h1m1 0h2m-32 1h1m4 0h1m1 0h3m1 0h2m2 0h1m3 0h1m1 0h2m2 0h2m1 0h3m-28 1h4m1 0h2m2 0h2m1 0h3m4 0h1m1 0h2m1 0h2m3 0h1m-33 1h3m1 0h2m1 0h2m2 0h2m1 0h1m1 0h5m2 0h1m1 0h3m1 0h2m1 0h1m-32 1h3m2 0h1m1 0h2m3 0h1m1 0h2m4 0h2m1 0h1m2 0h2m1 0h2m-32 1h2m6 0h3m2 0h1m1 0h2m3 0h3m3 0h7m-33 1h1m1 0h1m2 0h3m1 0h2m1 0h2m1 0h1m1 0h4m3 0h2m1 0h3m-30 1h4m3 0h2m1 0h2m3 0h1m1 0h1m1 0h2m1 0h2m2 0h2m1 0h1m2 0h1m-33 1h1m3 0h1m1 0h1m1 0h3m3 0h3m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-32 1h1m2 0h1m3 0h4m3 0h1m1 0h1m2 0h8m1 0h3m1 0h1m-33 1h1m1 0h5m3 0h3m1 0h1m2 0h2m3 0h7m3 0h1m-25 1h2m4 0h1m1 0h1m1 0h4m1 0h2m3 0h1m1 0h3m-33 1h7m3 0h2m1 0h4m1 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m3 0h1m4 0h6m3 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m1 0h2m1 0h2m5 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h3m6 0h1m1 0h2m2 0h3m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h1m2 0h1m1 0h1m3 0h2m1 0h1m-30 1h1m5 0h1m2 0h1m1 0h1m1 0h1m6 0h3m2 0h2m1 0h3m-31 1h7m1 0h2m1 0h1m3 0h1m1 0h1m1 0h1m2 0h6m3 0h1"/></svg><span><b style="color:var(--ink);font-size:16px">Site do projeto</b><br>processo, maquete e códigos, no Google Sites</span></a><p class="meta">Obrigado · CESAR School · Projetos I · 2026.2</p></div>
 </section>
 
 <nav id="line" aria-label="Slides"><div id="fill"></div><div id="stops"></div></nav>
@@ -349,7 +501,7 @@ button,input,select,textarea{font-family:var(--sans)}
   reduced.addEventListener('change',()=>{if(reduced.matches){reel.playing=false;video.pause();reel.render();}});
   requestAnimationFrame(t=>reel.tick(t));
   addEventListener('keydown', e => {
-    if (e.target.closest('button,a,input,textarea,select')) return;
+    if (e.target.closest('button,a,input,textarea,select,summary')) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(i + 1); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(i - 1); }
     else if (e.key.toLowerCase() === 'n') notes.classList.toggle('on');
@@ -357,11 +509,11 @@ button,input,select,textarea{font-family:var(--sans)}
     else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
   });
   let tx = null;
-  addEventListener('touchstart', e => {tx=e.target.closest('button,a,.process-stage,.process-controls,video')?null:e.touches[0].clientX;}, {passive:true});
+  addEventListener('touchstart', e => {tx=e.target.closest('button,a,.copy-panel,.process-stage,.process-controls,video')?null:e.touches[0].clientX;}, {passive:true});
   addEventListener('touchend', e => {if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)go(i+(d<0?1:-1));tx=null;});
   document.getElementById('c').addEventListener('click',()=>go(i+1));
-  const cnt=document.querySelectorAll('#cnt b'),sp=document.getElementById('sp'),si=document.getElementById('si');
-  function update(d){cnt.forEach((b,n)=>b.textContent=d.counts[n]);sp.textContent=d.sensor.pessoas;si.textContent=d.sensor.ignorados;}
+  const sp=document.getElementById('sp'),si=document.getElementById('si');
+  function update(d){sp.textContent=d.sensor.pessoas;si.textContent=d.sensor.ignorados;}
   // Explicit fallback: all content and local SVG/PNG assets work without importing WebGL libraries.
   function createLightScene(){
     const host=document.getElementById('light-stage');host.hidden=false;document.body.classList.add('light-view');

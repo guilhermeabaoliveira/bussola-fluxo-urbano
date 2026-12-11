@@ -349,6 +349,12 @@
   "sr1/index.html": "cb728979971e0ccf0c650aaa7005a47f7aac79338d3b53f16c7b473c022c8619",
   "sr1/ui.css": "824596167063e706aaa96f1682b85921004ed64de865dcabcd5759ab6cd2da69",
   "sr2/Roteiro-de-palco.md": "b5e0c6ab4361a4b7a0236fa29c0218a3578c488150baa58b4d0c9ea707bd1886",
+  "sr2/assets/caixas/bomba-do-hemeterio.webp": "c6ffd82fbcdb8d8faef53c67846fdae972d059ea6943e672b844e3fa1bd11f64",
+  "sr2/assets/caixas/bussola-estampa.png": "623116457cc2e424a912fbdfff216d49d425cf7aefa810051190c2ba8360cd99",
+  "sr2/assets/caixas/charge-jean-galvao.webp": "d7cfbd83eec50186871e1f04fd7828ad654826151b4d9c9d86f6d6540926f73e",
+  "sr2/assets/caixas/hc-sr04.webp": "261ace3c8da935527efe82a277daab722934d5ecfeb33897428dc1795a91cbdb",
+  "sr2/assets/caixas/hlk-ld6001c.webp": "cf73af8ecf13c906443cf7672de02ffd4173665e7c4adde0c0c401ac1bf9afbe",
+  "sr2/assets/caixas/rcwl-0516.webp": "935addd7535649b476a41435810942b77e2a4e24cc84ff7f141f0d71ed5e65bc",
   "sr2/assets/colagem-base.webp": "21ab1c2a727429845a3100ffd94fd86e10836f176ab45c7e4e9333899175b1d4",
   "sr2/assets/draco/draco_decoder.js": "30e4d486fa020737af10e3c56197693e5b904bdc05b8bfa5d7b06751dec6da04",
   "sr2/assets/draco/draco_decoder.wasm": "c55a594e8ffd18426d36b27fea9618af3df5e173640a3e56d46f09d76f0574f2",
@@ -450,6 +456,6 @@
   "sr2/assets/rosa.png": "87eb604aec1a47aaeabc077bc92b908e38327e6921fa8a98ef2a4e943c63c40c",
   "sr2/assets/sensores-escala.webp": "395e5a50346c1eeef20a3988349da6b33ece562e4a2cd47c7f237b3904d5f6e5",
   "sr2/cena.js": "cdab0087205d351a7a610968746b93f6cc75d83c84d49dcf85f5fa152465b1b7",
-  "sr2/index.html": "303b65933f7ebad1bd55f47247dd5afd340308ed7b0b436adbb273065e5bea52",
+  "sr2/index.html": "8139bbd823fc1048e9b8593ce849bc7b6ac7870bd0f1128b1642e6323d97a846",
   "sr2/sites.json": "cf0efb78020db4cc6ed6c08ef6bc89601f1cb97316a9befd7c41795835f55aea"
 }
