@@ -434,7 +434,7 @@
   "sr2/assets/processo-cinematico/SR2-blender-planta.jpg": "23ca410bcd33991f29a29aaee7c6d2b15fea97f3d45732c43c89d767dfaa81e8",
   "sr2/assets/processo-cinematico/SR2-motion-Blender-40s.mp4": "f87346e8cdc081bae50a52606bb2c0beef9ea9c5762cd36d0e749095f9aebe2f",
   "sr2/assets/processo-cinematico/SR2-motion-arte-e-modelagem-40s.mp4": "3668ee76cb789667762a06d228a81ad0ad063a5d7aefe1353d3e0024d47e54b7",
-  "sr2/assets/processo-cinematico/SR2-motion-arte-e-modelagem-marca-hd-40s.mp4": "fcd55ac65e06dccbd3b59bd25ab8b12fcc1500b066113945800dd3adff1ada17",
+  "sr2/assets/processo-cinematico/SR2-motion-arte-e-modelagem-marca-hd-40s.mp4": "350c7ee713b86985fbb3344df900bb9ae85e2cecd75297e4f856f6eed48c8c03",
   "sr2/assets/processo-cinematico/detalhe-sensor.png": "5771e730f19ddcb64f90645cc86d2c54ec81b99df1ba8e14c89b3910eae59140",
   "sr2/assets/processo-cinematico/processo-cinematico-40s.mp4": "7c040e2e735c091383efe58bba6e25bc9b56d74bb5b6539f8e389f1b39a0c635",
   "sr2/assets/processo-cinematico/processo-cinematico-contato.jpg": "5aaafa64583aa27308786c63677b8aa867786c412e11b385a915fce1c72418cd",
@@ -456,6 +456,6 @@
   "sr2/assets/rosa.png": "87eb604aec1a47aaeabc077bc92b908e38327e6921fa8a98ef2a4e943c63c40c",
   "sr2/assets/sensores-escala.webp": "395e5a50346c1eeef20a3988349da6b33ece562e4a2cd47c7f237b3904d5f6e5",
   "sr2/cena.js": "cdab0087205d351a7a610968746b93f6cc75d83c84d49dcf85f5fa152465b1b7",
-  "sr2/index.html": "8139bbd823fc1048e9b8593ce849bc7b6ac7870bd0f1128b1642e6323d97a846",
+  "sr2/index.html": "7432f79098ca5214b1dadb1404c764ae97aa811b51141b6fa7be8d1b7690ab8c",
   "sr2/sites.json": "cf0efb78020db4cc6ed6c08ef6bc89601f1cb97316a9befd7c41795835f55aea"
 }
