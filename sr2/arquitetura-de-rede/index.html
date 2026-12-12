@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Arquitetura proposta da Bússola de Fluxo Urbano para transmitir contagens de passagens sem telefonia móvel.">
+  <title>Rede sem telefonia móvel · Bússola de Fluxo Urbano</title>
+  <style>
+    @font-face {
+      font-family: Montserrat;
+      src: url(../assets/fonts/Montserrat-Variable.ttf) format("truetype");
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    :root {
+      color-scheme: dark;
+      --background: #0f1513;
+      --surface: #17231e;
+      --line: #3e574b;
+      --ink: #f2efe6;
+      --muted: #c4d3cb;
+      --accent: #9be6bf;
+      font-family: Montserrat, system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--background);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: clamp(20px, 5vw, 64px);
+    }
+    a { color: var(--accent); text-underline-offset: 4px; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    p { line-height: 1.6; color: var(--muted); }
+    h1 {
+      max-width: 15ch;
+      margin: clamp(24px, 5vw, 58px) 0 14px;
+      font-size: clamp(32px, 6vw, 68px);
+      line-height: 1.07;
+      letter-spacing: -.045em;
+    }
+    header p { max-width: 62ch; margin: 0; }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 24px;
+      margin: 32px 0 20px;
+      padding: 0;
+      list-style: none;
+    }
+    .flow li, .notes section {
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .flow li { position: relative; border-top: 3px solid #71bf9b; }
+    .flow li + li::before {
+      content: "→";
+      position: absolute;
+      inset-inline-start: -21px;
+      top: calc(50% - .65em);
+      color: var(--accent);
+      font-size: 17px;
+      line-height: 1;
+    }
+    h2 { margin: 0 0 8px; font-size: 16px; line-height: 1.3; }
+    .flow p, .notes p { margin: 0; font-size: 14px; }
+    .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    footer { margin-top: 22px; font-size: 13px; line-height: 1.6; }
+    @media (max-width: 970px) {
+      .flow { grid-template-columns: 1fr; }
+      .flow li + li::before {
+        content: "↓";
+        inset-inline-start: 18px;
+        top: -24px;
+      }
+    }
+    @media (max-width: 600px) {
+      .notes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="../">← Apresentação 3D do SR2</a>
+      <h1>Da rua à central, sem telefonia móvel</h1>
+      <p>Arquitetura proposta para a Bússola de Fluxo Urbano. O ponteiro é comandado no totem e a central recebe contagens agregadas.</p>
+    </header>
+
+    <ol class="flow" role="list" aria-label="Caminho dos dados do totem à central">
+      <li>
+        <h2>Totem</h2>
+        <p>O radar envia entradas e saídas pela serial. O controlador calcula o fluxo recente por rota e comanda o ponteiro.</p>
+      </li>
+      <li>
+        <h2>LoRaWAN privado</h2>
+        <p>O controlador reúne os totais por intervalo e transmite pacotes curtos por rádio.</p>
+      </li>
+      <li>
+        <h2>Gateway</h2>
+        <p>Um gateway ao alcance recebe os pacotes e os encaminha à central pela rede IP.</p>
+      </li>
+      <li>
+        <h2>Fibra ou rádio ponto a ponto</h2>
+        <p>O gateway usa Ethernet onde houver acesso à fibra. Um enlace de rádio até a rede cabeada pode atender locais com visada.</p>
+      </li>
+      <li>
+        <h2>Central</h2>
+        <p>O servidor LoRaWAN reúne as recepções do mesmo pacote. O painel registra os totais por ponto e horário.</p>
+      </li>
+    </ol>
+
+    <div class="notes">
+      <section>
+        <h2>Quando o link cai</h2>
+        <p>Com energia no totem, o ponteiro segue respondendo. O controlador guarda as contagens com horário para reenvio. A central sinaliza quando um ponto está sem dados atualizados.</p>
+      </section>
+      <section>
+        <h2>O que validar no piloto</h2>
+        <p>Medir cobertura e perda de pacotes em campo, confirmar os pontos com fibra ou visada e testar a recuperação após uma queda. A central pode operar na mesma intranet dos gateways.</p>
+      </section>
+    </div>
+
+    <footer>
+      Referências técnicas · <a href="https://www.hlktech.net/index.php?id=1311">Hi-Link</a> · <a href="https://lora-alliance.org/lorawan-for-developers/">LoRa Alliance</a> · <a href="https://www.chirpstack.io/docs/chirpstack/features/device-classes.html">ChirpStack</a>
+    </footer>
+  </main>
+</body>
+</html>

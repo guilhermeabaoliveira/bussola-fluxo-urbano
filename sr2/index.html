@@ -459,16 +459,13 @@ button,input,select,textarea{font-family:var(--sans)}
 </section>
 
 <section class="slide" data-sc="praca" data-mode="contra" data-t="8" data-pos="bl" data-stop="Posicionamento"
-  data-notes="Guilherme · 45 s. A proposta é vender inteligência de fluxo para decisões de bairro e comércio. Para essa métrica, o radar oferece contagem no escuro sem vídeo contínuo. Câmeras servem quando é necessário apurar uma ocorrência. O piloto vai medir precisão, custo e operação externa.">
+  data-notes="Guilherme · 45 s. Separe os dois trechos da rede. O totem envia contagens por LoRaWAN privado até um gateway. O gateway encaminha os dados por fibra ou por rádio ponto a ponto até a central. O ponteiro é comandado no próprio totem. Em queda de conexão, o nó mantém a orientação enquanto houver energia e guarda os totais para reenvio. A cobertura precisa ser verificada em campo.">
   <div class="plate copy-panel" tabindex="0">
-    <h2>Por que escolher radar no lugar de uma câmera com IA?</h2>
-    <p class="lead">Para orientar no escuro e planejar onde investir, a cidade precisa saber <b>onde e quando as pessoas passam</b>. A Bússola transforma o movimento recente em indicação no totem e dados agregados para planejamento urbano e comércio.</p>
-    <ul class="panel-list">
-      <li><b>Câmera com IA.</b> Oferece contexto visual para apuração. Exige gerenciar as imagens que coleta.</li>
-      <li><b>Óptico 3D / ToF.</b> Conta pela profundidade. A instalação depende das condições de luz e da proteção exigida pelo equipamento.</li>
-      <li><b>Radar mmWave.</b> Mede movimento no escuro, sem filmar. O processamento local e o envio de contagens reduzem o volume de dados.</li>
-    </ul>
-    <p class="panel-small">O custo em escala é uma projeção. Precisão, chuva e instalação externa entram na validação do piloto.</p>
+    <h2>Como os dados chegam à central sem chip?</h2>
+    <p class="lead">O totem orienta no local e envia as contagens de passagens por <b>LoRaWAN privado</b> até um gateway.</p>
+    <p class="panel-small">O gateway encaminha os dados à central pela <b>rede de fibra</b> ou por um <b>enlace de rádio ponto a ponto</b>.</p>
+    <p class="cost-scope"><a href="arquitetura-de-rede/">Ver o diagrama da rede sem telefonia móvel</a></p>
+    <p class="panel-small">Se a conexão cair, o ponteiro continua funcionando enquanto houver energia. O totem guarda as contagens para enviar depois.</p>
   </div>
 </section>
 
