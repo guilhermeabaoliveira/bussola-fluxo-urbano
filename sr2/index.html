@@ -44,6 +44,8 @@ body.limpo .plate{opacity:0!important;pointer-events:none}
 .slide[data-pos=l] .matrix td:first-child{white-space:nowrap}
 .slide[data-pos=r] .big{font-size:clamp(28px,2.6vw,40px)}
 .slide[data-pos=r] pre{font-size:11.5px;padding:8px 10px}
+.bench-serial-caption{color:var(--mute)}
+.bench-serial-line{font:inherit;font-size:clamp(9px,2.65vw,11.5px)}
 .slide[data-pos=r] .cols h3{font-size:15.5px}
 .slide[data-pos=r] .cols li,.slide[data-pos=l] li{font-size:14px}
 .plate.mid{max-width:min(860px,100%)}
@@ -417,8 +419,8 @@ button,input,select,textarea{font-family:var(--sans)}
 </section>
 
 <section class="slide" data-sc="praca" data-mode="radar" data-t="1" data-pos="r" data-stop="Arduino"
-  data-notes="Guilherme · 50 s. A placa de MDF representa uma passagem. Os três ultrassons têm o mesmo ciclo de aproximadamente 60,3 ms e os disparos são intercalados. O comando é atualizado assim que o eco muda o estado. Uma rota ocupada move o ponteiro para A, B ou C. Com duas ou três, ele vai ao neutro de 15°. Na MostraTec, o power bank alimenta a UNO pelo USB e o servo pela segunda porta, com GND comum. O SG90 é o único atuador. A variante com LEDs usa a mesma leitura. A resposta mecânica e os ecos cruzados precisam de ensaio físico.">
-  <div class="plate bench-slide copy-panel" tabindex="0"><span class="tag ok">Funcionamento da maquete</span><img class="bench-sensor" src="assets/caixas/hc-sr04.webp" alt="HC-SR04 de quatro pinos: VCC, TRIG, ECHO e GND"><h2>A passagem aciona o indicador.</h2><div class="signal-chain"><div><b>01</b><span>Alvo de MDF</span></div><i>→</i><div><b>02</b><span>HC-SR04</span></div><i>→</i><div><b>03</b><span>Arduino</span></div><i>→</i><div><b>04</b><span>Ponteiro ou LED</span></div></div><pre>TRIG / ECHO<br>A: <b>D2 / D3</b>  B: <b>D4 / D5</b>  C: <b>D6 / D7</b></pre><p class="lead">Duas ou três rotas ocupadas levam o ponteiro ao neutro.</p></div>
+  data-notes="Guilherme · 50 s. A placa de MDF representa uma passagem. Os três ultrassons têm o mesmo ciclo de aproximadamente 60,3 ms e os disparos são intercalados. O comando é atualizado assim que o eco muda o estado. Uma rota ocupada move o ponteiro para A, B ou C. Com duas ou três, ele vai ao neutro de 15°. No Monitor Serial, eco_us mostra a duração dos ecos em microssegundos e total conta as passagens em A, B e C. P=0 indica as três rotas livres. D=A e ang=140 mostram que o ponteiro conserva a última indicação em A. Na MostraTec, o power bank alimenta a UNO pelo USB e o servo pela segunda porta, com GND comum. O SG90 é o único atuador. A variante com LEDs usa a mesma leitura. A resposta mecânica e os ecos cruzados precisam de ensaio físico.">
+  <div class="plate bench-slide copy-panel" tabindex="0"><span class="tag ok">Funcionamento da maquete</span><img class="bench-sensor" src="assets/caixas/hc-sr04.webp" alt="HC-SR04 de quatro pinos: VCC, TRIG, ECHO e GND"><h2>A passagem aciona o indicador.</h2><div class="signal-chain"><div><b>01</b><span>Alvo de MDF</span></div><i>→</i><div><b>02</b><span>HC-SR04</span></div><i>→</i><div><b>03</b><span>Arduino</span></div><i>→</i><div><b>04</b><span>Ponteiro ou LED</span></div></div><pre>TRIG / ECHO<br>A: <b>D2 / D3</b>  B: <b>D4 / D5</b>  C: <b>D6 / D7</b><br><span class="bench-serial-caption">Monitor Serial · 9600 baud</span><br><code class="bench-serial-line">eco_us=600,680,608 total=4,3,7 P=0 D=A ang=140</code></pre><p class="lead">Duas ou três rotas ocupadas levam o ponteiro ao neutro.</p></div>
 </section>
 
 <section class="slide" data-sc="praca" data-mode="radar" data-t="26" data-pos="b" data-stop="Escolha do sensor" data-shift="0,.22"
