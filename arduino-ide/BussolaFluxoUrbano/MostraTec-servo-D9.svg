@@ -1,64 +1,57 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1500" height="940" viewBox="0 0 1500 940" role="img" aria-labelledby="title desc">
-  <title id="title">Bússola · Ligações da MostraTec</title>
-  <desc id="desc">Um power bank de 5 volts. USB 1 à UNO, USB 2 ao positivo do servo e ao GND comum. Sinal do servo no D9. HC-SR04 A no D2 e D3, B no D4 e D5, C no D6 e D7.</desc>
+  <title id="title">Bússola · alimentação por carregador USB de tomada</title>
+  <desc id="desc">Esquema de alimentação proposto. Um carregador USB de 5 V alimenta um distribuidor. Uma ramificação vai à Arduino UNO pela USB-B. Outra vai ao VCC do SG90. O GND é comum e o sinal do servo vem do pino digital D9.</desc>
   <defs>
-    <linearGradient id="bg" x2="1" y2="1">
-      <stop stop-color="#0c191e"/><stop offset="1" stop-color="#1e3a3d"/>
-    </linearGradient>
-    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#7aaba7" opacity=".16"/></pattern>
     <style>
-      text{font-family:'IBM Plex Sans','Segoe UI',sans-serif;fill:#f3f2e6}
-      .head{font-family:Georgia,serif;font-size:54px;font-weight:600}
-      .t{font-weight:650;font-size:28px}.s{font-size:23px;fill:#d1e0d9}
-      .small{font-size:19px;fill:#c5d6d1}.line{fill:none;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
-      .supply{stroke:#ffa98a}.earth{stroke:#c4d9d7}.signal{stroke:#f1cd80}
-      .panel{fill:#183138;stroke:#58736f;stroke-width:2}
+      text{font-family:system-ui,Segoe UI,sans-serif;fill:#f4f4ed}
+      .head{font-family:Georgia,serif;font-size:52px;font-weight:700}
+      .label{font-weight:700;font-size:31px}.body{font-size:25px;fill:#dcebe4}
+      .note{font-size:22px;fill:#cce2d7}
+      .line{fill:none;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+      .blue{stroke:#99d4ee}.red{stroke:#ff777d}.brown{stroke:#c69b83}.orange{stroke:#f7bd58}
+      .panel{fill:#20382f;stroke:#69857a;stroke-width:2}
     </style>
   </defs>
-  <rect width="1500" height="940" rx="34" fill="url(#bg)"/>
-  <rect width="1500" height="940" rx="34" fill="url(#dots)"/>
-  <text class="small" x="68" y="73" letter-spacing="2">BÚSSOLA DE FLUXO URBANO</text>
-  <text class="head" x="64" y="139">Montagem portátil da MostraTec</text>
-  <text class="s" x="68" y="182">Três HC-SR04, um SG90 e um único power bank USB de 5 V</text>
+  <rect width="1500" height="940" rx="30" fill="#142822"/>
+  <text class="head" x="64" y="86">Alimentação por carregador USB de tomada</text>
+  <text class="body" x="64" y="133">Montagem sem computador · três sensores e ponteiro SG90</text>
 
-  <rect class="panel" x="68" y="245" width="336" height="197" rx="22"/>
-  <text class="t" x="96" y="291">Power bank · 5 V</text>
-  <text class="s" x="98" y="341">USB 1 · cabo da UNO</text>
-  <text class="s" x="98" y="396">USB 2 · adaptador</text>
-  <rect x="368" y="319" width="30" height="22" rx="4" fill="#ffa98a"/>
-  <rect x="368" y="375" width="30" height="22" rx="4" fill="#ffa98a"/>
+  <rect class="panel" x="66" y="225" width="416" height="201" rx="22"/>
+  <text class="label" x="100" y="277">Carregador USB · 5 V</text>
+  <text class="body" x="100" y="324">Uma saída USB-A</text>
+  <text class="body" x="100" y="369">Distribuidor de alimentação</text>
 
-  <rect class="panel" x="545" y="245" width="392" height="197" rx="22"/>
-  <text class="t" x="576" y="291">Arduino UNO</text>
-  <text class="s" x="576" y="338">USB · entrada de energia</text>
-  <text class="s" x="576" y="385">ATmega328P · memória flash</text>
+  <rect class="panel" x="603" y="206" width="405" height="220" rx="22"/>
+  <text class="label" x="637" y="257">Arduino UNO</text>
+  <text class="body" x="637" y="304">USB-B · cabo USB A–B</text>
+  <text class="body" x="637" y="351">5 V e GND para os HC-SR04</text>
+  <text class="body" x="637" y="394">D9 · sinal para o ponteiro</text>
+  <path class="line blue" d="M482 298H603"/>
 
-  <rect class="panel" x="1089" y="245" width="345" height="197" rx="22"/>
-  <text class="t" x="1117" y="291">Microservo SG90</text>
-  <text class="s" x="1117" y="338">Sinal · D9 da UNO</text>
-  <text class="s" x="1117" y="380">Vermelho · 5 V do USB 2</text>
-  <text class="s" x="1117" y="416">Marrom/preto · GND</text>
-  <path class="line supply" d="M398 330H545M398 386H455V475H1038V377H1089"/>
-  <path class="line signal" d="M937 330H1089"/>
+  <rect class="panel" x="1055" y="503" width="385" height="233" rx="22"/>
+  <text class="label" x="1088" y="553">Microservo SG90</text>
+  <text class="body" x="1088" y="600">Vermelho · VCC de 5 V</text>
+  <text class="body" x="1088" y="644">Marrom ou preto · GND</text>
+  <text class="body" x="1088" y="688">Laranja ou amarelo · D9</text>
 
-  <rect class="panel" x="68" y="561" width="1366" height="253" rx="22"/>
-  <text class="t" x="96" y="610">Protoboard · distribuição e sinais</text>
-  <text class="s" x="96" y="655">P+ · 5 V da UNO para VCC de A, B e C</text>
-  <text class="s" x="770" y="655">N− · GND comum a todos os módulos</text>
-  <path class="line supply" d="M777 442v90h-430v29"/>
-  <path class="line earth" d="M404 409h18v99h833v53M858 442v66M1360 442v66h-105"/>
-  <circle cx="858" cy="508" r="8" fill="#c4d9d7"/>
-  <circle cx="1255" cy="508" r="8" fill="#c4d9d7"/>
-  <path class="line signal" d="M933 430h61v91H613v40"/>
-  <path d="M96 680h1310" stroke="#5d7c76" stroke-width="1.5"/>
-  <g>
-    <text class="t" x="96" y="730">A</text><text class="s" x="145" y="730">TRIG D2 · ECHO D3</text>
-    <text class="t" x="533" y="730">B</text><text class="s" x="583" y="730">TRIG D4 · ECHO D5</text>
-    <text class="t" x="985" y="730">C</text><text class="s" x="1035" y="730">TRIG D6 · ECHO D7</text>
-    <text class="small" x="96" y="778">Os positivos da UNO e do servo passam por ramificações distintas.</text>
-  </g>
-  <path class="line supply" d="M72 873h42"/><text class="small" x="131" y="879">Alimentação 5 V</text>
-  <path class="line earth" d="M431 873h42"/><text class="small" x="490" y="879">GND comum</text>
-  <path class="line signal" d="M738 873h42"/><text class="small" x="797" y="879">Sinal</text>
-  <text class="small" x="1041" y="879">Simulação · SG90 no 5 V da UNO</text>
+  <path class="line red" d="M261 426V593H1055"/>
+  <rect x="355" y="523" width="561" height="47" rx="8" fill="#2f2826"/>
+  <text class="body" x="378" y="555">Ramificação de 5 V via adaptador USB a bornes</text>
+
+  <path class="line brown" d="M212 426V640H1055M938 426V640"/>
+  <circle cx="938" cy="640" r="8" fill="#c69b83"/>
+  <path class="line orange" d="M1008 384H1030V685H1055"/>
+
+  <text class="note" x="66" y="698">Use um distribuidor e um carregador dimensionados para a corrente total.</text>
+  <text class="note" x="66" y="733">Mantenha o VCC do servo separado do pino 5V da UNO.</text>
+
+  <path d="M66 789h1374" stroke="#527466" stroke-width="2"/>
+  <path class="line blue" d="M67 843h42"/>
+  <text class="note" x="126" y="851">USB da UNO</text>
+  <path class="line red" d="M355 843h42"/>
+  <text class="note" x="414" y="851">VCC do servo</text>
+  <path class="line brown" d="M671 843h42"/>
+  <text class="note" x="730" y="851">GND comum</text>
+  <path class="line orange" d="M1007 843h42"/>
+  <text class="note" x="1066" y="851">Sinal do D9</text>
 </svg>

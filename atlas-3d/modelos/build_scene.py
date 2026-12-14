@@ -34,8 +34,10 @@ for x in (110,310,510):
  vs=[((px+sg*nx)/1000,(py+sg*ny)/1000,.0005) for px,py,sg in [(300,320,1),(x,280,1),(x,280,-1),(300,320,-1)]]
  me=bpy.data.meshes.new('ramal_plano');me.from_pydata(vs,[],[(0,1,2,3)]);ob=bpy.data.objects.new('ramal_'+str(x),me);scene.collection.objects.link(ob);record(ob,'base','branco','ramal gráfico plano')
 box('via_entrada',(300,350,.2),(55,100,.4),'base','branco','entrada gráfica')
+def route_offset(i):
+ return 200*(2-i) # A fica à esquerda para quem olha a face do totem.
 for i,L in enumerate('ABC'):
- x=30+i*200;g='sensor_'+L
+ x=30+route_offset(i);g='sensor_'+L
  box('suporte_'+L,(x-16.3,180,42.5),(3,60,85),g)
  box('pe_sensor_'+L,(x-10,180,1.5),(35,60,3),g)
  box('HC_SR04_PCB_'+L,(x-13,180,60),(1.6,45,20),g,'verde','PCB HC-SR04','kit' if i==0 else 'adicional')
@@ -44,14 +46,14 @@ for i,L in enumerate('ABC'):
   cyl('face_'+L+str(yy),(x+.05,yy,60),6.5,.2,g,'preto','X')
  for j,pin in enumerate(['VCC','TRIG','ECHO','GND']):
   box('pino_'+L+'_'+pin,(x-16,176+j*2.54,48),(5,.65,.65),g,'metal','terminal '+pin)
- ag='alvo_'+L;group(ag,(110+i*200,70,0));box('painel_alvo_'+L,(110+i*200,70,60),(3,100,60),ag,'amarelo','alvo plano experimental')
- box('pega_alvo_'+L,(110+i*200,70,100),(3,30,20),ag,'mdf','pega manual')
+ ag='alvo_'+L;group(ag,(110+route_offset(i),70,0));box('painel_alvo_'+L,(110+route_offset(i),70,60),(3,100,60),ag,'amarelo','alvo plano experimental')
+ box('pega_alvo_'+L,(110+route_offset(i),70,100),(3,30,20),ag,'mdf','pega manual')
  # parent offset explicitly preserves rest geometry in global millimetres
  for child in groups[ag].children:child.matrix_parent_inverse=groups[ag].matrix_world.inverted()
- for frame,y,z in [(1,70,0),(45,180,0),(85,275,0),(110,275,80),(145,70,80),(175,70,0)]:groups[ag].location=Vector((110+i*200,y,z))/1000;groups[ag].keyframe_insert(data_path='location',frame=frame)
- groups[ag].location=Vector((110+i*200,70,0))/1000
- bg='anteparo_'+L;box('painel_fundo_'+L,(170+i*200,180,60),(3,100,80),bg,'mdf','backstop a140mm')
- box('pe_fundo_'+L,(175+i*200,180,1.5),(30,100,3),bg)
+ for frame,y,z in [(1,70,0),(45,180,0),(85,275,0),(110,275,80),(145,70,80),(175,70,0)]:groups[ag].location=Vector((110+route_offset(i),y,z))/1000;groups[ag].keyframe_insert(data_path='location',frame=frame)
+ groups[ag].location=Vector((110+route_offset(i),70,0))/1000
+ bg='anteparo_'+L;box('painel_fundo_'+L,(170+route_offset(i),180,60),(3,100,80),bg,'mdf','backstop a140mm')
+ box('pe_fundo_'+L,(175+route_offset(i),180,1.5),(30,100,3),bg)
 # Coluna: seis painéis independentes, frente com janela de acesso ao horn.
 box('totem_painel_traseiro',(300,334,67.5),(60,3,135),'totem','preto')
 for x in (271.5,328.5):box('totem_lateral_'+str(x),(x,350,67.5),(3,29,135),'totem','preto')
@@ -106,7 +108,7 @@ for txt,x,z in [('A',337,116),('B',300,156),('C',263,116)]:
  label_mesh('via_impresso_'+txt,txt,(x,372.2,z),8,'totem','branco')
  bpy.data.objects['via_impresso_'+txt].rotation_euler=(math.pi/2,0,math.pi)
 
-for fr,ang in [(1,90),(45,40),(85,90),(125,140),(175,15)]:groups['ponteiro'].rotation_euler[1]=math.radians(90-ang);groups['ponteiro'].keyframe_insert(data_path='rotation_euler',frame=fr)
+for fr,ang in [(1,90),(45,140),(85,90),(125,40),(175,15)]:groups['ponteiro'].rotation_euler[1]=math.radians(ang-90);groups['ponteiro'].keyframe_insert(data_path='rotation_euler',frame=fr)
 box('UNO_PCB',(270,42,8),(68.6,53.4,1.6),'arduino','azul','UNO R3 envelope nominal','kit')
 
 label_mesh('UNO_identificacao','UNO R3',(272,53,9.1),4,'arduino','branco')
@@ -170,12 +172,12 @@ def wiring_plan():
   pts=[p for i,p in enumerate(pts) if i==0 or p!=pts[i-1]]
   nets.append({'id':name,'name':name.replace('_',' '),'from':start_id,'to':end_id,'color':color,'function':'alimentação' if color in ('vermelho','gnd') else 'sinal','fromLabel':terminal_label(start_id),'toLabel':terminal_label(end_id),'points_mm':pts,'objectNames':[name]})
  for i,L in enumerate('ABC'):
-  x=30+200*i;holes.append({'id':'HC_'+L,'center':(46+200*i,137,-1.5),'size':(19,17,8),'hosts':['base_MDF_600x400x3']})
+  x=30+route_offset(i);holes.append({'id':'HC_'+L,'center':(46+route_offset(i),137,-1.5),'size':(19,17,8),'hosts':['base_MDF_600x400x3']})
   holes.append({'id':'HC_'+L+'_header','center':(x-16.3,180,48),'size':(8,15,6),'hosts':['suporte_'+L]})
   for j,pin in enumerate(['VCC','TRIG','ECHO','GND']):
    start_id='HC_'+L+'_'+pin;terminals[start_id]=(x-18,176+2.54*j,48)
    end_id={'VCC':'BB5V_'+str(i),'TRIG':'UNO_D'+str(2+2*i),'ECHO':'UNO_D'+str(3+2*i),'GND':'BBGND_'+str(i)}[pin]
-   sh=(42+200*i+2.54*j,140-2*j);end=terminals[end_id];dh=(end[0],86)
+   sh=(42+route_offset(i)+2.54*j,140-2*j);end=terminals[end_id];dh=(end[0],86)
    source=[terminals[start_id],(x-22-1.2*j,176+2.54*j,48),(x-22-1.2*j,sh[1],48),(x-22-1.2*j,sh[1],6),(sh[0],sh[1],6)]
    add('HC_'+L+'_'+pin,start_id,end_id,{'VCC':'vermelho','TRIG':'amarelo','ECHO':'ciano','GND':'gnd'}[pin],sh,dh,source)
  add('UNO_5V_BARRAMENTO','UNO_5V','BB5V_3','vermelho',(260,86),(terminals['BB5V_3'][0],86),[terminals['UNO_5V'],(259.16,19,21.5),(260,19,21.5),(260,86,21.5)])
@@ -265,7 +267,7 @@ for ob in list(scene.objects):
  if ob.name.startswith('SG90_'):ob.parent=groups['servo']
 scene.frame_start=1;scene.frame_end=175;scene.frame_set(1)
 scene.world.color=(.18,.18,.18)
-manifest={'version':1,'units':'metres','millimetres_per_unit':1000,'gltf_coordinates':'[x,z,-y]/1000 from Blender millimetres; exporter handles transforms','pointer_gltf_axis':'Z (Blender Y maps to glTF -Z)','base_mm':[600,400,3],'profile_cm':{'enter':9,'exit':12,'target':8,'backstop':14},'groups':list(groups),'objects':metadata,'wiring':wiring,'dynamic':{'targets':{'ids':['alvo_A','alvo_B','alvo_C'],'rest_mm':[[110,70,0],[310,70,0],[510,70,0]],'travel_y_mm':[70,275],'lift_z_mm':80},'pointer':{'id':'ponteiro','pivot_mm':[300,374.3,120],'axis':'Y','up_angle':90,'angles':[40,90,140],'neutral':15}},'limitations':['Geometria didática não liberada para corte','Encaixes e estrias SG90 não certificados','Cabos roteados com pinagem identificada; posições individuais dos terminais UNO/protoboard são ilustrativas','Fonte e protoboard com envelopes aproximados; confirmar peças reais'],'files':{'assembly_blend':'modelos/bancada-completa.blend','assembly_glb':'modelos/bancada-completa.glb'}}
+manifest={'version':1,'units':'metres','millimetres_per_unit':1000,'gltf_coordinates':'[x,z,-y]/1000 from Blender millimetres; exporter handles transforms','pointer_gltf_axis':'Z (Blender Y maps to glTF -Z)','base_mm':[600,400,3],'profile_cm':{'enter':9,'exit':12,'target':8,'backstop':14},'groups':list(groups),'objects':metadata,'wiring':wiring,'dynamic':{'targets':{'ids':['alvo_A','alvo_B','alvo_C'],'rest_mm':[[510,70,0],[310,70,0],[110,70,0]],'travel_y_mm':[70,275],'lift_z_mm':80},'pointer':{'id':'ponteiro','pivot_mm':[300,374.3,120],'axis':'Y','up_angle':90,'angles':[140,90,40],'neutral':15}},'limitations':['Geometria didática não liberada para corte','Encaixes e estrias SG90 não certificados','Cabos roteados com pinagem identificada; posições individuais dos terminais UNO/protoboard são ilustrativas','Fonte e protoboard com envelopes aproximados; confirmar peças reais'],'files':{'assembly_blend':'modelos/bancada-completa.blend','assembly_glb':'modelos/bancada-completa.glb'}}
 (OUT.parent/'scene-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'bancada-completa.blend'))
 bpy.ops.export_scene.gltf(filepath=str(OUT/'bancada-completa.glb'),export_format='GLB',export_animations=True)

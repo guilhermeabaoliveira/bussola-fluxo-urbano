@@ -50,7 +50,7 @@ Guilherme · 30 s. Olhamos a maturidade do MVP em cinco dimensões: time, proble
 
 ### 09. Arduino · 4:00–4:50
 
-Guilherme · 50 s. A placa de MDF representa uma passagem. Os três ultrassons têm o mesmo ciclo de aproximadamente 60,3 ms e os disparos são intercalados. O comando é atualizado assim que o eco muda o estado. Uma rota ocupada move o ponteiro para A, B ou C. Com duas ou três, ele vai ao neutro de 15°. Na MostraTec, o power bank alimenta a UNO pelo USB e o servo pela segunda porta, com GND comum. O SG90 é o único atuador. A variante com LEDs usa a mesma leitura. A resposta mecânica e os ecos cruzados precisam de ensaio físico.
+Guilherme · 50 s. A placa de MDF representa uma passagem. Os três ultrassons têm o mesmo ciclo de aproximadamente 60,3 ms e os disparos são intercalados. O comando é atualizado assim que o eco muda o estado. Uma rota ocupada move o ponteiro para A, B ou C. Com duas ou três, ele vai ao neutro de 15°. Na MostraTec, o carregador USB de tomada alimenta a UNO pelo USB e o servo pela segunda porta, com GND comum. O SG90 é o único atuador. A variante com LEDs usa a mesma leitura. A resposta mecânica e os ecos cruzados precisam de ensaio físico.
 
 ### 10. Escolha do sensor · 4:50–5:30
 
@@ -90,8 +90,7 @@ Os diagramas são SVGs editáveis e também estão incorporados no HTML. Não s�
 - Os **HC-SR04 ficam restritos à maquete**. Medem distância ao alvo; não identificam uma pessoa nem a direção do deslocamento com um único sensor por rota.
 - A placa de MDF é um alvo controlado de passagem. Sua função é permitir uma demonstração repetível da leitura e da resposta; não deve ser apresentada como uma pessoa reconhecida eletronicamente.
 - Cada canal amostra a cada 60,3 ms e atualiza a indicação ao confirmar o eco. Duas ou três presenças levam ao neutro de 15°.
-- A: TRIG D2/ECHO D3; B: D4/D5; C: D6/D7. Servo D9, 5 V na segunda saída do power bank e **GND comum**. Ângulos de referência: **40°, 90°, 140°**; conferir montagem mecânica do horn e do ponteiro.
-- Alternativa sem motor: LEDs **D9/D10/D11**, cada um com resistor de **300 Ω**. Alimentação USB por power bank; o computador não precisa executar a lógica.
+- A: TRIG D2/ECHO D3; B: D4/D5; C: D6/D7. Servo D9, 5 V regulados na ramificação do servo e **GND comum**. Ângulos de referência: **140°, 90°, 40°**; conferir montagem mecânica do horn e do ponteiro.
 - Anteparos organizam os canais da maquete. Sua presença não constitui prova universal de isolamento acústico. Para uma demonstração física, usar os resultados de ensaios realmente realizados, sem transformar a simulação de três sensores em comprovação de bancada.
 - RCWL-0516 entrega detecção simples de movimento por saída binária; não fornece, por si, classificação humana ou trajetória espacial.
 - Radar mmWave FMCW é o estudo mais cotado para escala real. A AOPEVM e a BOOST são placas de avaliação distintas. A WMOD é uma referência de integração. Distância, velocidade e ângulo são entradas para processamento; reconhecer pessoas exige algoritmo e avaliação específica.

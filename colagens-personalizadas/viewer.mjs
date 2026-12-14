@@ -424,7 +424,7 @@ function wireControls() {
 }
 
 async function init() {
-  const modelRequest = new GLTFLoader().loadAsync("../atlas-3d/modelos/bancada-completa.glb?v=rosa-padrao-2026-12-07");
+  const modelRequest = new GLTFLoader().loadAsync("../atlas-3d/modelos/bancada-completa.glb?v=rotas-abc");
   const moduleUrl = new URL(import.meta.url);
   const partsUrl = new URL(`pecas.json${moduleUrl.search}`, moduleUrl);
   const partsRequest = fetch(partsUrl, {cache: "no-cache"}).then(response => {

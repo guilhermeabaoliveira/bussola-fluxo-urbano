@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="pt-BR" class="aquarela aq-portal"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Bússola de Fluxo Urbano · Grupo 12</title><link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="aquarela.css">
+<html lang="pt-BR" class="aquarela aq-portal"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Bússola de Fluxo Urbano · Grupo 12</title><link rel="stylesheet" href="portal.css?v=rotas-abc"><link rel="stylesheet" href="aquarela.css">
 </head>
 <body><header class="top"><a class="brand" href="index.html"><span class="compass" aria-hidden="true">✦</span> BÚSSOLA <span>DE FLUXO URBANO</span></a><span class="tag">GRUPO 12 · MATERIAL DA EQUIPE</span></header>
-<main><section class="hero"><div class="intro"><p class="eyebrow">MAQUETE DO PROTÓTIPO FUNCIONAL</p><h1>Bússola de<br>Fluxo Urbano</h1><p class="lead">Explore a montagem, entenda cada conexão e acompanhe como três rotas se transformam em uma indicação no totem.</p><div class="hero-actions"><a class="primary" href="pitch/">Iniciar apresentação <span aria-hidden="true">↗</span></a><a class="secondary" href="#montagem-arduino">Montagens e códigos Arduino <span aria-hidden="true">↓</span></a></div><div class="facts"><div><strong>600 × 400</strong><span>milímetros de base</span></div><div><strong>3 rotas</strong><span>uma janela comum</span></div><div><strong>20 grupos</strong><span>para explorar em 3D</span></div></div></div><figure><img src="assets/maquete-3d.png" alt="Vista isométrica da maquete, com três células de leitura, carenagens e totem vertical"><figcaption>PROPOSTA DE MONTAGEM · RENDER DO MODELO 3D</figcaption></figure></section>
+<main><section class="hero"><div class="intro"><p class="eyebrow">MAQUETE DO PROTÓTIPO FUNCIONAL</p><h1>Bússola de<br>Fluxo Urbano</h1><p class="project-award"><span aria-hidden="true">🏆</span> Voto Popular · Mostra TechDesign 2026.2</p><p class="lead">Explore a montagem, entenda cada conexão e acompanhe como três rotas se transformam em uma indicação no totem.</p><div class="hero-actions"><a class="primary" href="pitch/">Iniciar apresentação <span aria-hidden="true">↗</span></a><a class="secondary" href="#montagem-arduino">Montagens e códigos Arduino <span aria-hidden="true">↓</span></a></div><div class="facts"><div><strong>600 × 400</strong><span>milímetros de base</span></div><div><strong>3 rotas</strong><span>uma janela comum</span></div><div><strong>20 grupos</strong><span>para explorar em 3D</span></div></div></div><figure><img src="assets/maquete-3d.png" alt="Vista isométrica da maquete pela frente do totem, com A à esquerda, B ao centro e C à direita"><figcaption>PROPOSTA DE MONTAGEM · RENDER DO MODELO 3D</figcaption></figure></section>
 <section class="explore" aria-labelledby="explore-title"><div class="section-head"><h2 id="explore-title">Explore a Bússola</h2><p>Conheça o funcionamento, a montagem e o acabamento da maquete.</p></div><div class="cards"><a class="card" href="pitch/"><span class="number">01 / APRESENTAÇÃO</span><h3>Apresentação<br>SR2</h3><p>A proposta, a demonstração da maquete e a evolução para uma instalação urbana.</p><span class="card-link">Abrir os slides <b>↗</b></span></a><a class="card" href="blueprint/index.html"><span class="number">02 / BLUEPRINT INTERATIVA</span><h3>Leitura e<br>resposta</h3><p>Manipule os alvos e veja a detecção, a contagem, a decisão e o comando do servo, etapa por etapa.</p><span class="card-link">Explorar funcionamento <b>↗</b></span></a><a class="card" href="atlas-3d/index.html"><span class="number">03 / MAQUETE 3D</span><h3>Atlas técnico<br>da maquete</h3><p>Gire em 360°, examine as camadas e consulte dimensões, materiais, função e ligações elétricas.</p><span class="card-link">Entrar no modelo <b>↗</b></span></a><a class="card" href="explainer/index.html"><span class="number">04 / DOCUMENTO EXPLICATIVO</span><h3>Documento<br>do protótipo</h3><p>Um explainer em português com diagramas, dimensões, conexões e roteiro de demonstração. Inclui PDF de 10 páginas.</p><span class="card-link">Ler o explainer <b>↗</b></span></a><a class="card" href="atlas-mdf/index.html"><span class="number">05 / MONTAGEM MDF</span><h3>Peças e montagem<br>em MDF cru</h3><p>Atlas de anatomia das 46 peças de MDF 3 mm sobre o modelo 3D original: conjuntos B, R, T e C, vista explodida e isolamento de peças para apoiar a montagem física.</p><span class="card-link">Abrir a montagem MDF <b>↗</b></span></a><a class="card" href="colagens-personalizadas/?v=fachadas-ilustradas"><span class="number">06 / COLAGENS PERSONALIZADAS</span><h3>MDF com<br>colagens</h3><p>Compare a montagem original com o acabamento em vinil. Veja o calçamento, as fachadas, as tampas e a rosa dos ventos do SR1 em 3D.</p><span class="card-link">Ver o acabamento <b>↗</b></span></a></div></section>
 <section class="explore arduino-mounts" id="montagem-arduino" aria-labelledby="arduino-title">
   <div class="section-head">
@@ -12,7 +12,7 @@
   <nav class="sketch-links" aria-label="Montagens Arduino">
     <a class="secondary" href="#um-sensor">Um sensor <span aria-hidden="true">↓</span></a>
     <a class="secondary" href="#tres-sensores">Três sensores <span aria-hidden="true">↓</span></a>
-    <a class="secondary" href="#sem-motor">Sem motor <span aria-hidden="true">↓</span></a>
+    <a class="secondary" href="#sem-motor">AV2 com servo <span aria-hidden="true">↓</span></a>
     <a class="secondary" href="#sem-computador">Sem computador <span aria-hidden="true">↓</span></a>
   </nav>
   <article class="arduino-practice" id="um-sensor" aria-labelledby="um-sensor-title">
@@ -86,20 +86,20 @@ void loop() {
   </article>
   <article class="arduino-practice" id="tres-sensores" aria-labelledby="tres-sensores-title">
     <h3 id="tres-sensores-title">Três sensores e servo · SR2 e MostraTec</h3>
-    <p>O SG90 liga no D9 e move o ponteiro. A UNO pode rodar sozinha com o sketch gravado e um power bank no USB. <a href="arduino-ide/BussolaFluxoUrbano/index.html#mostratec">Ver ligação da MostraTec</a>.</p>
+    <p>O SG90 move o ponteiro pelo D9. A UNO executa o mesmo sketch pelo USB do computador no AV2 ou pelo carregador USB de tomada na versão sem computador. <a href="arduino-ide/BussolaFluxoUrbano/index.html#mostratec">Ver alimentação da MostraTech</a>.</p>
     <div class="sketch-grid">
       <div class="sketch-media">
         <figure>
-          <a href="arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.png"><img src="arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.png" alt="Captura do circuito de três HC-SR04 e servo exportado do Tinkercad." width="3200" height="2089" loading="lazy"></a>
-          <figcaption>PNG do Tinkercad · clique para ampliar. O servo usa fonte regulada de 5 V e GND comum.</figcaption>
+          <a href="arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-atual.jpg"><img src="arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-atual.jpg" alt="Captura do Tinkercad com três HC-SR04, uma UNO, uma protoboard e o microservo SG90 à direita." width="2560" height="1376" loading="lazy"></a>
+          <figcaption>Captura do circuito atual no Tinkercad. Na simulação, o vermelho do servo vai ao trilho de 5 V da protoboard.</figcaption>
+        </figure>
+        <figure>
+          <a href="arduino-ide/BussolaFluxoUrbano/Conector-SG90.svg"><img src="arduino-ide/BussolaFluxoUrbano/Conector-SG90.svg" alt="Conector do servo com GND no fio marrom ou preto, VCC de 5 V no vermelho e sinal D9 no laranja ou amarelo." width="1200" height="720" loading="lazy"></a>
+          <figcaption>Ampliação esquemática do plugue do servo. <b>Marrom ou preto</b> no GND, <b>vermelho</b> no VCC de 5 V e <b>laranja ou amarelo</b> no D9.</figcaption>
         </figure>
         <details>
-          <summary>Ver esquema ampliável</summary>
-          <a href="arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg"><img src="arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg" alt="Vista esquemática de três HC-SR04, Arduino UNO, protoboard e servo. Sinais agrupados por rota e fonte do servo separada." width="1200" height="870" loading="lazy"></a>
-        </details>
-        <details>
           <summary>Ver mapa visual das 18 ligações</summary>
-          <a href="arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg"><img src="arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg" alt="Dezoito ligações. Cada rota identifica seus pinos TRIG, ECHO, VCC e GND. O servo recebe 5 V de uma fonte separada." width="1100" height="1368" loading="lazy"></a>
+          <a href="arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg"><img src="arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg" alt="Mapa por contato dos três sensores e do servo SG90, com D9, VCC e GND identificados." width="1100" height="1368" loading="lazy"></a>
           <p><a href="docs/montagem.md">Consultar mapa de contatos em texto ↗</a></p>
         </details>
       </div>
@@ -259,8 +259,8 @@ void loop() {
     <div class="sketch-grid">
       <div class="sketch-media">
         <figure>
-          <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.svg"><img src="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.svg" alt="Pinagem dos três HC-SR04 e do servo SG90 no D9." width="1600" height="1060" loading="lazy"></a>
-          <figcaption>Pinagem do AV2. <a href="arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.png" download>Baixar PNG em alta resolução</a>.</figcaption>
+          <a href="arduino-ide/BussolaFluxoUrbano/Conector-SG90.svg"><img src="arduino-ide/BussolaFluxoUrbano/Conector-SG90.svg" alt="Conector do servo com GND no fio marrom ou preto, VCC de 5 V no vermelho e sinal D9 no laranja ou amarelo." width="1200" height="720" loading="lazy"></a>
+          <figcaption>Ampliação esquemática do plugue do servo. <b>Marrom ou preto</b> no GND, <b>vermelho</b> no VCC de 5 V e <b>laranja ou amarelo</b> no D9.</figcaption>
         </figure>
       </div>
       <div class="sketch-code">
@@ -413,184 +413,15 @@ void loop() {
     </nav>
   </article>
   <article class="arduino-practice" id="sem-computador" aria-labelledby="sem-computador-title">
-    <h3 id="sem-computador-title">Alternativa com LEDs e power bank</h3>
-    <p><strong>Diferencial:</strong> três sensores e três LEDs, sem motor e sem computador durante a demonstração. O power bank fornece energia pelo USB e o próprio Arduino executa o programa. Reserva: 6 pilhas AA (9 V) com chave no P4; usar uma fonte por vez.</p>
-    <p>O “cérebro” é o microcontrolador do Arduino, sem IA, câmera ou nuvem. O programa permanece na flash após desligar; leituras, contagens e rota atual ficam na RAM e reiniciam com a placa. O código atual não salva histórico em EEPROM ou cartão.</p>
-    <div class="sketch-grid">
-      <div class="sketch-media">
-        <figure>
-          <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-MostraTec-HD.svg"><img src="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-MostraTec-HD.svg" alt="Variante com LEDs em D9 a D11 e alimentação por power bank." width="1600" height="1060" loading="lazy"></a>
-          <figcaption>Diagrama da variante com LEDs e power bank. <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-MostraTec-HD.png" download>Baixar PNG em alta resolução</a>.</figcaption>
-        </figure>
-        <details>
-          <summary>Ver captura original do Tinkercad</summary>
-          <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-Tinkercad-HD.png"><img src="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-Tinkercad-HD.png" alt="Captura original do circuito sem computador no Tinkercad, com bateria de 9 V e chave no Vin." loading="lazy"></a>
-        </details>
-        <details>
-          <summary>Ver mapa visual das 23 ligações</summary>
-          <a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Mapa-de-ligacoes.svg"><img src="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Mapa-de-ligacoes.svg" alt="Vinte e três ligações: as da versão sem motor, mais power bank no USB e pilhas no P4." loading="lazy"></a>
-          <p><a href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/GUIA.md">Consultar guia da prática ↗</a></p>
-        </details>
-      </div>
-      <div class="sketch-code">
-        <div class="sketch-toolbar">
-          <strong>B-sem-motor-sem-computador.ino</strong>
-          <button type="button" data-copy-sketch="codigo-B-sem-motor-sem-computador">Copiar código</button>
-          <span role="status"></span>
-        </div>
-        <!-- sketch:B-sem-motor-sem-computador -->
-<pre tabindex="0" aria-label="Código do sketch B-sem-motor-sem-computador"><code id="codigo-B-sem-motor-sem-computador">// Grupo 12 — três HC-SR04 com o mesmo perfil de bancada, em tempo real.
-// D2/D3 = A, D4/D5 = B, D6/D7 = C. Serial: 115200 baud.
-#define SAIDA_SERVO 0
-#if SAIDA_SERVO
-#include &lt;Servo.h&gt;
-#endif
-
-const byte TRIG[] = {2, 4, 6};
-const byte ECHO[] = {3, 5, 7};
-const byte NUM_ROTAS = 3;
-const unsigned long SLOT_US = 20100UL;      // Três slots dão 60,3 ms por HC-SR04.
-const unsigned long ECO_LIMITE_US = 3000UL; // Alcance útil de bancada de cerca de 48 cm.
-const unsigned int ECO_MIN_US = 116;        // Cerca de 2 cm.
-const unsigned int ENTRADA_US = 580;        // 10 cm.
-const unsigned int SAIDA_US = 696;          // 12 cm.
-const byte AMOSTRAS_LIVRES = 2;
-
-#if SAIDA_SERVO
-const byte PINO_SERVO = 9;
-const byte ANGULOS[] = {40, 90, 140};
-const byte POSICAO_NEUTRA = 15; // Posição distinta de B (90°).
-Servo ponteiro;
-#else
-const byte LEDS[] = {9, 10, 11};
-#endif
-
-byte rota = 0;
-byte faseEco = 0; // 0: aguardando disparo, 1: aguardando subida, 2: aguardando descida.
-byte presentes = 0;
-byte livres[NUM_ROTAS] = {};
-unsigned int ultimoEco[NUM_ROTAS] = {};
-unsigned int passagens[NUM_ROTAS] = {};
-unsigned long disparoUs = 0;
-unsigned long subidaUs = 0;
-unsigned long ultimaSerialMs = 0;
-int indicado = -1;
-
-void mostrarRota(int rotaEscolhida) {
-  indicado = rotaEscolhida;
-#if SAIDA_SERVO
-  ponteiro.write(rotaEscolhida &lt; 0 ? POSICAO_NEUTRA : ANGULOS[rotaEscolhida]);
-#else
-  for (byte i = 0; i &lt; NUM_ROTAS; ++i) {
-    digitalWrite(LEDS[i], rotaEscolhida == i ? HIGH : LOW);
-  }
-#endif
-}
-
-void atualizarIndicador() {
-  if (presentes == 0) return; // Sem passagem, conserva a última indicação.
-  int destino = -1;
-  for (byte i = 0; i &lt; NUM_ROTAS; ++i) {
-    if (presentes == (1 &lt;&lt; i)) destino = i;
-  }
-  if (destino != indicado) mostrarRota(destino);
-}
-
-void registrarEco(unsigned int duracao) {
-  ultimoEco[rota] = duracao;
-  const byte bitRota = 1 &lt;&lt; rota;
-  const bool estavaOcupada = (presentes &amp; bitRota) != 0;
-  if (duracao &gt;= ECO_MIN_US &amp;&amp; duracao &lt;= ENTRADA_US) {
-    livres[rota] = 0;
-    presentes |= bitRota;
-    if (!estavaOcupada &amp;&amp; passagens[rota] &lt; 65535U) ++passagens[rota];
-  } else if (duracao == 0 || duracao &gt;= SAIDA_US) {
-    if (livres[rota] &lt; AMOSTRAS_LIVRES) ++livres[rota];
-    if (livres[rota] == AMOSTRAS_LIVRES) presentes &amp;= ~bitRota;
-  } else {
-    livres[rota] = 0; // Histerese ou eco curto demais: mantém a presença anterior.
-  }
-  // Assim que o estado muda, usa a leitura mais recente de cada rota.
-  if (estavaOcupada != ((presentes &amp; bitRota) != 0)) atualizarIndicador();
-  faseEco = 0;
-  rota = (rota + 1) % NUM_ROTAS;
-}
-
-void lerSensores(unsigned long agora) {
-  if (faseEco == 0) {
-    if (agora - disparoUs &lt; SLOT_US) return;
-    // Uma linha ECHO já em nível alto não é uma subida válida deste disparo.
-    const bool livreParaDisparar = digitalRead(ECHO[rota]) == LOW;
-    disparoUs = micros();
-    if (!livreParaDisparar) {
-      registrarEco(0);
-      return;
-    }
-    digitalWrite(TRIG[rota], HIGH);
-    delayMicroseconds(10);
-    digitalWrite(TRIG[rota], LOW);
-    faseEco = 1;
-    return;
-  }
-
-  if (agora - disparoUs &gt;= ECO_LIMITE_US) {
-    registrarEco(0);
-    return;
-  }
-  const bool alto = digitalRead(ECHO[rota]) == HIGH;
-  if (faseEco == 1 &amp;&amp; alto) {
-    subidaUs = agora;
-    faseEco = 2;
-  } else if (faseEco == 2 &amp;&amp; !alto) {
-    registrarEco((unsigned int)(agora - subidaUs));
-  }
-}
-
-void diagnostico() {
-  const unsigned long agora = millis();
-  if (agora - ultimaSerialMs &lt; 250UL) return;
-  // Só transmite se a linha inteira couber no buffer. Não espera a Serial.
-  char linha[56];
-  const int n = snprintf(linha, sizeof linha, "eco_us=%u,%u,%u total=%u,%u,%u P=%u D=%c\n",
-                         ultimoEco[0], ultimoEco[1], ultimoEco[2],
-                         passagens[0], passagens[1], passagens[2],
-                         (unsigned int)presentes, indicado &lt; 0 ? 'N' : 'A' + indicado);
-  if (n &gt; 0 &amp;&amp; n &lt; (int)sizeof linha &amp;&amp; Serial.availableForWrite() &gt;= n) {
-    Serial.write((const uint8_t *)linha, n);
-    ultimaSerialMs = agora;
-  }
-}
-
-void setup() {
-  Serial.begin(115200);
-  for (byte i = 0; i &lt; NUM_ROTAS; ++i) {
-    pinMode(TRIG[i], OUTPUT);
-    digitalWrite(TRIG[i], LOW);
-    pinMode(ECHO[i], INPUT);
-#if !SAIDA_SERVO
-    pinMode(LEDS[i], OUTPUT);
-#endif
-  }
-#if SAIDA_SERVO
-  ponteiro.attach(PINO_SERVO);
-#endif
-  mostrarRota(-1);
-  disparoUs = micros() - SLOT_US;
-}
-
-void loop() {
-  lerSensores(micros());
-  // Deixa margem de execução antes do próximo disparo para o diagnóstico.
-  if (faseEco == 0 &amp;&amp; micros() - disparoUs &lt; SLOT_US - 1600UL) diagnostico();
-}
-</code></pre>
-<!-- /sketch -->
-      </div>
-    </div>
-    <nav class="sketch-links" aria-label="Arquivos da alternativa com LEDs e power bank">
-      <a class="secondary" href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/B-sem-motor-sem-computador.ino" download>Baixar .ino <span aria-hidden="true">↓</span></a>
-      <a class="secondary" href="arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/index.html">Mapa e guia da prática <span aria-hidden="true">↗</span></a>
-      <a class="secondary" href="https://www.tinkercad.com/things/hmuALp1Ltpg/editel">Abrir Tinkercad <span aria-hidden="true">↗</span></a>
+    <h3 id="sem-computador-title">Sem computador · carregador USB de tomada</h3>
+    <p>Na montagem sem computador, o carregador USB de tomada fornece 5 V. A UNO recebe energia pela porta USB-B e executa o sketch gravado na memória flash.</p>
+    <figure>
+      <a href="arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg"><img src="arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg" alt="Diagrama de alimentação com carregador USB de 5 V, ramificação para a Arduino UNO e ramificação para o servo SG90." width="1500" height="940" loading="lazy"></a>
+      <figcaption>Ligação física proposta. A alimentação do SG90 é distribuída antes da UNO, com GND comum.</figcaption>
+    </figure>
+    <nav class="sketch-links" aria-label="Arquivos da montagem sem computador">
+      <a class="secondary" href="arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino" download>Baixar .ino <span aria-hidden="true">↓</span></a>
+      <a class="secondary" href="arduino-ide/BussolaFluxoUrbano/index.html#mostratec">Mapa e guia de alimentação <span aria-hidden="true">↗</span></a>
     </nav>
   </article>
 </section>

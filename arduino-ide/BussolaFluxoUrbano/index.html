@@ -1,1 +1,49 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bússola · três sensores e servo</title><style>body{font:17px/1.6 system-ui;max-width:1000px;margin:40px auto;padding:20px;color:#183340}h1,h2{color:#007f8b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd8dd;padding:9px;text-align:left}a{color:#006d80}</style><h1>Bússola · três sensores e servo</h1><p>HC-SR04 de quatro pinos: VCC, TRIG, ECHO e GND. Alimentação de 5 V.</p><p><a href="BussolaFluxoUrbano.ino">Abrir sketch</a> · <a href="../../index.html#tres-sensores">Ver código copiável e montagem</a> · <a href="Mapa-de-ligacoes.svg">Ampliar esquema de ligações</a> · <a href="GUIA.md">Guia da prática</a> · <a href="Bussola-3-sensores-Codigo-e-montagem-18nov2026.pdf">PDF de 18/11 (versão anterior)</a></p><p><a href="https://www.tinkercad.com/things/b0Wd2hCfCxH/editel">Abrir circuito de 18/11 no Tinkercad</a> — montagem salva em 18/11, compilada e com eventos e decisões A, B e C conferidos no simulador.</p><figure><a href="Vista-de-montagem.svg"><img src="Vista-de-montagem.svg" alt="Vista de bancada de três HC-SR04 e servo, com sinais agrupados por rota." width="1200" height="870" style="max-width:100%;height:auto"></a><figcaption>Vista da revisão de 18/11. O esquema atual da MostraTec está abaixo.</figcaption></figure><details><summary>Ver captura do Tinkercad</summary><figure><img src="Montagem-exportada-Tinkercad.png" alt="Circuito salvo no Tinkercad, com fios por função e protoboard" style="max-width:100%;height:auto"><figcaption>Montagem salva e conferida em 18/11/2026.</figcaption></figure></details><section id="mostratec"><h2>MostraTec sem computador</h2><p>O ATmega328P da UNO guarda o sketch compilado na memória flash. Carregue uma vez pela Arduino IDE. Depois, a placa executa o programa sempre que recebe energia.</p><p>Na MostraTec, um único power bank de 5 V alimenta as duas ramificações. Conecte a UNO pelo cabo USB em uma porta. Na outra, use um adaptador USB de alimentação para levar +5 V ao fio vermelho do SG90 e o negativo ao GND comum. O fio de sinal liga-se ao D9. A UNO fornece 5 V aos três sensores. Os dois positivos ficam em ramificações separadas.</p><p>A cópia MostraTec foi reaberta com a revisão de 60,3 ms, SG90 no trilho de 5 V da UNO e GND comum. Com B sozinha, o Monitor Serial registrou P=2 D=B. Com os três alvos próximos, registrou P=7 D=N e o servo voltou ao repouso. O sketch comanda 15° no neutro. O braço virtual ficou perto de 18° no desenho do simulador. Para a maquete física, use as duas saídas do power bank conforme o diagrama. <a href="https://www.tinkercad.com/things/2YuvWpiERtR/editel">Abrir a cópia no Tinkercad</a>.</p><figure><a href="MostraTec-servo-D9.svg"><img src="MostraTec-servo-D9.svg" width="1000" height="600" style="max-width:100%;height:auto" alt="Diagrama da Um power bank de 5 V para a UNO e o SG90. Três HC-SR04 ligados à UNO."></a></figure><h2>Resposta de A, B e C</h2><p>Cada HC-SR04 dispara aproximadamente a cada 60,3 ms, com 20,1 ms entre canais. O ECHO é lido sem bloquear e o indicador muda assim que uma leitura altera o estado. Uma rota presente comanda A (140°), B (90°) ou C (40°). Duas ou três presenças comandam 15°, posição neutra. Sem presença, conserva-se o último comando. Use a Serial a 9600 baud para comparar os ecos.</p></section><h2>Mapa de contatos</h2><p>P+ e N- são os trilhos positivo dos sensores e GND comum. Contatos numerados da esquerda para a direita na vista superior, de 1 a 50. Não confundir com colunas a–j.</p><table><tr><th>Origem</th><th>Destino</th><th>Função</th></tr><tr><td>HC-SR04 A VCC</td><td>P+5</td><td>5 V sensores</td></tr><tr><td>HC-SR04 A GND</td><td>N-4</td><td>GND</td></tr><tr><td>HC-SR04 A TRIG</td><td>UNO D2</td><td>Sinal</td></tr><tr><td>HC-SR04 A ECHO</td><td>UNO D3</td><td>Sinal</td></tr><tr><td>HC-SR04 B VCC</td><td>P+10</td><td>5 V sensores</td></tr><tr><td>HC-SR04 B GND</td><td>N-9</td><td>GND</td></tr><tr><td>HC-SR04 B TRIG</td><td>UNO D4</td><td>Sinal</td></tr><tr><td>HC-SR04 B ECHO</td><td>UNO D5</td><td>Sinal</td></tr><tr><td>HC-SR04 C VCC</td><td>P+15</td><td>5 V sensores</td></tr><tr><td>HC-SR04 C GND</td><td>N-14</td><td>GND</td></tr><tr><td>HC-SR04 C TRIG</td><td>UNO D6</td><td>Sinal</td></tr><tr><td>HC-SR04 C ECHO</td><td>UNO D7</td><td>Sinal</td></tr><tr><td>UNO 5 V</td><td>P+20</td><td>5 V sensores</td></tr><tr><td>UNO GND</td><td>N-19</td><td>GND</td></tr><tr><td>Servo sinal</td><td>UNO D9</td><td>Sinal</td></tr><tr><td>Servo positivo</td><td>USB 2 +5 V do power bank</td><td>5 V servo</td></tr><tr><td>Servo GND</td><td>N-24</td><td>GND</td></tr><tr><td>USB 2 negativo do power bank</td><td>N-23</td><td>GND</td></tr></table><p>Utilizar a primeira metade dos trilhos; verificar continuidade antes de ligar. GND comum e positivos em ramificações separadas.</p><h2>Estado dos testes</h2><p>Uma unidade funcionou no teste físico relatado em 18/11. A integração física com três sensores e a ausência de interferência ainda precisam de teste conjunto. A simulação ideal não reproduz ecos entre rotas. Os alvos representam passagens; o sensor não classifica pessoas.</p></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bússola · três sensores e servo</title>
+  <link rel="stylesheet" href="../../portal.css">
+</head>
+<body>
+  <header class="top"><a class="brand" href="../../index.html">BÚSSOLA <span>DE FLUXO URBANO</span></a><span class="tag">GRUPO 12 · CESAR SCHOOL</span></header>
+  <main>
+    <section class="explore">
+      <div class="section-head"><h1>Três sensores e servo</h1><p>Montagem Arduino do AV2 e versão sem computador para a MostraTech.</p></div>
+      <nav class="sketch-links" aria-label="Arquivos da montagem">
+        <a class="secondary" href="BussolaFluxoUrbano.ino" download>Baixar sketch .ino</a>
+        <a class="secondary" href="GUIA.md">Guia de montagem</a>
+        <a class="secondary" href="https://www.tinkercad.com/things/2YuvWpiERtR/editel">Abrir Tinkercad</a>
+        <a class="secondary" href="Mapa-de-ligacoes.svg">Mapa por contato</a>
+      </nav>
+      <article class="arduino-practice" aria-labelledby="ponteiro">
+        <h2 id="ponteiro">Como ligar o ponteiro</h2>
+        <div class="sketch-grid">
+          <div><figure>
+          <a href="Montagem-Tinkercad-atual.jpg"><img src="Montagem-Tinkercad-atual.jpg" alt="Captura do Tinkercad com três HC-SR04, uma UNO, uma protoboard e o microservo SG90 à direita." width="2560" height="1376" loading="lazy"></a>
+          <figcaption>Captura do circuito atual no Tinkercad. Na simulação, o vermelho do servo vai ao trilho de 5 V da protoboard.</figcaption>
+        </figure></div>
+          <div><figure>
+          <a href="Conector-SG90.svg"><img src="Conector-SG90.svg" alt="Conector do servo com GND no fio marrom ou preto, VCC de 5 V no vermelho e sinal D9 no laranja ou amarelo." width="1200" height="720" loading="lazy"></a>
+          <figcaption>Ampliação esquemática do plugue do servo. <b>Marrom ou preto</b> no GND, <b>vermelho</b> no VCC de 5 V e <b>laranja ou amarelo</b> no D9.</figcaption>
+        </figure></div>
+        </div>
+        <p>O D9 é a saída de sinal. O fio vermelho fica no VCC de 5 V regulados e o marrom ou preto no GND comum. Os sensores A, B e C usam TRIG/ECHO em D2/D3, D4/D5 e D6/D7.</p>
+        <p>Uma rota ativa comanda A a 140°, B a 90° ou C a 40°. Duas ou três rotas ativas comandam o neutro de 15°. No AV2, acompanhe as leituras pelo Monitor Serial a 9600 baud.</p>
+      </article>
+      <article class="arduino-practice" aria-labelledby="mostratec">
+        <h2 id="mostratec">Alimentação por tomada</h2>
+        <p>Na montagem sem computador, o carregador USB de tomada fornece 5 V. A UNO recebe energia pela porta USB-B e executa o sketch gravado na memória flash.</p>
+        <p>Use um distribuidor USB de alimentação de 5 V adequado à corrente total para separar as duas ramificações antes da UNO. Uma saída vai à UNO pelo cabo USB A–B. A outra, por um adaptador USB de 5 V com bornes, alimenta o fio vermelho do SG90. Una os GNDs da UNO e do servo. O fio de sinal do servo vai ao D9 e os três HC-SR04 recebem 5 V e GND da UNO. O positivo da ramificação do servo fica separado do pino 5V da UNO.</p>
+        <figure>
+          <a href="MostraTec-servo-D9.svg"><img src="MostraTec-servo-D9.svg" alt="Carregador USB de 5 V com ramificações para a UNO e o servo SG90." width="1500" height="940" loading="lazy"></a>
+          <figcaption>Ligação proposta para a montagem física. O carregador de tomada ainda precisa de ensaio com o ponteiro instalado.</figcaption>
+        </figure>
+        <p><a href="GUIA.md#montagem-sem-computador">Ler o procedimento completo</a></p>
+      </article>
+    </section>
+  </main>
+  <footer><span>GRUPO 12 · PROJETOS I · 2026.2</span></footer>
+</body>
+</html>

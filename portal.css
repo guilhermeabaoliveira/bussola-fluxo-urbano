@@ -142,3 +142,5 @@ h1,h2,h3{font-stretch:110%;line-height:1.14;overflow-wrap:break-word;text-wrap:b
 
 :root{--sans:Montserrat,system-ui,sans-serif}
 h1,h2,h3{font-stretch:100%;line-height:1.14}
+
+.aq-portal .hero .project-award{display:inline-flex;align-items:center;gap:.55rem;max-width:100%;margin:0 0 .75rem;padding:.5rem .85rem;border:1px solid #d3a858;border-radius:.5rem;background:#30291d;color:#f5db9f;font-weight:700;font-size:.9rem;line-height:1.35}

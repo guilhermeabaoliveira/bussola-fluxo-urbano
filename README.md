@@ -2,6 +2,8 @@
 
 **Projetos I · Grupo 12 · CESAR School · 2026.2**
 
+> **🏆 Voto Popular · Mostra TechDesign 2026.2**
+
 [**Google Sites do Grupo 12 — portfólio e registros do projeto**](https://sites.google.com/cesar.school/projetos-1-grupo-12/)
 
 ## Equipe
@@ -17,13 +19,13 @@
 | João Guilherme Sousa Gomes | [@Joao-Guilherme-Sousa-Gomes](https://github.com/Joao-Guilherme-Sousa-Gomes) | [jgsg@cesar.school](mailto:jgsg@cesar.school) |
 | João Victor Teixeira de Albuquerque Maranhão | [@jvtam-tech](https://github.com/jvtam-tech) | [jvtam@cesar.school](mailto:jvtam@cesar.school) |
 
-A Bússola de Fluxo Urbano transforma a leitura de movimento nas vias em uma indicação física. Na maquete de 60 × 40 cm, o modo de demonstração aponta para a rota da passagem confirmada mais recente. O código também oferece um modo alternativo que compara contagens por janela de tempo.
+A Bússola de Fluxo Urbano transforma a leitura de movimento nas vias em uma indicação física. Na maquete de 60 × 40 cm, o ponteiro indica uma rota ativa e vai ao neutro quando há presença em duas ou três rotas.
 
-**Firmware em C++ para Arduino UNO** · [Teste com 1 sensor (.ino)](arduino-ide/TesteHCSR04/TesteHCSR04.ino) · [Integração com 3 sensores e servo (.ino)](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Sem motor, com LEDs (.ino)](arduino-ide/BussolaSemMotor/A-sem-motor/A-sem-motor.ino) · [Sem motor e sem computador (.ino)](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/B-sem-motor-sem-computador.ino)
+**Firmware em C++ para Arduino UNO** · [Teste com 1 sensor (.ino)](arduino-ide/TesteHCSR04/TesteHCSR04.ino) · [Integração com 3 sensores e servo (.ino)](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Montagem do AV2 (.ino)](arduino-ide/BussolaSemMotor/A-sem-motor/A-sem-motor.ino)
 
 [Explorar a maquete 3D](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/atlas-3d/) · [Blueprint interativa](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/blueprint/) · [Explainer](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/explainer/) · [Apresentação SR2](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/pitch/) · [Manual](docs/manual.md) · [Montagens e códigos Arduino ↓](#montagem-arduino)
 
-![Maquete da Bússola de Fluxo Urbano](assets/maquete-3d.png)
+![Maquete da Bússola com A à esquerda, B ao centro e C à direita, vista de frente para o totem](assets/maquete-3d.png)
 
 ## O que está disponível
 
@@ -36,7 +38,7 @@ A Bússola de Fluxo Urbano transforma a leitura de movimento nas vias em uma ind
 | Arduino: um sensor | Diagnóstico de distância com HC-SR04, TRIG D2 e ECHO D3 |
 | Arduino: três sensores | Integração A D2/D3, B D4/D5, C D6/D7, servo D9 |
 | Arduino: AV2 | Três HC-SR04 e um SG90 no D9, com USB do computador e Monitor Serial em 9600 baud |
-| Arduino: MostraTec | Três HC-SR04 e um SG90, com alimentação portátil por power bank |
+| Arduino: MostraTec | Três HC-SR04 e um SG90, com alimentação por carregador USB de tomada |
 
 ## Abrir no computador
 
@@ -54,8 +56,8 @@ Na Arduino IDE, selecione a placa **Arduino Uno**. O sketch com servo usa a bibl
 
 | Montagem | Código Arduino | Imagem |
 | --- | --- | --- |
-| AV2 · três sensores e servo, USB do computador | [Sketch .ino](arduino-ide/BussolaSemMotor/A-sem-motor/A-sem-motor.ino) | [PNG 3200 × 2120](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.png) · [SVG ampliável](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.svg) |
-| MostraTec · três sensores e servo, power bank | [Sketch .ino](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) | [Diagrama do power bank](arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg) |
+| AV2 · três sensores e servo, USB do computador | [Sketch .ino](arduino-ide/BussolaSemMotor/A-sem-motor/A-sem-motor.ino) | [Captura do Tinkercad](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-atual.jpg) · [Conector SG90](arduino-ide/BussolaFluxoUrbano/Conector-SG90.svg) |
+| MostraTec · três sensores e servo, USB de tomada | [Sketch .ino](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) | [Diagrama da alimentação](arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg) |
 
 | Componente | Pinos na UNO | Identificação no sketch |
 |---|---|---|
@@ -64,16 +66,17 @@ Na Arduino IDE, selecione a placa **Arduino Uno**. O sketch com servo usa a bibl
 | HC-SR04 · rota C | TRIG D6 / ECHO D7 | `TRIG[2]` / `ECHO[2]` |
 | Servo do ponteiro | Sinal D9 | `PINO_SERVO` |
 
-Os três HC-SR04 usam 5 V e GND da UNO. Na simulação atual com SG90, o servo usa o trilho de 5 V da UNO e GND comum. Na MostraTec, o mesmo power bank de 5 V alimenta a UNO e o servo por duas saídas USB, com GND comum. [Diagrama da montagem portátil](arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg)
+Os três HC-SR04 usam 5 V e GND da UNO. **Fios do SG90.** Marrom ou preto → **GND comum**. Vermelho → **VCC de 5 V regulados**. Laranja ou amarelo → **pino digital D9**.
+
+Na montagem sem computador, o carregador USB de tomada fornece 5 V. A UNO recebe energia pela porta USB-B e executa o sketch gravado na memória flash. [Diagrama da alimentação](arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg) · [Guia de ligação](arduino-ide/BussolaFluxoUrbano/GUIA.md)
 
 | Prática | Montagem e material de estudo | Simulação |
 |---|---|---|
 | Uma unidade | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/TesteHCSR04/) | [Abrir Tinkercad](https://www.tinkercad.com/things/9I4VWpiVhHj/editel) |
-| Três unidades e servo | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaFluxoUrbano/) | [Abrir Tinkercad](https://www.tinkercad.com/things/2YuvWpiERtR/editel) |
+| Três unidades e servo | [Código, guia e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaFluxoUrbano/) | [Abrir Tinkercad](https://www.tinkercad.com/things/2YuvWpiERtR/editel) |
 | AV2 · três unidades e servo | [Código e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaSemMotor/A-sem-motor/) | [Abrir Tinkercad](https://www.tinkercad.com/things/2YuvWpiERtR/editel) |
-| Alternativa com LEDs e power bank | [Código, PDF e montagem](https://guilhermeabaoliveira.github.io/bussola-fluxo-urbano/arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/) | [Abrir Tinkercad](https://www.tinkercad.com/things/hmuALp1Ltpg/editel) |
 
-Os projetos Tinkercad permanecem privados na conta da equipe e podem solicitar login. As imagens das montagens, os sketches e os PDFs estão disponíveis no portfólio público.
+Os projetos Tinkercad permanecem privados na conta da equipe e podem solicitar login. As capturas, os esquemas e os sketches estão disponíveis no portfólio público.
 
 ### Um sensor · teste de distância
 
@@ -132,20 +135,22 @@ void loop() {
 
 ### Três sensores e servo · SR2 e MostraTec
 
-A usa D2/D3, B usa D4/D5 e C usa D6/D7. O SG90 move o ponteiro com o sinal no D9. Na MostraTec, a UNO executa o sketch gravado em sua memória flash assim que recebe alimentação pelo power bank.
+A usa D2/D3, B usa D4/D5 e C usa D6/D7. O SG90 move o ponteiro com o sinal no D9. Na MostraTec, a UNO executa o sketch gravado em sua memória flash assim que recebe 5 V pelo USB do carregador de tomada.
 
-[Ligação do servo e do power bank](arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg) · [Como gravar e ensaiar](arduino-ide/BussolaFluxoUrbano/GUIA.md)
+[Ligação do servo e do carregador USB](arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg) · [Como gravar e ensaiar](arduino-ide/BussolaFluxoUrbano/GUIA.md)
 
 Cada HC-SR04 dispara aproximadamente a cada 60,3 ms, com 20,1 ms entre canais. O ECHO é lido sem bloquear e o indicador muda assim que uma leitura altera o estado. Uma rota presente comanda A (140°), B (90°) ou C (40°). Duas ou três presenças comandam 15°, posição neutra. Sem presença, conserva-se o último comando.
 
 
-[![Montagem original do Tinkercad em alta resolução: três HC-SR04, UNO, servo e alimentação separada](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.png)](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg)
+[![Captura do Tinkercad com três HC-SR04, uma UNO, uma protoboard e o microservo SG90 à direita.](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-atual.jpg)](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-atual.jpg)
 
-*Registro ampliável da montagem de 18/11. A ligação atual está no diagrama da MostraTec e na cópia atual do Tinkercad.*
+*Captura do circuito atual no Tinkercad. Clique para ampliar.*
 
-[Captura original do Tinkercad](arduino-ide/BussolaFluxoUrbano/Montagem-exportada-Tinkercad.png) · [Diagrama de ligações](arduino-ide/BussolaFluxoUrbano/Vista-de-montagem.svg)
+[![Conector do servo com GND no fio marrom ou preto, VCC de 5 V no vermelho e sinal D9 no laranja ou amarelo.](arduino-ide/BussolaFluxoUrbano/Conector-SG90.svg)](arduino-ide/BussolaFluxoUrbano/Conector-SG90.svg)
 
-[Mapa das 18 ligações](arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-HD.svg) · [Abrir sketch .ino](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/2YuvWpiERtR/editel)
+**Fios do SG90.** Marrom ou preto → **GND comum**. Vermelho → **VCC de 5 V regulados**. Laranja ou amarelo → **pino digital D9**.
+
+[Mapa de ligações](arduino-ide/BussolaFluxoUrbano/Mapa-de-ligacoes.svg) · [Abrir sketch .ino](arduino-ide/BussolaFluxoUrbano/BussolaFluxoUrbano.ino) · [Abrir Tinkercad](https://www.tinkercad.com/things/2YuvWpiERtR/editel)
 
 <details>
 <summary>Código completo de BussolaFluxoUrbano.ino</summary>
@@ -293,7 +298,7 @@ void loop() {
 
 Três HC-SR04 e um servo SG90. Sensores A em D2/D3, B em D4/D5 e C em D6/D7. O sinal do servo vai ao D9. Conecte a UNO por USB e selecione 9600 baud no Monitor Serial. Uma rota detectada comanda A (140°), B (90°) ou C (40°). Com duas ou três rotas ativas, o ponteiro vai ao neutro de 15°. Para o teste, aproxime um alvo plano a 6–8 cm.
 
-[![Montagem do AV2 com três HC-SR04 e servo SG90](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.png)](arduino-ide/BussolaSemMotor/A-sem-motor/Montagem-AV2-HD.svg)
+[Captura da montagem](arduino-ide/BussolaFluxoUrbano/Montagem-Tinkercad-atual.jpg) · [Detalhe dos fios do servo](arduino-ide/BussolaFluxoUrbano/Conector-SG90.svg)
 
 [Sketch .ino](arduino-ide/BussolaSemMotor/A-sem-motor/A-sem-motor.ino) · [Guia de ligação](arduino-ide/BussolaSemMotor/A-sem-motor/GUIA.md) · [Abrir Tinkercad](https://www.tinkercad.com/things/2YuvWpiERtR/editel)
 
@@ -439,177 +444,15 @@ void loop() {
 
 </details>
 
-### Alternativa com LEDs e power bank
+### MostraTech Design · funcionamento sem computador
 
-A variante opcional usa três LEDs em D9/D10/D11 e roda com power bank no USB ou com seis pilhas AA (9 V) no conector P4.
+Na montagem sem computador, o carregador USB de tomada fornece 5 V. A UNO recebe energia pela porta USB-B e executa o sketch gravado na memória flash.
 
-[![Montagem original do Tinkercad em alta resolução: montagem sem motor com power bank e alternativa de pilhas](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-Tinkercad-HD.png)](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-Tinkercad-HD.svg)
-
-*Montagem do editor Tinkercad em 3200 px de largura. Clique para abrir o original vetorial ampliável e conferir os detalhes dos componentes e fios.*
-
-[Captura original do Tinkercad](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-exportada-Tinkercad.png) · [Diagrama de ligações](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Vista-de-montagem.svg)
-
-[Mapa das 23 ligações](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Mapa-de-ligacoes.svg) · [Esquema ampliável](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/Montagem-Tinkercad-HD.svg) · [Abrir sketch .ino](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/B-sem-motor-sem-computador.ino) · [Guia](arduino-ide/BussolaSemMotor/B-sem-motor-sem-computador/GUIA.md) · [Abrir Tinkercad](https://www.tinkercad.com/things/hmuALp1Ltpg/editel)
-
-<details>
-<summary>Código completo de B-sem-motor-sem-computador.ino</summary>
-
-<!-- sketch:B-sem-motor-sem-computador -->
-```cpp
-// Grupo 12 — três HC-SR04 com o mesmo perfil de bancada, em tempo real.
-// D2/D3 = A, D4/D5 = B, D6/D7 = C. Serial: 115200 baud.
-#define SAIDA_SERVO 0
-#if SAIDA_SERVO
-#include <Servo.h>
-#endif
-
-const byte TRIG[] = {2, 4, 6};
-const byte ECHO[] = {3, 5, 7};
-const byte NUM_ROTAS = 3;
-const unsigned long SLOT_US = 20100UL;      // Três slots dão 60,3 ms por HC-SR04.
-const unsigned long ECO_LIMITE_US = 3000UL; // Alcance útil de bancada de cerca de 48 cm.
-const unsigned int ECO_MIN_US = 116;        // Cerca de 2 cm.
-const unsigned int ENTRADA_US = 580;        // 10 cm.
-const unsigned int SAIDA_US = 696;          // 12 cm.
-const byte AMOSTRAS_LIVRES = 2;
-
-#if SAIDA_SERVO
-const byte PINO_SERVO = 9;
-const byte ANGULOS[] = {40, 90, 140};
-const byte POSICAO_NEUTRA = 15; // Posição distinta de B (90°).
-Servo ponteiro;
-#else
-const byte LEDS[] = {9, 10, 11};
-#endif
-
-byte rota = 0;
-byte faseEco = 0; // 0: aguardando disparo, 1: aguardando subida, 2: aguardando descida.
-byte presentes = 0;
-byte livres[NUM_ROTAS] = {};
-unsigned int ultimoEco[NUM_ROTAS] = {};
-unsigned int passagens[NUM_ROTAS] = {};
-unsigned long disparoUs = 0;
-unsigned long subidaUs = 0;
-unsigned long ultimaSerialMs = 0;
-int indicado = -1;
-
-void mostrarRota(int rotaEscolhida) {
-  indicado = rotaEscolhida;
-#if SAIDA_SERVO
-  ponteiro.write(rotaEscolhida < 0 ? POSICAO_NEUTRA : ANGULOS[rotaEscolhida]);
-#else
-  for (byte i = 0; i < NUM_ROTAS; ++i) {
-    digitalWrite(LEDS[i], rotaEscolhida == i ? HIGH : LOW);
-  }
-#endif
-}
-
-void atualizarIndicador() {
-  if (presentes == 0) return; // Sem passagem, conserva a última indicação.
-  int destino = -1;
-  for (byte i = 0; i < NUM_ROTAS; ++i) {
-    if (presentes == (1 << i)) destino = i;
-  }
-  if (destino != indicado) mostrarRota(destino);
-}
-
-void registrarEco(unsigned int duracao) {
-  ultimoEco[rota] = duracao;
-  const byte bitRota = 1 << rota;
-  const bool estavaOcupada = (presentes & bitRota) != 0;
-  if (duracao >= ECO_MIN_US && duracao <= ENTRADA_US) {
-    livres[rota] = 0;
-    presentes |= bitRota;
-    if (!estavaOcupada && passagens[rota] < 65535U) ++passagens[rota];
-  } else if (duracao == 0 || duracao >= SAIDA_US) {
-    if (livres[rota] < AMOSTRAS_LIVRES) ++livres[rota];
-    if (livres[rota] == AMOSTRAS_LIVRES) presentes &= ~bitRota;
-  } else {
-    livres[rota] = 0; // Histerese ou eco curto demais: mantém a presença anterior.
-  }
-  // Assim que o estado muda, usa a leitura mais recente de cada rota.
-  if (estavaOcupada != ((presentes & bitRota) != 0)) atualizarIndicador();
-  faseEco = 0;
-  rota = (rota + 1) % NUM_ROTAS;
-}
-
-void lerSensores(unsigned long agora) {
-  if (faseEco == 0) {
-    if (agora - disparoUs < SLOT_US) return;
-    // Uma linha ECHO já em nível alto não é uma subida válida deste disparo.
-    const bool livreParaDisparar = digitalRead(ECHO[rota]) == LOW;
-    disparoUs = micros();
-    if (!livreParaDisparar) {
-      registrarEco(0);
-      return;
-    }
-    digitalWrite(TRIG[rota], HIGH);
-    delayMicroseconds(10);
-    digitalWrite(TRIG[rota], LOW);
-    faseEco = 1;
-    return;
-  }
-
-  if (agora - disparoUs >= ECO_LIMITE_US) {
-    registrarEco(0);
-    return;
-  }
-  const bool alto = digitalRead(ECHO[rota]) == HIGH;
-  if (faseEco == 1 && alto) {
-    subidaUs = agora;
-    faseEco = 2;
-  } else if (faseEco == 2 && !alto) {
-    registrarEco((unsigned int)(agora - subidaUs));
-  }
-}
-
-void diagnostico() {
-  const unsigned long agora = millis();
-  if (agora - ultimaSerialMs < 250UL) return;
-  // Só transmite se a linha inteira couber no buffer. Não espera a Serial.
-  char linha[56];
-  const int n = snprintf(linha, sizeof linha, "eco_us=%u,%u,%u total=%u,%u,%u P=%u D=%c\n",
-                         ultimoEco[0], ultimoEco[1], ultimoEco[2],
-                         passagens[0], passagens[1], passagens[2],
-                         (unsigned int)presentes, indicado < 0 ? 'N' : 'A' + indicado);
-  if (n > 0 && n < (int)sizeof linha && Serial.availableForWrite() >= n) {
-    Serial.write((const uint8_t *)linha, n);
-    ultimaSerialMs = agora;
-  }
-}
-
-void setup() {
-  Serial.begin(115200);
-  for (byte i = 0; i < NUM_ROTAS; ++i) {
-    pinMode(TRIG[i], OUTPUT);
-    digitalWrite(TRIG[i], LOW);
-    pinMode(ECHO[i], INPUT);
-#if !SAIDA_SERVO
-    pinMode(LEDS[i], OUTPUT);
-#endif
-  }
-#if SAIDA_SERVO
-  ponteiro.attach(PINO_SERVO);
-#endif
-  mostrarRota(-1);
-  disparoUs = micros() - SLOT_US;
-}
-
-void loop() {
-  lerSensores(micros());
-  // Deixa margem de execução antes do próximo disparo para o diagnóstico.
-  if (faseEco == 0 && micros() - disparoUs < SLOT_US - 1600UL) diagnostico();
-}
-```
-<!-- /sketch -->
-
-</details>
-
-O sketch da montagem alternativa com LEDs foi atualizado no Tinkercad em 10/12/2026. O programa rodou em simulação e continuou no editor após reabrir o circuito. O sketch usa TRIG D2/D4/D6 e ECHO D3/D5/D7, com o mesmo intervalo de 60,3 ms por sensor da versão com servo. Uma rota ativa acende o LED dela. Se houver duas ou três rotas ativas, os LEDs apagam para indicar o neutro. Gravação em placa real e ensaio físico pendentes. Detalhes, custos e autonomia em [arduino-ide/BussolaSemMotor/README.md](arduino-ide/BussolaSemMotor/README.md).
+[Ligação por carregador de tomada](arduino-ide/BussolaFluxoUrbano/MostraTec-servo-D9.svg) · [Instruções de montagem](arduino-ide/BussolaFluxoUrbano/GUIA.md#montagem-sem-computador)
 
 ## Evidências e limites
 
-O grupo relatou funcionamento de uma unidade HC-SR04 em 18/11/2026. A integração física dos três sensores e do servo permanece como ensaio a realizar. A animação representa entradas controladas e não comprova desempenho em parque público.
+O grupo relatou funcionamento de uma unidade HC-SR04 em 18/11/2026. Na maquete física, a equipe demonstrou a resposta do ponteiro aos três sensores e ajustou os ângulos de A e C. O ensaio com o carregador de tomada ainda precisa ser registrado. A animação representa entradas controladas e não comprova desempenho em parque público.
 
 O HC-SR04 mede distância; não classifica pessoas, cães ou outros alvos. Tecnologias de implantação urbana são discutidas separadamente na [pesquisa de escala real](docs/escala-real.md).
 

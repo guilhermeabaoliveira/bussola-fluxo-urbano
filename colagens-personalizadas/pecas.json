@@ -8,7 +8,7 @@
     "group": "Base",
     "opening": 0,
     "detail": "O vinil cobre a união das duas metades da base montada.",
-    "texture": "assets/B01.webp",
+    "texture": "assets/B01-rotas-abc.png",
     "applies": [
       {
         "mesh": "base_MDF_600x400x3",

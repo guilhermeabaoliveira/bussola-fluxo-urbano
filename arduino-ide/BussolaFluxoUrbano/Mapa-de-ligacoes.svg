@@ -108,28 +108,28 @@
 <text x="545" y="1025" font-size="15" fill="#394861" font-weight="700" text-anchor="middle">GND comum</text>
 <text x="764" y="1026" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">Protoboard N−19</text>
 <rect x="52" y="1054" width="996" height="54" rx="9" fill="#f3f7fb" stroke="none"/>
-<text x="68" y="1087" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">Servo · sinal</text>
+<text x="68" y="1087" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">SG90 · sinal (laranja)</text>
 <path d="M348 1081H742" stroke="#6242aa" stroke-width="3" stroke-linecap="round"/>
 <circle cx="348" cy="1081" r="5" fill="#6242aa"/><circle cx="742" cy="1081" r="5" fill="#6242aa"/>
 <rect x="450" y="1065" width="190" height="32" rx="8" fill="#fff" stroke="#dbe3ec"/>
 <text x="545" y="1086" font-size="15" fill="#6242aa" font-weight="700" text-anchor="middle">Comando</text>
 <text x="764" y="1087" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">UNO D9</text>
 <rect x="52" y="1115" width="996" height="54" rx="9" fill="#f9fafc" stroke="none"/>
-<text x="68" y="1148" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">Servo · positivo</text>
+<text x="68" y="1148" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">SG90 · VCC (vermelho)</text>
 <path d="M348 1142H742" stroke="#b32342" stroke-width="3" stroke-linecap="round"/>
 <circle cx="348" cy="1142" r="5" fill="#b32342"/><circle cx="742" cy="1142" r="5" fill="#b32342"/>
 <rect x="450" y="1126" width="190" height="32" rx="8" fill="#fff" stroke="#dbe3ec"/>
 <text x="545" y="1147" font-size="15" fill="#b32342" font-weight="700" text-anchor="middle">5 V dedicado</text>
-<text x="764" y="1148" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">Fonte externa +5 V</text>
+<text x="764" y="1148" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">+5 V · ramificação do servo</text>
 <rect x="52" y="1176" width="996" height="54" rx="9" fill="#f3f7fb" stroke="none"/>
-<text x="68" y="1209" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">Servo · GND</text>
+<text x="68" y="1209" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">SG90 · GND (marrom)</text>
 <path d="M348 1203H742" stroke="#394861" stroke-width="3" stroke-linecap="round"/>
 <circle cx="348" cy="1203" r="5" fill="#394861"/><circle cx="742" cy="1203" r="5" fill="#394861"/>
 <rect x="450" y="1187" width="190" height="32" rx="8" fill="#fff" stroke="#dbe3ec"/>
 <text x="545" y="1208" font-size="15" fill="#394861" font-weight="700" text-anchor="middle">GND comum</text>
 <text x="764" y="1209" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">Protoboard N−24</text>
 <rect x="52" y="1237" width="996" height="54" rx="9" fill="#f9fafc" stroke="none"/>
-<text x="68" y="1270" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">Fonte externa · negativo</text>
+<text x="68" y="1270" font-size="20" fill="#182b42" font-weight="600" text-anchor="start">Ramificação do servo · GND</text>
 <path d="M348 1264H742" stroke="#394861" stroke-width="3" stroke-linecap="round"/>
 <circle cx="348" cy="1264" r="5" fill="#394861"/><circle cx="742" cy="1264" r="5" fill="#394861"/>
 <rect x="450" y="1248" width="190" height="32" rx="8" fill="#fff" stroke="#dbe3ec"/>
